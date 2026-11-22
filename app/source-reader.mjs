@@ -31,9 +31,13 @@ function tableAt(raw, start) {
     const cells = []; let at = cursor + 1;
     for (let column = 0; column < width; column++) {
       const close = raw.indexOf('|', at);
-      if (close < 0 || close-at > 4000 || raw.slice(at,close).includes('\n')) return rows.length > 1 ? {rows,end} : null;
+      if (close < 0 || close-at > 4000 || raw.slice(at,close).includes('\n')) return rows.length ? {invalid:true,end:raw.length} : null;
       cells.push({start:at,end:close}); at = close+1;
     }
+    // A short row must not borrow cells from its following row.
+    boundary.lastIndex = cursor + 1;
+    const nextBoundary = boundary.exec(raw);
+    if (nextBoundary && nextBoundary.index < at - 1) return {invalid:true, end:raw.length};
     rows.push(cells); end = at;
     const gap = /^[ \t]*(?:\r?\n[ \t]*)?\|/.exec(raw.slice(at));
     if (!gap) break;
@@ -59,10 +63,27 @@ export function renderEvidence(rawValue, source) {
     if (start < 0) break;
     const table = tableAt(raw,start);
     if (!table) { search = start+1; continue; }
+    if(table.invalid) return result + '<p class="evidence-structure-note">该片段的表格行列不完整，暂按原文展示，请对照原页核实；未补齐或移动单元格。</p>' + piece(cursor,raw.length);
     result += piece(cursor,start);
     const rows = table.rows.filter(row => !row.every(cell => /^\s*:?-{3,}:?\s*$/.test(raw.slice(cell.start,cell.end))));
-    result += '<div class="evidence-table-scroll" tabindex="0" aria-label="引用原文表格，可横向滚动"><table class="evidence-table"><thead><tr>' + rows[0].map(cell => '<th scope="col">'+piece(cell.start,cell.end)+'</th>').join('')+'</tr></thead><tbody>';
-    result += rows.slice(1).map(row => '<tr>'+row.map(cell => '<td>'+piece(cell.start,cell.end)+'</td>').join('')+'</tr>').join('');
+    const hasHeader = table.rows.length !== rows.length || rows[0].some(cell => /电压|距离|等级|项目|字段|名称|备注|单位|数值|类型|编号|\bname\b|\bvalue\b/i.test(raw.slice(cell.start,cell.end)));
+    if(!hasHeader) result += '<p class="evidence-structure-note">该片段未提供可确认的表头，以下仅展示原始单元格顺序，请对照原页核实列含义。</p>';
+    result += '<div class="evidence-table-scroll" tabindex="0" aria-label="引用原文表格，可横向滚动"><table class="evidence-table">';
+    if(hasHeader) result += '<thead><tr>'+rows[0].map(cell => '<th scope="col">'+piece(cell.start,cell.end)+'</th>').join('')+'</tr></thead>';
+    result += '<tbody>';
+    result += rows.slice(hasHeader?1:0).map(row => {
+      const labels = row.map(cell=>raw.slice(cell.start,cell.end).trim()).filter(Boolean);
+      const merged = labels.length && labels.every(text=>text===labels[0]) && /^(?:交流线路$|直流线路$|注[:：])/.test(labels[0]);
+      if(merged) {
+        const cell=row.find(cell=>raw.slice(cell.start,cell.end).trim());
+        const highlighted=row.some(cell=>spans.some(([a,b])=>a<cell.end&&b>cell.start));
+        return '</tbody><tbody><tr class="evidence-group-row"><th scope="'+(/^注[:：]/.test(labels[0])?'row':'rowgroup')+'" colspan="'+row.length+'">'+(highlighted?'<mark>'+escape(raw.slice(cell.start,cell.end))+'</mark>':piece(cell.start,cell.end))+'</th></tr>';
+      }
+      return '<tr>'+row.map((cell,index)=> {
+        const tag=index===0&&hasHeader?'th':'td';
+        return '<'+tag+(tag==='th'?' scope="row"':'')+'>'+piece(cell.start,cell.end)+'</'+tag+'>';
+      }).join('')+'</tr>';
+    }).join('');
     result += '</tbody></table></div>';
     cursor = table.end; search = cursor;
   }

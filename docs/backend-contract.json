@@ -12,12 +12,12 @@
   },
   "sourceSnapshot": {
     "algorithm": "sha256",
-    "digest": "4c1d6c52c239b27f15bbd89f11f4f1e2c2bcded36c18ac08281dd1933d580ca7",
+    "digest": "ba4976e2ac990abb781030bdb100b7080f0f258cffa0355ad58bc20dd7817504",
     "files": [
       {
         "path": "app/app.css",
-        "bytes": 5367,
-        "sha256": "c62a8a65f31e8261a6527a435caf8269d33aafe9a42857f8b3fe94ae9cebb267"
+        "bytes": 5683,
+        "sha256": "27d5e43e2cadd4736d91028e4b1c349ccb49111c7677fc0b12a6dda942d171b7"
       },
       {
         "path": "app/app.mjs",
@@ -31,8 +31,8 @@
       },
       {
         "path": "app/source-reader.mjs",
-        "bytes": 3581,
-        "sha256": "53375db5689b4763e3551601826b65522b08698fe241d99ba89a4a0bd352bca1"
+        "bytes": 5348,
+        "sha256": "ff0ed8072773675e4ab3722b7c336c366f7a8d63e34f89a0828a4c639c335d17"
       },
       {
         "path": "design/styles.css",
@@ -81,8 +81,8 @@
       },
       {
         "path": "tools/backend-models.mjs",
-        "bytes": 27676,
-        "sha256": "e4a59c7fc21b76578768f8d0a5d4afa74e1c540cab3a7d80563a6519b7a0ac57"
+        "bytes": 27838,
+        "sha256": "87f5ff4626cc3e2284c83a80c029dba2a386befeced0bbb4a27996524718af73"
       }
     ]
   },

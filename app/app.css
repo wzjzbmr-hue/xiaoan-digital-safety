@@ -75,3 +75,7 @@
 .evidence-table th,.evidence-table td {border:1px solid #dce5f2;padding:9px 12px;text-align:left;white-space:pre-wrap;max-width:320px;min-width:85px;}
 .evidence-table th {background:#edf3fc;color:#1e3150;font-weight:600;}
 .evidence-table mark {color:#c53131;background:#fff0ee;}
+
+.evidence-table tbody th[scope="row"] {font-weight:500;background:#f7faff;}
+.evidence-table .evidence-group-row th {text-align:left;background:#edf3fc;font-weight:600;}
+.evidence-structure-note {white-space:normal;font-size:12px;line-height:1.8;color:#8b6245;background:#fff8ef;padding:9px 12px;border-radius:5px;}

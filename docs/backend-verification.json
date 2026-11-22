@@ -1,34 +1,34 @@
 {
   "version": "S1-actual-1",
-  "recordedAt": "2026-11-22T12:58:13.433Z",
+  "recordedAt": "2026-11-22T14:28:25.419Z",
   "branch": "feature/s1-real-conversation",
   "uiBaseline": "93b92b1",
   "stage": "S1 first working increment",
   "fullS1Passed": false,
   "userAcceptance": "pending for real backend",
-  "contractDigest": "4c1d6c52c239b27f15bbd89f11f4f1e2c2bcded36c18ac08281dd1933d580ca7",
+  "contractDigest": "ba4976e2ac990abb781030bdb100b7080f0f258cffa0355ad58bc20dd7817504",
   "tests": {
     "node": {
       "command": "node --test --test-reporter=tap tests/*.test.mjs",
       "file": "test-results/s1-node.tap",
-      "sha256": "459ef06222793c7e10d7a1cd76f0a0172ed1c909c6044598495152b1ebc5028f",
-      "total": 134,
-      "passed": 134,
+      "sha256": "867cc83f935870d56081e14c812b499ed80af9ac5537071da9052a96733e753b",
+      "total": 137,
+      "passed": 137,
       "failed": 0,
       "kind": "F/L: synthetic provider, real localhost HTTP/SQLite"
     },
     "browser": {
       "file": "test-results/backend-ui/browser-qa.json",
-      "sha256": "1f5d63175693c61eda3753afc7b49413187c3123a3a60fc4f719e2329c59d4a4",
+      "sha256": "9990ec9753f6f73a19ce4ef7167c171b3b4fa0ce9c78164ce1f618efd9fbb311",
       "checks": 35,
       "passed": 35,
       "failed": 0,
       "kind": "S1 actual browser + real local HTTP/persistence; isolated test provider only, no cloud validation",
       "clientSourceSnapshot": {
-        "app/app.css": "c62a8a65f31e8261a6527a435caf8269d33aafe9a42857f8b3fe94ae9cebb267",
+        "app/app.css": "27d5e43e2cadd4736d91028e4b1c349ccb49111c7677fc0b12a6dda942d171b7",
         "app/app.mjs": "42beea696e125b84528a41fbdf8f6315e6c71935572d02367c43f4a44d6c4f89",
         "app/index.html": "790ccb20b697808636e396236ebeac13dee73e767aad04f668b91b216ead5225",
-        "app/source-reader.mjs": "53375db5689b4763e3551601826b65522b08698fe241d99ba89a4a0bd352bca1",
+        "app/source-reader.mjs": "ff0ed8072773675e4ab3722b7c336c366f7a8d63e34f89a0828a4c639c335d17",
         "design/styles.css": "f45241f0cc0da469547c42ef4eb2f230acb2b0be2eee8a893506aafcdd39d004"
       },
       "command": "node tests/backend_fixture.mjs; python tests/backend_browser_qa.py (separate terminals, isolated testMode only)"
@@ -142,10 +142,10 @@
     "Enterprise WeChat compatibility, authentication for public delivery, production deploy/rollback"
   ],
   "sourceSnapshot": {
-    "app/app.css": "c62a8a65f31e8261a6527a435caf8269d33aafe9a42857f8b3fe94ae9cebb267",
+    "app/app.css": "27d5e43e2cadd4736d91028e4b1c349ccb49111c7677fc0b12a6dda942d171b7",
     "app/app.mjs": "42beea696e125b84528a41fbdf8f6315e6c71935572d02367c43f4a44d6c4f89",
     "app/index.html": "790ccb20b697808636e396236ebeac13dee73e767aad04f668b91b216ead5225",
-    "app/source-reader.mjs": "53375db5689b4763e3551601826b65522b08698fe241d99ba89a4a0bd352bca1",
+    "app/source-reader.mjs": "ff0ed8072773675e4ab3722b7c336c366f7a8d63e34f89a0828a4c639c335d17",
     "design/styles.css": "f45241f0cc0da469547c42ef4eb2f230acb2b0be2eee8a893506aafcdd39d004",
     "src/server/answer-stream.mjs": "19ff9cb8153e60181a52fb45b89afe53f7b428d1d57780a77218847a475d054f",
     "src/server/contracts.mjs": "9611c9728f90ab15bb84d96fe60034def24ec1441b03c540f39f1d811eee0988",
@@ -155,7 +155,7 @@
     "src/server/http.mjs": "356b2663af98bfa179cb3ccb855714ddf7caa242f00282590cdd7d55befdccce",
     "src/server/providers.mjs": "ab1dc89cc6e46bf0c0e569f9c58e62760dbccdf6fae9b85ea233248b7e2bd266",
     "src/server/store.mjs": "962d5de1b8894d131791c9c11f13a99a80719989d8a6145ba6124bf20aa4a383",
-    "tools/backend-models.mjs": "e4a59c7fc21b76578768f8d0a5d4afa74e1c540cab3a7d80563a6519b7a0ac57",
+    "tools/backend-models.mjs": "87f5ff4626cc3e2284c83a80c029dba2a386befeced0bbb4a27996524718af73",
     "tests/backend.test.mjs": "597f93a43d9c76db1622ef0618f341da3c0f89945ebe867498066a71100a86a0",
     "tests/backend_browser_qa.py": "c6e27f50a3977275b22ac0eeaff7ef14b5aa7c9c4b4e36b24213caf24448c3ae",
     "tests/backend_fixture.mjs": "c46bc1046cc27237915f84800b08b1c7d66775a92f388274f085f3665e42ffeb",
@@ -166,7 +166,7 @@
     "tests/preview-boundary.test.mjs": "066e659b3f9cbfd6c2aebb8d2b3b4eabf818c4ea47eb0ab2cfa911760da7159d",
     "tests/providers.test.mjs": "8a2ebdcc7d4d0a1d912a40b5d88dc7cf2440219f751992b6bee76d51f0db4414",
     "tests/render.test.mjs": "c8564a8600dd4550197a7b47c443db3576f0eea89e3b1196e20e7f396cabdc18",
-    "tests/source-reader.test.mjs": "5d1dada1231a3f4dfb2a0ccb831efce4a9999ea704e87f04d073037dec756aa4",
+    "tests/source-reader.test.mjs": "2a091571acd162a0537f7eac637f4e10b1ed3ef2af2bb314eefe9f2cf7e7d6fc",
     "tests/store.test.mjs": "95c9ec921abee59fa6e5e4556bf06111f86b07dfd30d5d334b3eafb98e9f8ee8",
     "tests/voice-preview.test.mjs": "622504bf8b43fa0bc16610f275df5ca85a55e9bdf1b22da2399b1a527e3be274",
     "tests/voice-state.test.mjs": "9e9a8dc89fa3b8f241fad0afe6f1eb1a16072257fd72710e933c04941452ebfa",
@@ -198,5 +198,19 @@
     "answerRegenerated": false,
     "originalSourceVersionsPreserved": true,
     "semanticSafetyCertification": false
+  },
+  "currentTableStructureAudit": {
+    "kind": "P/read-only upstream node inspection + actual user browser DOM comparison",
+    "headerAndVoltageColumnsPresent": true,
+    "upstreamContainsHtmlTable": false,
+    "upstreamMergedCellAttributesPresent": false,
+    "upstreamRepeatedGroupingAndNoteCells": true,
+    "transposedColumns": 14,
+    "pairedColumns": 4,
+    "numbersReordered": false,
+    "groupSpans": 4,
+    "rawPdfCompared": false,
+    "parserVsChunkRootCauseConfirmed": false,
+    "report": "docs/table-structure-audit.md"
   }
 }
