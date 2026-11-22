@@ -1,0 +1,200 @@
+{
+  "recordedAt": "2026-11-22T18:25:26.176770+00:00",
+  "scope": "S1 + S4 specified image case; not full S1/S4 acceptance",
+  "environment": "isolated loopback service 4391; production and old 4384 unchanged",
+  "models": {
+    "text": "qwen3.7-plus",
+    "vision": "qwen3.7-plus",
+    "textEnableThinking": false,
+    "visionEnableThinking": false
+  },
+  "live": {
+    "kind": "P: actual configured Ali model and Bailian retrieval; no answer replay",
+    "batch": "private-demo-curation-20261123-finalcheck",
+    "requests": 8,
+    "completed": 8,
+    "withSources": 8,
+    "allAdoptedSourcesVerified": 8,
+    "allRenderedWithRedEvidence": 8,
+    "samples": [
+      {
+        "case": "assessment",
+        "turn": 0,
+        "questionSha256": "7c58caba1bc4d99525ec6a073d557530961a46360c6042b9bf517676f85947be",
+        "status": "completed",
+        "sourceCount": 1,
+        "verifiedSourceCount": 1,
+        "redMarks": 3,
+        "tables": 0,
+        "sourceVersionsKnown": false,
+        "verificationMethods": [
+          "declared_id"
+        ]
+      },
+      {
+        "case": "assessment",
+        "turn": 1,
+        "questionSha256": "dc8350b7baf804939177693280afddfb50d0d9d4612e545087153c3a4ec0b7ca",
+        "status": "completed",
+        "sourceCount": 1,
+        "verifiedSourceCount": 1,
+        "redMarks": 1,
+        "tables": 0,
+        "sourceVersionsKnown": false,
+        "verificationMethods": [
+          "declared_id"
+        ]
+      },
+      {
+        "case": "assessment",
+        "turn": 2,
+        "questionSha256": "199ecd6a40d32f8067a6e919ceb521a216daa737d63ffee7ac2771bd261ba6cb",
+        "status": "completed",
+        "sourceCount": 1,
+        "verifiedSourceCount": 1,
+        "redMarks": 1,
+        "tables": 0,
+        "sourceVersionsKnown": false,
+        "verificationMethods": [
+          "declared_id"
+        ]
+      },
+      {
+        "case": "assessment",
+        "turn": 3,
+        "questionSha256": "680cbfccdf4886fe89756e848173fb72e7cec132329cdb4cc14039ec011415e4",
+        "status": "completed",
+        "sourceCount": 1,
+        "verifiedSourceCount": 1,
+        "redMarks": 1,
+        "tables": 0,
+        "sourceVersionsKnown": false,
+        "verificationMethods": [
+          "unique_verbatim_quote"
+        ]
+      },
+      {
+        "case": "hazards",
+        "turn": 0,
+        "questionSha256": "680cbfccdf4886fe89756e848173fb72e7cec132329cdb4cc14039ec011415e4",
+        "status": "completed",
+        "sourceCount": 1,
+        "verifiedSourceCount": 1,
+        "redMarks": 1,
+        "tables": 0,
+        "sourceVersionsKnown": false,
+        "verificationMethods": [
+          "declared_id"
+        ]
+      },
+      {
+        "case": "hazards",
+        "turn": 1,
+        "questionSha256": "dc8350b7baf804939177693280afddfb50d0d9d4612e545087153c3a4ec0b7ca",
+        "status": "completed",
+        "sourceCount": 1,
+        "verifiedSourceCount": 1,
+        "redMarks": 1,
+        "tables": 0,
+        "sourceVersionsKnown": false,
+        "verificationMethods": [
+          "declared_id"
+        ]
+      },
+      {
+        "case": "hazards",
+        "turn": 2,
+        "questionSha256": "7c58caba1bc4d99525ec6a073d557530961a46360c6042b9bf517676f85947be",
+        "status": "completed",
+        "sourceCount": 1,
+        "verifiedSourceCount": 1,
+        "redMarks": 1,
+        "tables": 0,
+        "sourceVersionsKnown": false,
+        "verificationMethods": [
+          "declared_id"
+        ]
+      },
+      {
+        "case": "hazards",
+        "turn": 3,
+        "questionSha256": "199ecd6a40d32f8067a6e919ceb521a216daa737d63ffee7ac2771bd261ba6cb",
+        "status": "completed",
+        "sourceCount": 1,
+        "verifiedSourceCount": 1,
+        "redMarks": 1,
+        "tables": 0,
+        "sourceVersionsKnown": false,
+        "verificationMethods": [
+          "unique_verbatim_quote"
+        ]
+      }
+    ],
+    "semanticReview": "Sample core facts compared with retrieved passages; no expert certification; original OCR/version/locator limitations retained.",
+    "earlierFailuresRetained": true,
+    "earlierFailures": [
+      "legacy model not found",
+      "desktop key returns 401 for Beijing legacy-model test",
+      "thinking mode timeout/no citation",
+      "bracketed citation IDs",
+      "article numbers in source with retrieval duplicates",
+      "application footer repeated via history"
+    ]
+  },
+  "browser": {
+    "kind": "CUA manual observations of real service; final client hashes unchanged during backend-only evidence repair",
+    "checks": 15,
+    "passed": 15,
+    "observations": [
+      "HOME显示两个精选问题与指定原图案例；原语音主入口保留",
+      "图片案例一次点击自动创建会话并提交原图与精确指定问题",
+      "图片真实回答完成并区分待核实内容；未声称专业准确率通过",
+      "原图片可以展开阅读并关闭",
+      "连续提问未重新上传，第二条用户消息仍携带同一原图",
+      "图像未知问题得到针对当前问题的回答",
+      "文字冷启动另建会话，没有继承图片上下文",
+      "冷启动回答后显示三个相关问题",
+      "点击建议问题在同一会话追加一轮",
+      "点击引用展示真实章节路径、页码及版本未知说明",
+      "原文106字符完整依据以红色标记，邻文保留",
+      "切回原图片会话后保留原草稿",
+      "刷新恢复4条消息、2个同图附件和原草稿",
+      "普通页面video/audio节点为0",
+      "品牌按钮返回HOME"
+    ],
+    "sourceSnapshot": {
+      "app/app.mjs": "8acd7f5e12d0bc6bb58a83f11c7d4ea3815237c28a21469bdb1b5ce78ba8a171",
+      "app/app.css": "904da00a3703b9c766ba947ec7d099960bb5512afee2a54c57be933faabe1578",
+      "app/index.html": "790ccb20b697808636e396236ebeac13dee73e767aad04f668b91b216ead5225",
+      "app/source-reader.mjs": "71e1520d6a24db98cd7c18f3de57de2bfac856c36ae7cde3a5248f21d698304f",
+      "app/answer-format.mjs": "3929d8863c542865507482afb843034207a8f9a667be54128d7e3d6823c6b5e9",
+      "src/shared/demo-cases.mjs": "2b23ae2012f6688257105fe16cb1e293df00f2dab46cf47fed0eefb0228b6aa0",
+      "design/styles.css": "f45241f0cc0da469547c42ef4eb2f230acb2b0be2eee8a893506aafcdd39d004"
+    },
+    "redEvidence": {
+      "characters": 106,
+      "color": "rgb(189, 73, 73)",
+      "background": "rgb(255, 240, 238)"
+    },
+    "screenshots": {
+      "test-results/demo-browser/home.jpg": "36a1a8cc265a7c841e7c308708a3c948148c00aecc418b50606509fdd7c51616",
+      "test-results/demo-browser/citation.jpg": "42921b80b4f89412bbe2c4825652e8b5eebc4b3bf477c407ec34680ee744138b"
+    },
+    "responsive": "UNVERIFIED: requested 390px viewport remained 1280px in browser; no mobile pass claimed",
+    "lineEndingNormalization": "Client files subsequently normalized CRLF to repository LF only; displayed code unchanged."
+  },
+  "diagrams": {
+    "rendered": 5,
+    "passed": 5,
+    "runtime": "existing local Mermaid 11.15.0",
+    "ids": [
+      "S1-C01",
+      "S1-I01",
+      "S1-Q01",
+      "S1-S01",
+      "S1-E01"
+    ]
+  },
+  "privacy": "No keys, image bytes, answers or source passages in this receipt; full results remain private/ignored",
+  "userAcceptance": "pending"
+}

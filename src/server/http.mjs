@@ -4,7 +4,8 @@ import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createStore} from './store.mjs';
-import {createTextProvider, createRetrievalProvider} from './providers.mjs';
+import {createTextProvider, createRetrievalProvider, createVisionProvider} from './providers.mjs';
+import {imageReference, readCaseImage} from './image-analysis.mjs';
 import {createDiagnostics} from './diagnostics.mjs';
 import {createConversationService} from './conversation-service.mjs';
 import {validateDocument} from './documents.mjs';
@@ -15,6 +16,8 @@ const staticFiles = new Map([
   ['/app/', ['app/index.html', 'text/html; charset=utf-8']],
   ['/app/app.mjs', ['app/app.mjs', 'text/javascript; charset=utf-8']],
   ['/app/source-reader.mjs', ['app/source-reader.mjs', 'text/javascript; charset=utf-8']],
+  ['/app/answer-format.mjs', ['app/answer-format.mjs', 'text/javascript; charset=utf-8']],
+  ['/app/demo-cases.mjs', ['src/shared/demo-cases.mjs', 'text/javascript; charset=utf-8']],
   ['/app/app.css', ['app/app.css', 'text/css; charset=utf-8']],
   ['/design/styles.css', ['design/styles.css', 'text/css; charset=utf-8']],
 ]);
@@ -40,17 +43,24 @@ function publicRun(run) {
   return {id: run.id, conversationId: run.conversationId, status: run.status, seq: run.seq, error: run.error ?? null};
 }
 
+function thinkingOption(value) {
+  if(value===undefined || value==='')return undefined;
+  if(!['true','false'].includes(value))throw new AppError('INVALID_CONFIG','思考模式配置只能为true或false。');
+  return value==='true';
+}
+
 export function createApplication(options = {}) {
   const env = options.env ?? process.env;
   const directory = path.resolve(env.XIAOAN_DATA_DIR ?? path.join(root, 'var'));
   const store = options.store ?? createStore({filename: path.join(directory, 'xiaoan.sqlite')});
-  const textProvider = options.textProvider === undefined ? createTextProvider({url: env.TEXT_API_URL ?? env.RAG_GEN_URL ?? env.ATTACH_GEN_URL ?? (env.DASHSCOPE_API_KEY ? 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions' : ''), apiKey: env.TEXT_API_KEY ?? env.DASHSCOPE_API_KEY, model: env.TEXT_MODEL ?? env.RAG_GEN_MODEL ?? 'qwen-plus'}) : options.textProvider;
+  const textProvider = options.textProvider === undefined ? createTextProvider({url: env.TEXT_API_URL ?? env.RAG_GEN_URL ?? env.ATTACH_GEN_URL ?? (env.DASHSCOPE_API_KEY ? 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions' : ''), apiKey: env.TEXT_API_KEY ?? env.DASHSCOPE_API_KEY, enableThinking:thinkingOption(env.TEXT_ENABLE_THINKING), model: env.TEXT_MODEL ?? env.RAG_GEN_MODEL ?? 'qwen-plus'}) : options.textProvider;
   const retrievalProvider = options.retrievalProvider === undefined ? createRetrievalProvider({url: env.RETRIEVAL_URL ?? env.BAILIAN_SEARCH_URL, apiKey: env.RETRIEVAL_API_KEY ?? env.DASHSCOPE_API_KEY, agentId: env.RETRIEVAL_AGENT_ID ?? env.BAILIAN_SEARCH_AGENT_ID}) : options.retrievalProvider;
-  const diagnostics = options.diagnostics ?? createDiagnostics({directory: path.join(directory, 'experience-logs'), secrets: [env.TEXT_API_KEY, env.RETRIEVAL_API_KEY, env.DASHSCOPE_API_KEY]});
+  const visionProvider = options.visionProvider === undefined ? (env.VISION_MODEL ? createVisionProvider({url:env.VISION_API_URL || env.TEXT_API_URL || 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',apiKey:env.VISION_API_KEY || env.DASHSCOPE_API_KEY,enableThinking:thinkingOption(env.VISION_ENABLE_THINKING),model:env.VISION_MODEL}) : null) : options.visionProvider;
+  const diagnostics = options.diagnostics ?? createDiagnostics({directory: path.join(directory, 'experience-logs'), secrets: [env.TEXT_API_KEY, env.RETRIEVAL_API_KEY, env.VISION_API_KEY, env.DASHSCOPE_API_KEY]});
   const cleanupLogs = () => { try { diagnostics.cleanup?.(); } catch { /* Never block the main service. */ } };
   cleanupLogs();
   const logCleanup = setInterval(cleanupLogs, 3600000); logCleanup.unref();
-  const service = createConversationService({store, textProvider, retrievalProvider, diagnostics});
+  const service = createConversationService({store, textProvider, retrievalProvider, visionProvider, diagnostics});
   const server = http.createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cache-Control', 'no-store');
@@ -71,11 +81,18 @@ export function createApplication(options = {}) {
         res.writeHead(200, {'Content-Type': type, 'Content-Length': content.length}); res.end(req.method === 'HEAD' ? undefined : content); return;
       }
       if (!pathname.startsWith('/api/')) throw new AppError('NOT_FOUND', '未找到该入口。', 404);
+      const imageRoute=/^\/api\/cases\/([^/]+)\/image$/.exec(pathname);
+      if(imageRoute && req.method==='GET') {
+        const reference=imageReference(imageRoute[1]);
+        if(url.searchParams.get('version')!==reference.version)throw new AppError('IMAGE_VERSION_UNAVAILABLE','原图片版本已不可用。',404);
+        const content=await readCaseImage(reference);
+        res.writeHead(200,{'Content-Type':reference.mimeType,'Content-Length':content.length,'Cache-Control':'private, max-age=31536000, immutable'});res.end(content);return;
+      }
       const cookie = (req.headers.cookie ?? '').split(';').map(item => item.trim()).find(item => item.startsWith('xiaoan_owner='))?.slice(13);
       const owner = cookie && /^[a-f0-9]{64}$/.test(cookie) ? cookie : randomBytes(32).toString('hex');
       if (owner !== cookie) res.setHeader('Set-Cookie', 'xiaoan_owner=' + owner + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000');
       if (req.method === 'GET' && pathname === '/api/status') {
-        json(res, 200, {stage: 'S1', testMode: options.testMode === true, capabilities: {text: Boolean(textProvider), retrieval: Boolean(retrievalProvider), voice: false, avatar: false, bi: false, vision: false, webSearch: false}, uploads: {extensions: ['.txt', '.md'], maxBytes: LIMITS.uploadBytes}, diagnostics: {healthy: diagnostics.healthy}, storage: 'sqlite'}); return;
+        json(res, 200, {stage: 'S1', testMode: options.testMode === true, capabilities: {text: Boolean(textProvider), retrieval: Boolean(retrievalProvider), voice: false, avatar: false, bi: false, vision: Boolean(visionProvider), webSearch: false}, uploads: {extensions: ['.txt', '.md'], maxBytes: LIMITS.uploadBytes}, diagnostics: {healthy: diagnostics.healthy}, storage: 'sqlite'}); return;
       }
       if (pathname === '/api/conversations') {
         if (req.method === 'GET') { json(res, 200, {conversations: store.listConversations(owner)}); return; }

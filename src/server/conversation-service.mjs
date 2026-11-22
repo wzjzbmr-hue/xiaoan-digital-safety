@@ -1,7 +1,9 @@
 import {randomUUID} from 'node:crypto';
 import {AppError, LIMITS} from './contracts.mjs';
-import {retrieveUploads, verifyEvidence, validateSuggestions} from './documents.mjs';
+import {retrieveUploads, verifyEvidence, validateSuggestions, normalizeCitationId} from './documents.mjs';
 import {buildMessages, createAnswerFilter} from './answer-stream.mjs';
+import {imageReference, inspectImage} from './image-analysis.mjs';
+import {starterSuggestions} from '../shared/demo-cases.mjs';
 
 async function recoverMetadata(textProvider, {question, answer, sources, signal}) {
   const context = sources.map((source, index) => '[' + (source.citationId ?? index + 1) + '] ' + source.title + '\n' + source.text).join('\n\n');
@@ -15,7 +17,7 @@ async function recoverMetadata(textProvider, {question, answer, sources, signal}
   try { return JSON.parse(result.trim().replace(/^```(?:json)?\s*/, '').replace(/\s*```$/, '')); } catch { return null; }
 }
 
-export function createConversationService({store, textProvider, retrievalProvider, diagnostics, maxConcurrent = 4}) {
+export function createConversationService({store, textProvider, retrievalProvider, visionProvider=null, diagnostics, maxConcurrent = 4}) {
   const active = new Map();
   const evidenceChecks = new Map();
   const log = (type, payload) => { try { diagnostics?.record(type, payload); } catch { /* Optional sink isolation. */ } };
@@ -48,8 +50,10 @@ export function createConversationService({store, textProvider, retrievalProvide
       if (!textProvider) throw new AppError('TEXT_UNAVAILABLE', '尚未配置真实文本模型，资料可以保存，当前不能生成回答。', 503);
       if (typeof input.question !== 'string' || !input.question.trim() || input.question.length > LIMITS.questionChars) throw new AppError('INVALID_QUESTION', '请输入不超过8000字的问题。');
       if (typeof input.idempotencyKey !== 'string' || !/^[a-zA-Z0-9_-]{8,120}$/.test(input.idempotencyKey)) throw new AppError('INVALID_IDEMPOTENCY_KEY', '提交标识无效，请重新发送。');
+      const image=input.imageCaseId!==undefined ? imageReference(input.imageCaseId) : null;
+      if(image && !visionProvider)throw new AppError('VISION_UNAVAILABLE','图片识别服务尚未配置，图片和问题不会改为纯文字回答。',503);
       if (active.size >= maxConcurrent && !store.findSubmission(owner, conversationId, input.idempotencyKey) && !active.has(store.getConversation(owner, conversationId).activeRunId)) throw new AppError('CAPACITY_REACHED', '当前生成容量已满，请稍后重试；原问题和资料仍保留。', 429);
-      const accepted = store.acceptRun(owner, conversationId, input);
+      const accepted = store.acceptRun(owner, conversationId, {...input,image});
       const {run} = accepted;
       if (accepted.cancelledRunId) active.get(accepted.cancelledRunId)?.abort();
       await emit('accepted', {userMessage: accepted.userMessage, assistantMessage: accepted.assistantMessage, reused: accepted.reused}, run.id);
@@ -70,11 +74,20 @@ export function createConversationService({store, textProvider, retrievalProvide
       log('run.accepted', {conversationId, runId: run.id, correlationId, question: run.manifest.question, resources: run.manifest.resources.map(resource => ({id: resource.id, version: resource.version})), retryRunId: input.retryRunId ?? null});
       try {
         controller.signal.throwIfAborted();
+        let imageAnalysis=null;
+        if(run.manifest.image) {
+          if(!visionProvider)throw new AppError('VISION_UNAVAILABLE','图片识别服务暂不可用，请稍后重试；不会改为无图回答。',503);
+          await emit('notice',{code:'ANALYZING_IMAGE',userMessage:'正在识别图片中的可见事实，并检索相关规程依据。'},run.id);
+          log('vision.started',{runId:run.id,imageId:run.manifest.image.id,imageVersion:run.manifest.image.version});
+          imageAnalysis=await inspectImage(visionProvider,run.manifest.image,{question:run.manifest.question,runId:run.id,signal:controller.signal});
+          log('vision.completed',{runId:run.id,imageVersion:run.manifest.image.version,findings:imageAnalysis.findings,uncertainties:imageAnalysis.uncertainties});
+          await emit('notice',{code:'RETRIEVING_IMAGE_EVIDENCE',userMessage:'图片观察已完成，正在检索相关原文依据。'},run.id);
+        }
         let retrievalStatus = retrievalProvider ? 'ok' : 'not_configured';
         let retrieved = [];
         if (retrievalProvider) try {
           const previous = run.manifest.history.filter(item => item.role === 'user').at(-1)?.content ?? '';
-          retrieved = await retrievalProvider.search({query: run.manifest.question + (previous ? '\n前一问题：' + previous.slice(0, 500) : ''), signal: controller.signal});
+          retrieved = await retrievalProvider.search({query: run.manifest.question + (imageAnalysis ? '\n图片观察检索词：'+imageAnalysis.query : '') + (previous ? '\n前一问题：' + previous.slice(0, 500) : ''), signal: controller.signal});
         } catch (error) {
           controller.signal.throwIfAborted(); retrievalStatus = 'unavailable';
           log('retrieval.failed', {runId: run.id, code: error.code ?? 'RETRIEVAL_FAILED'});
@@ -87,8 +100,9 @@ export function createConversationService({store, textProvider, retrievalProvide
           const text = source.text.slice(0, budget); budget -= text.length;
           return [{...source, text}];
         });
+        if(imageAnalysis && retrievalStatus!=='unavailable')await emit('notice',{code:'GENERATING_IMAGE_ANSWER',userMessage:'正在结合图片观察与检索结果回答。'},run.id);
         const filter = createAnswerFilter();
-        for await (const chunk of textProvider.stream({messages: buildMessages(run.manifest, sources, retrievalStatus), signal: controller.signal})) {
+        for await (const chunk of textProvider.stream({messages: buildMessages(run.manifest, sources, retrievalStatus, imageAnalysis), signal: controller.signal})) {
           controller.signal.throwIfAborted();
           const text = filter.push(chunk);
           if (text && store.appendRun(owner, run.id, text).changed) await emit('delta', {text}, run.id);
@@ -98,6 +112,8 @@ export function createConversationService({store, textProvider, retrievalProvide
         if (result.tail && store.appendRun(owner, run.id, result.tail).changed) await emit('delta', {text: result.tail}, run.id);
         if (!result.answer.trim()) throw new AppError('EMPTY_ANSWER', '模型没有返回有效正文，原问题和资料已保留，请重试。', 502);
         let metadata = result.metadata;
+        const curated = starterSuggestions(run.manifest.question);
+        if(curated)metadata={...metadata,suggestions:curated};
         const initialEvidence = verifyEvidence(sources, result.answer, metadata);
         if (!validateSuggestions(metadata?.suggestions, run.manifest.question) || initialEvidence.some(source => source.verification !== 'verified')) {
           await emit('notice', {code: 'VERIFYING_METADATA', userMessage: '回答正文已生成，正在核验原文并整理相关问题。'}, run.id);
@@ -110,17 +126,17 @@ export function createConversationService({store, textProvider, retrievalProvide
         }
         controller.signal.throwIfAborted();
         const adopted = verifyEvidence(sources, result.answer, metadata);
-        log('evidence.checked', {runId: run.id, metadataPresent: Boolean(metadata), candidateCount: sources.length, adoptedCount: adopted.length,
+        log('evidence.checked', {runId: run.id, metadataPresent: Boolean(metadata), candidateCount: sources.length, adoptedCount: adopted.length,verification:adopted.map(source=>({id:source.id,status:source.verification,method:source.verificationMethod})),
           claims: (Array.isArray(metadata?.evidence) ? metadata.evidence : []).slice(0, 20).map(claim => {
             const quote = typeof claim?.quote === 'string' ? claim.quote : '';
-            const source = sources[Number(claim?.source) - 1];
+            const source = sources[Number(normalizeCitationId(claim?.source)) - 1];
             return {source: String(claim?.source ?? '').slice(0, 20), quoteChars: quote.length, declaredSourceMatches: Boolean(quote && source?.text.includes(quote)), anySourceMatches: Boolean(quote && sources.some(source => source.text.includes(quote)))};
           })});
         const origins = new Set(adopted.map(source => source.origin));
         const kind = origins.size > 1 ? 'mixed' : origins.has('upload') ? 'upload' : origins.has('knowledge') ? 'knowledge' : 'model';
         const verified = adopted.filter(source => source.verification === 'verified').length;
-        const provenance = {kind, searchedWeb: false, retrievalStatus, citationVerification: !adopted.length ? 'none' : verified === adopted.length ? 'verified' : 'partial'};
-        const suffix = '\n\n' + (kind === 'model' ? '知识来源：模型通识知识，未引用本地知识库；本次未联网搜索。' : '依据来源：' + (origins.has('knowledge') ? '本地知识库' : '') + (origins.size > 1 ? '、' : '') + (origins.has('upload') ? '本会话上传资料' : '') + '。' + (verified < adopted.length ? '部分引用尚未完成原文核验。' : '') + '本次未联网搜索。');
+        const provenance = {kind, searchedWeb: false, retrievalStatus, ...(imageAnalysis ? {imageAnalysis} : {}), citationVerification: !adopted.length ? 'none' : verified === adopted.length ? 'verified' : 'partial'};
+        const suffix = '\n\n' + (imageAnalysis ? '图像观察来自本次图片识别，遮挡或不可见信息需现场复核。' : '') + (kind === 'model' ? '知识来源：模型通识知识，未引用本地知识库；本次未联网搜索。' : '依据来源：' + (origins.has('knowledge') ? '本地知识库' : '') + (origins.size > 1 ? '、' : '') + (origins.has('upload') ? '本会话上传资料' : '') + '。' + (verified < adopted.length ? '部分引用尚未完成原文核验。' : '') + '本次未联网搜索。');
         const completed = store.completeAnswer(owner, run.id, {sources: adopted, provenance, suffix});
         if (!completed.changed) return;
         await emit('answer_done', {text: result.answer + suffix, sources: adopted, provenance}, run.id);

@@ -1,4 +1,6 @@
 import {renderEvidence} from './source-reader.mjs';
+import {renderAnswer} from './answer-format.mjs';
+import {STARTERS, IMAGE_CASE, imageCaseUrl} from './demo-cases.mjs';
 // S1: server-owned conversations and same-origin streaming. No media or example answers.
 const app=document.querySelector('#app'),picker=document.querySelector('#file-input'),toast=document.querySelector('#toast');
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>( {
@@ -36,7 +38,8 @@ const state= {
   attempts:new Map(),
   uploads:new Map(),
   overlay:null,
-  loading:false
+  loading:false,
+  caseStarting:false
 };
 const drafts=new Map(),draftTimers=new Map(),draftChains=new Map();
 const scrollPositions=new Map();
@@ -224,6 +227,22 @@ async function newConversation() {
   state.conversations.set(c.id,c);
   updateSummary(c);
   await selectConversation(c.id);
+  return c;
+}
+async function runCase(caseId) {
+  if(state.caseStarting)return;
+  const preset=caseId===IMAGE_CASE.id ? IMAGE_CASE : STARTERS.find(x=>x.id===caseId);
+  if(!preset)return;
+  if(!state.status?.capabilities?.text || caseId===IMAGE_CASE.id && !state.status?.capabilities?.vision){notify('该能力暂不可用，请稍后重试。');return;}
+  state.caseStarting=true;
+  try {
+    const conversation=await newConversation();
+    state.caseStarting=false;
+    return startTurn(preset.question,{conversationId:conversation.id,imageCaseId:caseId===IMAGE_CASE.id?caseId:null});
+  } finally {state.caseStarting=false;}
+}
+function starterQuestions() {
+  return `<section class="app-starters" aria-label="精选提问"><h2>试着问小安</h2><p>点击提问，查看回答与原文依据</p><div>${STARTERS.map(item=>`<button type="button" data-action="start-case" data-id="${e(item.id)}" ${state.caseStarting?'disabled':''}>${icons.book}<span>${e(item.label)}</span>${icons.arrow}</button>`).join('')}</div></section>`;
 }
 function brand() {
   return `<button type="button" class="brand" data-action="home" aria-label="小安工作台，返回HOME">
@@ -248,7 +267,7 @@ function home() {
 <section class="home-introduction">
 <span class="home-eyebrow">电力安全监察 · 数字人语音交互</span>
 <h1>与小安对话，<br>让回答有据可查。</h1>
-<p class="home-description">当前可用：文字问答、资料连续上下文与原文溯源。数字人语音功能尚未接入；普通页面不启动人物或媒体连接。</p>
+<p class="home-description">围绕电力安全规程提问，查看原文依据，也可以从施工现场图片开始识别风险。数字人语音功能正在接入。</p>
 <div class="home-entry-actions">
 <div class="app-voice-entry-group"><button class="home-voice-entry" type="button" data-action="voice">${icons.mic}进入全屏语音交互${icons.arrow}</button><span class="app-voice-development">开发中</span></div>
 <button class="home-text-entry" type="button" data-action="workspace">${icons.chat}${current()?.messages.length?'继续当前问答':'使用文字问答'}</button>
@@ -258,6 +277,7 @@ function home() {
 <span>本页尚未接入数字人，不申请麦克风，不产生数字人连接费用。</span>
 </div>
 </section>
+${starterQuestions()}
 <section class="home-capabilities">
 <header>
 <div>
@@ -269,10 +289,10 @@ function home() {
 <div class="starter-grid app-home-cards">${[
  ['workspace','book','规程提问与溯源','自由提问，核对回答所附原文','文字问答'],
  ['document','file','围绕文档持续提问','添加TXT或Markdown资料，继续同一会话','当前可用'],
- ['future-image','image','现场图片判定','图片判定尚未接入，可先使用文字问答','后续阶段'],
+ ['image-case','image','施工现场违章识别',IMAGE_CASE.question,'图片案例'],
  ['future-bi','chart','BI控制与分析','BI看板尚未接入，后续可在同会话分析','后续阶段']
  ].map(([action,glyph,title,description,tag])=>`<button class="starter-card ${action.startsWith('future')?'future':''}" type="button" data-action="${action}">
-<span class="starter-icon">${icons[glyph]}</span>
+${action==='image-case'?`<img class="app-case-thumbnail" src="${e(imageCaseUrl(IMAGE_CASE))}" alt="施工现场图片案例">`:`<span class="starter-icon">${icons[glyph]}</span>`}
 <span class="starter-title">${title}</span>
 <span class="starter-description">${description}</span>
 <small>${tag}</small>
@@ -305,6 +325,7 @@ function empty() {
 <p>直接输入问题，或添加资料后围绕原文继续问。资料会持续留在当前会话中。</p>
 <div class="app-empty-hint">${icons.file}<span>支持TXT、Markdown；每份最多${Math.round((state.status?.uploads?.maxBytes||2097152)/1048576)}MB。引用会展示可核验的原文依据。</span>
 </div>
+${starterQuestions()}<button class="app-inline-image-case" type="button" data-action="image-case"><img src="${e(imageCaseUrl(IMAGE_CASE))}" alt="施工现场图片"><span><strong>施工现场违章识别</strong><small>${e(IMAGE_CASE.question)}</small></span>${icons.arrow}</button>
 </div>`;
 }
 function locationText(s) {
@@ -327,9 +348,9 @@ function sourceList(m) {
 function messageStatus(m) {
   if(m.status==='failed')return '回答失败 · '+(m.error?.userMessage||m.error||'本轮未完成');
   if(['cancelled','stopped'].includes(m.status))return '已停止 · 保留已有内容';
-  if(m.suggestionsStatus==='pending')return '回答已完成 · 正在生成建议问题';
+  if(m.status==='completed'&&m.suggestionsStatus==='pending')return '回答已完成 · 正在生成建议问题';
   if(['completed','success'].includes(m.status))return '本轮回答已完成';
-  return '正在回答…';
+  return !m.text&&m.attachments?.some(a=>a.kind==='image')?'正在识别图片并组织回答…':'正在回答…';
 }
 function messageParts(m) {
   const failed=['failed','cancelled','stopped'].includes(m.status);
@@ -348,15 +369,15 @@ function renderMessage(m) {
   const mine=m.role==='user',p=mine? {}:messageParts(m);
   return `<article class="message ${mine?'message-user':'message-assistant'}" data-message-id="${e(m.id)}">
 <div class="message-heading">${mine?'我':`<span class="assistant-mark">${icons.layers}</span>小安`}</div>
-<div class="message-content">${mine&&m.attachments?.length?`<div class="message-attachments">${m.attachments.map(a=>`<span class="message-file">${icons.file}<span>${e(a.name)}</span>
-</span>`).join('')}</div>`:''}<div class="message-body" data-message-body>${e(m.text||'')}</div>${mine?'':`<div data-sources>${p.sources}</div>
+<div class="message-content">${mine&&m.attachments?.length?`<div class="message-attachments">${m.attachments.map(a=>a.kind==='image'?`<button type="button" class="app-message-image" data-action="image-details" data-message="${e(m.id)}" data-id="${e(a.id)}" aria-label="查看本轮图片${e(a.name)}"><img src="${e(a.url)}" alt="本轮识别图片${e(a.name)}"><span>${e(a.name)} · 查看大图</span></button>`:`<span class="message-file">${icons.file}<span>${e(a.name)}</span></span>`).join('')}</div>`:''}<div class="message-body" data-message-body>${!mine&&m.status==='completed'?renderAnswer(m.text||''):e(m.text||'')}</div>${mine?'':`<div data-sources>${p.sources}</div>
 <div class="message-footer" data-footer>${p.footer}</div>
 <div data-suggestions>${p.suggestions}</div>`}</div>
 </article>`;
 }
 function resources(c) {
   const locked=Boolean(state.attempts.get(c.id)&&!state.attempts.get(c.id).accepted);
-  return `<div class="attachment-tray" aria-label="持续使用的会话资料">${c.resources.map(r=>`<div class="attachment-chip app-resource-chip">
+  const imageMessage=[...c.messages].reverse().find(m=>m.role==='user'&&m.attachments?.some(a=>a.kind==='image')),image=imageMessage?.attachments?.find(a=>a.kind==='image');
+  return `<div class="attachment-tray" aria-label="持续使用的会话资料">${image?`<button class="attachment-chip app-context-image" type="button" data-action="image-details" data-message="${e(imageMessage.id)}" data-id="${e(image.id)}"><img src="${e(image.url)}" alt=""><span>当前图片 · ${e(image.name)}<small>可继续针对这张图提问</small></span></button>`:''}${c.resources.map(r=>`<div class="attachment-chip app-resource-chip">
 <span class="attachment-document">${icons.file}<span>${e(r.name)}</span>
 </span>
 <span class="app-resource-state">${e(r.state==='ready'?'已就绪':r.state||'已添加')}</span>
@@ -441,6 +462,9 @@ function overlay() {
 <summary>展开所在完整父片段</summary>
 <div class="evidence-text">${renderEvidence(s.parentText,s)}</div>
 </details>`:''}`;
+  }else if(o.type==='image') {
+    title='现场图片';
+    content=`<figure class="app-image-view"><img src="${e(o.image.url)}" alt="${e(o.image.name)}"><figcaption>${e(o.image.name)} · 本轮使用的原图片</figcaption></figure>`;
   }else {
     title=o.title;
     content=`<div class="help-intro">${e(o.title)}</div>
@@ -529,7 +553,9 @@ function syncMessages(id) {
         nodes.set(m.id,node);
       }
       const body=node.querySelector('[data-message-body]'),text=String(m.text||'');
-      if(body) {
+      if(body && m.role==='assistant' && m.status==='completed') {
+        if(body.dataset.formatted!==text) {body.innerHTML=renderAnswer(text);body.dataset.formatted=text;}
+      } else if(body) {
         if(body.childNodes.length!==1||body.firstChild.nodeType!==Node.TEXT_NODE)body.replaceChildren(document.createTextNode(text));
         else if(body.firstChild.data!==text) {
           if(text.startsWith(body.firstChild.data))body.firstChild.appendData(text.slice(body.firstChild.data.length));
@@ -750,13 +776,15 @@ async function readEvents(response,id,a) {
 async function startTurn(question, {
   retryRunId=null,
   attempt=null,
+  conversationId=null,
+  imageCaseId=null,
   clearDraft=false
 }= {}) {
   if(!String(question).trim())return;
   if(String(question).length>8000) {
     notify('请输入不超过8000字的问题，草稿已保留。');
     return;
-  }const c=await ensureConversation(),id=c.id;
+  }const c=conversationId?await loadConversation(conversationId):await ensureConversation(),id=c.id;
   if(!state.status?.capabilities?.text) {
     notify('文字服务尚未配置，问题与资料已保留。');
     return;
@@ -776,7 +804,7 @@ async function startTurn(question, {
     }
   }
   const a=attempt|| {
-    key:uid(),question:String(question).trim(),originalDraft:String(question),retryRunId,clearDraft,draftRevision:drafts.get(id)?.revision||0,seq:-1,accepted:false,phase:'submitting',controller:new AbortController()
+    key:uid(),question:String(question).trim(),originalDraft:String(question),retryRunId,imageCaseId,clearDraft,draftRevision:drafts.get(id)?.revision||0,seq:-1,accepted:false,phase:'submitting',controller:new AbortController()
   };
   a.phase='submitting';
   a.recovering=false;
@@ -794,6 +822,7 @@ async function startTurn(question, {
       body:JSON.stringify( {
         question:a.question,
         idempotencyKey:a.key,
+        ...(a.imageCaseId?{imageCaseId:a.imageCaseId}:{}),
         ...(a.retryRunId? {
           retryRunId:a.retryRunId
         }: {})
@@ -885,7 +914,12 @@ const actions= {
   'select-chat':n=>selectConversation(n.dataset.id),
   voice:()=>info('语音功能尚未接入','你现在可以使用文字问答与资料溯源。语音入口暂不可用，不会启动数字人或麦克风，也不产生数字人时长费用。'),
   'future-bi':()=>info('BI看板尚未接入','看板暂不可用。你仍可继续文字问答与文档分析，资料和当前问答会保留。'),
-  'future-image':()=>info('图片判定尚未接入','当前支持TXT与Markdown资料。图片判定暂不可用，你仍可继续文字问答与文档分析。'),
+  'start-case':n=>runCase(n.dataset.id),
+  'image-case':()=>runCase(IMAGE_CASE.id),
+  'image-details':n=>{
+    const image=current()?.messages.find(m=>m.id===n.dataset.message)?.attachments?.find(a=>a.kind==='image'&&a.id===n.dataset.id);
+    if(image){returnFocus={...n.dataset};state.overlay={type:'image',image};render();}
+  },
   document:async()=> {
     navigate('workspace');
     const target=await ensureConversation();

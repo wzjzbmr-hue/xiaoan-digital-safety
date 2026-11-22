@@ -122,12 +122,12 @@ export function createStore({filename, now = () => new Date().toISOString(), id 
       userMessage: message(query("SELECT * FROM messages WHERE run_id=? AND role='user'", run.id)),
       assistantMessage: message(query("SELECT * FROM messages WHERE run_id=? AND role='assistant'", run.id))};
   }
-  function acceptRun(owner, conversationId, {question, idempotencyKey, retryRunId = null} = {}) {
+  function acceptRun(owner, conversationId, {question, idempotencyKey, retryRunId = null, image = null} = {}) {
     question = required(question); idempotencyKey = required(idempotencyKey);
     if (retryRunId !== null) retryRunId = required(retryRunId);
     return transaction(() => {
       const convo = ownedConversation(owner, conversationId);
-      const requestDigest = digest(json({question, retryRunId}));
+      const requestDigest = digest(json({question, retryRunId, ...(image ? {image:{id:image.id,version:image.version}} : {})}));
       const existing = query('SELECT * FROM runs WHERE conversation_id=? AND idempotency_key=?', convo.id, idempotencyKey);
       if (existing) {
         if (existing.request_digest !== requestDigest) throw new StoreError('IDEMPOTENCY_CONFLICT', 409, '同一提交标识不能用于不同问题。');
@@ -138,11 +138,14 @@ export function createStore({filename, now = () => new Date().toISOString(), id 
         const original = getRun(owner, retryRunId);
         if (original.conversationId !== convo.id) return notFound();
         if (original.manifest.question !== question) throw new StoreError('RETRY_INPUT_MISMATCH', 409, '重试必须保留原问题和原资料。');
+        if(image && (original.manifest.image?.id!==image.id || original.manifest.image?.version!==image.version))throw new StoreError('RETRY_INPUT_MISMATCH',409,'重试必须保留原图片版本。');
         manifest = original.manifest;
       } else {
         const resources = all('SELECT * FROM resources WHERE conversation_id=? AND active=1 ORDER BY rowid', convo.id);
         if (resources.some(resource => resource.state !== 'ready')) throw new StoreError('RESOURCE_NOT_READY', 409, '当前资料尚未就绪，请处理或移除后再提问。');
-        manifest = {question, resources: resources.map(resource => ({...metadata(resource), text: resource.text})),
+        const previous = query('SELECT manifest_json FROM runs WHERE conversation_id=? ORDER BY rowid DESC LIMIT 1',convo.id);
+        const retainedImage = image ?? (previous ? JSON.parse(previous.manifest_json).image : null);
+        manifest = {question, ...(retainedImage ? {image:retainedImage} : {}), resources: resources.map(resource => ({...metadata(resource), text: resource.text})),
           history: all("SELECT role,text FROM messages WHERE conversation_id=? AND text<>'' ORDER BY rowid", convo.id)
             .map(item => ({role: item.role, content: item.text}))};
       }
@@ -154,7 +157,7 @@ export function createStore({filename, now = () => new Date().toISOString(), id 
       }
       execute(`INSERT INTO runs(id,conversation_id,idempotency_key,request_digest,retry_run_id,manifest_json,status,created_at,updated_at)
         VALUES(?,?,?,?,?,?,'running',?,?)`, runId, convo.id, idempotencyKey, requestDigest, retryRunId, json(manifest), time, time);
-      const attachments = json(manifest.resources.map(({text, ...resource}) => resource));
+      const attachments = json([...manifest.resources.map(({text, ...resource}) => resource), ...(manifest.image ? [{...manifest.image,kind:'image'}] : [])]);
       for (const [messageId, role, text, status] of [[userId, 'user', question, 'completed'], [answerId, 'assistant', '', 'streaming']]) {
         execute('INSERT INTO messages(id,conversation_id,run_id,role,text,status,attachments_json,created_at) VALUES(?,?,?,?,?,?,?,?)',
           messageId, convo.id, runId, role, text, status, attachments, time);

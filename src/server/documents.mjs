@@ -72,16 +72,31 @@ export function locateQuote(text, quote) {
   const start = compact.positions[at], end = compact.positions[at + target.length - 1] + 1;
   return {text: text.slice(start, end), start, end};
 }
+export function normalizeCitationId(value) {
+  return String(value ?? '').trim().replace(/^\[(\d+)\]$/,'$1');
+}
 export function verifyEvidence(candidates, body, metadata) {
   const cited = new Set([...body.matchAll(/\[(\d+)\]/g)].map(match => match[1]));
-  const claims = Array.isArray(metadata?.evidence) ? metadata.evidence : [];
+  const ids=candidates.map((source,index)=>String(source.citationId ?? index+1));
+  const claims = (Array.isArray(metadata?.evidence) ? metadata.evidence : []).map(value=> {
+    const claim={source:value?.source,quote:value?.quote};
+    const id=normalizeCitationId(claim?.source);
+    if(ids.includes(id) || !/^\d+(?:\.\d+)+$/.test(id) || typeof claim?.quote!=='string' || claim.quote.length<8)return claim;
+    // Some models put an article number in source. Recover only from a unique
+    // verbatim quote in exactly one source actually cited by this answer.
+    // Unused retrieval duplicates don't change the body's explicit choice;
+    // two cited sources sharing the quotation remain ambiguous.
+    const matches=candidates.flatMap((source,index)=>cited.has(ids[index]) && locateQuote(source.text,claim.quote)?[ids[index]]:[]);
+    return matches.length===1 && cited.has(matches[0]) ? {...claim,source:matches[0],resolvedBy:'unique_verbatim_quote'} : claim;
+  });
   return candidates.flatMap((source, index) => {
     const id = String(source.citationId ?? index + 1);
     if (!cited.has(id)) return [];
-    const matches = claims.filter(claim => String(claim?.source) === id && typeof claim.quote === 'string' && claim.quote.length >= 8).map(claim => locateQuote(source.text, claim.quote)).filter(Boolean);
+    const matches = claims.filter(claim => normalizeCitationId(claim?.source) === id && typeof claim.quote === 'string' && claim.quote.length >= 8).map(claim => locateQuote(source.text, claim.quote)).filter(Boolean);
     const matched = [...new Map(matches.map(match => [match.start + ':' + match.end, match])).values()].slice(0, 12);
     const quote = matched[0]?.text ?? '';
-    return [{id, name: source.title, sourceId: source.sourceId, version: source.sourceVersion, versionKnown: source.versionKnown,
+    const verificationMethod=!quote?'unverified':claims.some(claim=>normalizeCitationId(claim?.source)===id && claim.resolvedBy==='unique_verbatim_quote' && typeof claim.quote==='string' && locateQuote(source.text,claim.quote))?'unique_verbatim_quote':'declared_id';
+    return [{id, name: source.title, sourceId: source.sourceId, version: source.sourceVersion, versionKnown: source.versionKnown, verificationMethod,
       location: source.locator ?? {}, text: source.text, context: source.context?.includes(source.text) ? source.context : source.text, parentText: source.parentText?.includes(source.text) ? source.parentText : '',
       quote, quotes: matched, verification: quote ? 'verified' : 'unverifiable', origin: source.origin ?? 'knowledge'}];
   });

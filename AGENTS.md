@@ -2,7 +2,9 @@
 
 本仓库是全新实现，不复制旧生产代码。用户于2026-11-22明确恢复开发；当前阶段S0：先做可点击的UI、按钮和导航验收，再接入真实能力。
 
-续接：用户已认可UI基线`5a160d2`并明确要求实际后端开工；当前施工分支`feature/s1-real-conversation`，先完成S1真实问答/资料/溯源闭环。`app/`是实际入口，`design/`是保留的设计预览；当前事实先读`docs/status.md`、`docs/backend.md`与验证记录，不把后续语音降为次要目标。
+续接：用户已认可UI基线`5a160d2`并明确要求实际后端开工；当前施工分支`feature/demo-starters-image-case`，S1真实问答/资料/溯源基础上，按用户要求接入精选真实问答与指定图片的S4限定增量。`app/`是实际入口，`design/`是保留的设计预览；当前事实先读`docs/status.md`、`docs/backend.md`与验证记录，不把后续语音降为次要目标。
+
+本次增量同时读`docs/demo-cases.md`；原语音展示优先目标不变。
 
 先读`docs/README.md`、`docs/interaction.md`、`docs/status.md`及`docs/reference/`中的施工基线与API补充约定。用户最新决定优先，旧目标模型作参考。
 

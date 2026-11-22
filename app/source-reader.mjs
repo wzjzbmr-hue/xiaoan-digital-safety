@@ -16,7 +16,29 @@ export function evidenceSpans(raw, source) {
   return merged;
 }
 
+function markdownAt(raw,start) {
+  const rows=[];let cursor=start,end=start;
+  while(rows.length<200 && raw[cursor]==='|') {
+    const lineEnd=raw.indexOf('\n',cursor),line=raw.slice(cursor,lineEnd<0?raw.length:lineEnd).trimEnd();
+    if(!line.endsWith('|'))return rows.length>=2?{invalid:true,end:raw.length}:null;
+    const pipes=[...line.matchAll(/\|/g)].map(x=>cursor+x.index);
+    const cells=pipes.slice(0,-1).map((p,i)=>({start:p+1,end:pipes[i+1]}));
+    if(!rows.length && (cells.length<2 || cells.length>16))return null;
+    if(rows.length===1 && !cells.every(c=>/^\s*:?-{3,}:?\s*$/.test(raw.slice(c.start,c.end))))return null;
+    if(rows.length && cells.length!==rows[0].length)return {invalid:true,end:raw.length};
+    rows.push(cells);end=pipes.at(-1)+1;
+    if(lineEnd<0)break;
+    const next=/^[ \t]*\|/.exec(raw.slice(lineEnd+1));
+    if(!next)break;
+    cursor=lineEnd+next[0].length;
+  }
+  return rows.length>=2?{rows,end}:null;
+}
+
 function tableAt(raw, start) {
+  // Explicit Markdown rows disambiguate whitespace-only empty cells from the
+  // flattened upstream "| |" boundary. Preserve original offsets in both paths.
+  const markdown=markdownAt(raw,start);if(markdown)return markdown;
   // Explicit row boundaries support both Markdown newlines and Bailian's
   // flattened "| ... | | ... |" rows. No columns are inferred from numbers.
   const boundary = /\|(?:[ \t]+\||[ \t]*\r?\n[ \t]*\|)/g;

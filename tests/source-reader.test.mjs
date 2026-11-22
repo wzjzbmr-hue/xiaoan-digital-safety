@@ -59,3 +59,24 @@ test('Whitespace-only quote normalization maps back to actual original character
   assert.equal(source.id,'4');assert.equal(source.verification,'verified');
   assert.equal(source.quotes[0].text,text);
 });
+
+test('citation metadata accepts an exact bracketed ID without relaxing source or quote matching',()=>{
+  const text='合成原文：作业前应核对设备名称和编号。',candidates=[{citationId:'4',title:'测试',text}];
+  for(const id of ['4','[4]',' [4] ',4])assert.equal(verifyEvidence(candidates,'本轮依据[4]',{evidence:[{source:id,quote:text}]})[0].verification,'verified');
+  for(const id of ['[3]','[4][3]','第4条'])assert.equal(verifyEvidence(candidates,'本轮依据[4]',{evidence:[{source:id,quote:text}]})[0].verification,'unverifiable');
+  assert.equal(verifyEvidence(candidates,'本轮依据[4]',{evidence:[{source:'[4]',quote:'并不存在于原文中的虚假引文'}]})[0].verification,'unverifiable');
+});
+
+test('article-number metadata recovers only through unique verbatim evidence in an actually cited source',()=>{
+  const text='合成原文：专项方案由组织部门编制。',other='另一份资料：作业应履行确认手续。';
+  const candidates=[{title:'A',text},{title:'B',text:other}];
+  const check=(list,body,source,quote)=>verifyEvidence(list,body,{evidence:[{source,quote}]});
+  const resolved=check(candidates,'本轮采用[1]','5.3.2.2',text)[0];
+  assert.equal(resolved.verification,'verified');assert.equal(resolved.verificationMethod,'unique_verbatim_quote');
+  assert.equal(check(candidates,'本轮采用[1]','2',text)[0].verification,'unverifiable','explicit wrong citation is not rebound');
+  assert.equal(check(candidates,'本轮采用[1]','99',text)[0].verification,'unverifiable','unknown citation is not guessed');
+  const duplicate=[candidates[0],{title:'duplicate',text}];
+  assert.equal(check(duplicate,'本轮采用[1]','5.3.2.2',text)[0].verification,'verified','body disambiguates the selected source from unused retrieval duplicates');
+  assert.ok(check(duplicate,'本轮采用[1][2]','5.3.2.2',text).every(s=>s.verification==='unverifiable'),'two cited copies remain ambiguous');
+  assert.equal(check(candidates,'本轮采用[2]','5.3.2.2',text)[0].verification,'unverifiable','uncited matching source cannot certify a different citation');
+});
