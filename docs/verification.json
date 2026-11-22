@@ -1,19 +1,19 @@
 {
   "version": "S0-UI-2",
-  "recordedAt": "2026-11-22T08:47:52.775Z",
+  "recordedAt": "2026-11-22T09:37:13.856Z",
   "scope": "Clickable UI design only. Synthetic ASR revisions and silent caption timeline; no real media or business-service acceptance.",
   "branch": "design/s0-workspace",
-  "previousUiCommit": "46fc0b5",
+  "previousUiCommit": "76d0f67",
   "initialMainCommit": "bd12bde",
   "userAcceptance": "pending",
   "tests": {
     "node": {
       "command": "npm test",
-      "total": 53,
-      "passed": 53,
+      "total": 54,
+      "passed": 54,
       "failed": 0,
       "exitCode": 0,
-      "observation": "Executed on final LF source after caption-window fix and model generation; all 53 passed."
+      "observation": "Executed after persistent dual-host chat, scoped focus/scroll restoration and generated model update; all 54 passed."
     },
     "browser": {
       "workbench": {
@@ -26,9 +26,9 @@
       },
       "voice": {
         "file": "test-results/voice/browser-qa.json",
-        "sha256": "2739462b7c5c803eeefba20767ae9d9f8ffa12c1494ee1d66904700372ece198",
-        "total": 49,
-        "passed": 49,
+        "sha256": "298594b9999181189802354cc0d273f087a75331a304bd42f6adba454ac1b45e",
+        "total": 66,
+        "passed": 66,
         "failed": 0,
         "scope": "S0 UI design preview; synthetic ASR and silent caption playback only"
       },
@@ -50,20 +50,18 @@
     "skillSelfCheck": "diagram-design self_check.py --offline passed",
     "geometry": "All six independent SVG figures passed verify_geometry.py with zero findings. Checker treats multi-SVG coordinates as one canvas, so geometric checks were isolated per figure.",
     "visualReview": [
-      "SR-01 navigation",
-      "SR-05 playback and interruption",
-      "390px state document",
-      "full-screen voice",
-      "BI chart and live ASR",
-      "rich history chart",
-      "390px voice/BI",
-      "1280x640 BI"
+      "Persistent empty chat at 1440px",
+      "Populated voice chat",
+      "BI and persistent conversation at 1440px",
+      "390px stacked voice/BI chat",
+      "1280x640 voice/BI chat"
     ],
     "observedFixes": [
       "BI overview chart fits the 1440x900 first screen",
       "Routine navigation notices no longer cover the ASR dock or end-call controls",
       "Scenario selection does not race history.back and leave full-screen view",
-      "Long minimal captions follow the current offset and keep the final window on pause/completion, rather than remaining at the beginning."
+      "Long minimal captions follow the current offset and keep the final window on pause/completion, rather than remaining at the beginning.",
+      "History is now permanently visible beside the stage; enlarged history is a separate reading aid. Background transparency does not reduce text opacity."
     ],
     "fidelity": "Actual captured PNGs are embedded. Representative state projections are not exhaustive combinations or proof of genuine recognition or playback."
   },
@@ -80,7 +78,9 @@
     "Browser back cannot restart an ended voice session",
     "Workspaces preserve drafts, input snapshots, IME composition, previous control nodes and text selection",
     "Local avatar failure does not block BI or input design preview",
-    "No real API request, microphone capture or audible output in design preview"
+    "No real API request, microphone capture or audible output in design preview",
+    "Persistent mini chat is visible before the first question, and displays both roles, source actions, charts and caption replay without opening a drawer.",
+    "Inline and enlarged history use unique chart IDs, scoped dialog focus and independent old-reading positions."
   ],
   "evidencePolicy": "All browser evidence contains authored synthetic content. Raw screenshots/receipts stay in ignored test-results; the state-review HTML embeds the approved design captures.",
   "notVerified": [
@@ -95,33 +95,33 @@
     "Production deployment"
   ],
   "sourceSnapshot": {
-    "design/app.mjs": "a997e6e12321d59e5ae8e2d410603eb672791ddd5195a292cd69e618d4c92f10",
+    "design/app.mjs": "281a7beae3e341495ebac1eb2ae7de4bdb73345a60e328d7ed72489a8498a603",
     "design/assets/avatar.svg": "9b7f9ed9425721ad62da81324323c3cc774dcebd2fe6d619914e0ee90f8dd700",
     "design/assets/scene.svg": "68d1a9be74681c4125a102bed635d66963ce43a2fbf0d5a5a18e4d1d89d6f019",
     "design/fixtures.mjs": "5ab48747d1ffd0eb66040ef095ca7faa3be360735c59eb592af14232c79a55f7",
     "design/index.html": "38d3ea7daf1a8d1bfb89888129cf1e1d25f168ccc9ae007e38bc43234ee31072",
     "design/navigation.mjs": "90f916d5583eb1cd25da9ca18781b133c4ed1032238b251459d9e9468a5e20d0",
-    "design/render.mjs": "d490142b8fd261ae008466ec3e2ac5dfc49b7005d52eba6381a78b33b088e77c",
+    "design/render.mjs": "e093be67a11297572183a37077798fe8731a81c023ca12f4033a05cb42ae214c",
     "design/styles.css": "d80116220e72ca35e256032d59a2f6ed4391e2617ccf5067ea1cb41b2fbab9cb",
     "design/voice-preview.mjs": "6a52c3162d39c6a586dd9937f0897d032fe389fde58fe530e95ec0de672b4d8b",
-    "design/voice-render.mjs": "08a62dcb8cd76dbcd67947781522a8e75d32f4aaee2114e03f6ee5dd9749ec3c",
-    "design/voice.css": "1d61cab7f26cdfd77f408c93ccf83ee965cebf9367807cdb9ed91ec9fcbf752f",
+    "design/voice-render.mjs": "9fca4aab8ee5c643298effcd776ea503e47a9e370bd90c35d577bee04e82de13",
+    "design/voice.css": "212fa5ebb256f2baff917e8c223d0062b35c2e56cb771b361579380a9a279849",
     "docs/diagram-style.md": "5ffaa64afe22cc383bb384b4b8460e617f390b9dea7a427f6e40cad78c19886c",
-    "docs/state-review-model.json": "52e88315a1e247c559cec5885477aaff584ea04dd1118e187371c64bdfc85011",
-    "docs/state-review.html": "3636c84e81f767d05f569152b9e7413257c8b40ec893f24f955c86a461f1bf65",
+    "docs/state-review-model.json": "32865b5d7c699dae367e6e5b056fe9c7140b94105e7050ec2844a160a69f2cc8",
+    "docs/state-review.html": "7873331a98ef0984083712595f0e9905f9fb5f8290b317f19475136e77fcb4ed",
     "package.json": "409186cc4da4e22f6da8ddac54bc9009ad6334656d654be379c4f6170c34c60f",
     "src/ui/voice-state.mjs": "c1e2ca0893ecb62ae0f1d27a40d1ea7ba8ce1380d37f681535e01ddbdc8aff6e",
     "src/ui/workspace.mjs": "73651e1e1b1a81f69d9c5d87ea3090d343720fabe36d5b8d7b42d0548f136bc3",
     "tests/browser_qa.py": "007a4164e78cd2f52a0487ca0a8ef72cac20feaf9a79ab2da89a87783d0510b3",
     "tests/model-projection.test.mjs": "ab58ec7dec7f614bb7ae1090c2b29042c80eea3d2fc78f5245ba62507049baa6",
     "tests/preview-boundary.test.mjs": "066e659b3f9cbfd6c2aebb8d2b3b4eabf818c4ea47eb0ab2cfa911760da7159d",
-    "tests/render.test.mjs": "580b76b1e4bbc3086422076d99fae6b86ce8f42ce2a5f278aa51d823201f3c6d",
+    "tests/render.test.mjs": "9e1e821e26a5c6d3d58cb8b08ba8b9cf21352e040c237dd47586ab157b14a404",
     "tests/voice-preview.test.mjs": "1e6d8bf7c782709ebb5482045a172513ed172ab43616c0c9fa663faf49aa705f",
     "tests/voice-state.test.mjs": "fb0565d00592d40fcee3b509574aa88ee9785c7fd0809bdce95e05115c09cf66",
-    "tests/voice_browser_qa.py": "6ed915424f3480a44ec2edfa45f95cb05a4d45141a50db83623c493f665d6e1a",
+    "tests/voice_browser_qa.py": "2fc45206a341aa79a95861db30f1cff8e5b0fdcde88825e93ab8f0db492227de",
     "tests/workspace.test.mjs": "f571b0131470ddd3f08dd44c9b416cc37aa83c931b9b7676622367c6f549e47a",
     "tools/check-source.mjs": "d2f62354df05297b4856baf89caa60d52ea1269b57df028ba604c18fde318e77",
-    "tools/model-docs.mjs": "836ac04fbab9fbb38185b1d82d1b556a49e1e1ed5372775b49cbd1d152ffcd46",
+    "tools/model-docs.mjs": "48affd8105431d183ec77c66bf4478c1cf1fb973253ab71cbb49ba1485f0317d",
     "tools/preview.mjs": "3f1c3cfc42f0bef310d990b79f9305fb37b6a2f763f7244c9ff9d9c615fd0344",
     "tools/state-review.mjs": "6c7a5cf387606bfb8f12f753cc9b3db74d5477bc85cca6374283ff2c4c276aca"
   }

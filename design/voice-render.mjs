@@ -77,6 +77,14 @@ function renderHistory(state,fixtures,helpers) {
   const conversation=currentConversation(state);
   return `<div class="overlay-layer voice-history-layer"><button type="button" class="overlay-scrim" data-action="close-overlay" aria-label="关闭历史，返回语音舞台"></button><aside class="detail-drawer voice-history-drawer" role="dialog" aria-modal="true" aria-labelledby="voice-history-title"><header><div><span class="section-kicker">同一会话 · 完整内容</span><h2 id="voice-history-title">对话历史</h2></div><button type="button" class="icon-button" data-action="close-overlay" title="返回语音舞台" aria-label="关闭历史，返回语音舞台">${icons.close}</button></header><div class="voice-history-notice">示例回答与数据 · 字幕回放预览，无声音</div><div class="voice-history-scroll" data-message-scroll><div class="messages" data-messages>${conversation.messages.length?renderMessages(conversation,fixtures):'<div class="voice-history-empty"><h3>当前会话还没有回答</h3><p>返回舞台，从“模拟语音输入”预演一个问题。问题、资料和回答会留在同一会话。</p></div>'}</div></div></aside></div>`;
 }
+function renderMiniChat(state,fixtures,helpers) {
+  const {icons,renderMessages}=helpers;
+  const conversation=currentConversation(state);
+  const contents=conversation.messages.length
+    ? renderMessages(conversation,{...fixtures,chartIdentityPrefix:'mini-'})
+    : `<div class="voice-mini-chat-empty"><span>${icons.chat}</span><h3>对话会显示在这里</h3><p>从“模拟语音输入”预演一句话，双方消息、引用和图表会留在同一会话。</p><small>当前未采集麦克风，尚无对话消息。</small></div>`;
+  return `<section class="voice-mini-chat" aria-label="当前会话常驻聊天框"><header><h2>对话</h2><span>同一会话 · 示例内容</span></header><div class="voice-mini-chat-scroll" data-mini-chat-scroll data-message-scroll><div class="messages voice-mini-messages" data-messages data-chart-identity-prefix="mini-">${contents}</div></div></section>`;
+}
 export function renderVoiceExperience(state, fixtures = {}, helpers) {
   const {escapeHtml:e,icons,renderDashboard,renderOverlay}=helpers;
   const conversation=currentConversation(state);
@@ -94,7 +102,7 @@ export function renderVoiceExperience(state, fixtures = {}, helpers) {
         <button type="button" class="voice-header-button" data-action="voice-history" title="查看完整回答、图表、引用及字幕回放">${voiceIcons.history}<span>历史</span>${answers?`<small>${answers}</small>`:''}</button>
       </div></header>
       <div class="voice-room-stage ${inBi?'voice-stage-bi':'voice-stage-person'}">
-        ${inBi?`<div class="voice-bi-main">${renderDashboard(state,fixtures,conversation)}</div><aside class="voice-bi-picture ${error?'person-unavailable':''}" aria-label="小安人物小画面"><div><span>小安</span><small>静态示意</small></div><img src="./assets/avatar.svg" alt="小安静态人物插画，未连接数字人"><p>${error?'人物不可用（状态预览）':'语音预览 · 未采集'}</p></aside>`:`<div class="voice-person-main ${error?'person-unavailable':''}"><div class="voice-stage-label"><span>${error?'人物不可用（状态预览）':'静态人物示意 · 未连接数字人'}</span></div><div class="voice-person-figure"><img src="./assets/avatar.svg" alt="小安原创静态人物插画，仅用于全屏语音布局"></div>${error?'<p class="voice-person-error">人物不可用不影响文字提问和BI。当前仅预览此状态。</p>':''}</div>`}
+        ${inBi?`<div class="voice-bi-main">${renderDashboard(state,fixtures,conversation)}</div><aside class="voice-side-column"><section class="voice-bi-picture ${error?'person-unavailable':''}" aria-label="小安人物小画面"><div><span>小安</span><small>静态示意</small></div><img src="./assets/avatar.svg" alt="小安静态人物插画，未连接数字人"><p>${error?'人物不可用（状态预览）':'语音预览 · 未采集'}</p></section>${renderMiniChat(state,fixtures,helpers)}</aside>`:`<div class="voice-person-main ${error?'person-unavailable':''}"><div class="voice-stage-label"><span>${error?'人物不可用（状态预览）':'静态人物示意 · 未连接数字人'}</span></div><div class="voice-person-figure"><img src="./assets/avatar.svg" alt="小安原创静态人物插画，仅用于全屏语音布局"></div>${error?'<p class="voice-person-error">人物不可用不影响文字提问和BI。当前仅预览此状态。</p>':''}</div><aside class="voice-side-column">${renderMiniChat(state,fixtures,helpers)}</aside>`}
         <div class="voice-answer-region" data-voice-caption>${renderVoiceCaption(state,fixtures,helpers)}</div>
       </div>
       <footer class="voice-dock"><div class="voice-asr" data-voice-asr aria-label="实时识别字幕预演">${renderVoiceAsr(state,helpers)}</div><div class="voice-call-controls">

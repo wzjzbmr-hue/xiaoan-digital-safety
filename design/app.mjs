@@ -12,6 +12,8 @@ let navigation;
 let voicePreview;
 let hadDialog = false;
 let returnFocus;
+let outerReturnFocus;
+let previousDialogKey;
 const timers = new Map();
 const objectUrls = new Set();
 const app = document.getElementById('app');
@@ -32,28 +34,49 @@ function reconcileTimers() {
   }
 }
 
+function surface(node) {
+  return node.closest('.voice-mini-chat') ? 'mini' : node.closest('[role="dialog"]') ? 'dialog' : 'workspace';
+}
+function focusToken(node) {
+  return node?.dataset?.action ? { data: { ...node.dataset }, surface: surface(node) } : null;
+}
+function restoreActionFocus(token, container = app) {
+  if (!token) return false;
+  const target = [...container.querySelectorAll('[data-action]')].find(node =>
+    !node.closest('[inert]') && surface(node) === token.surface && Object.entries(token.data).every(([key, value]) => node.dataset[key] === value));
+  target?.focus({ preventScroll: true });
+  return Boolean(target);
+}
+function messageScrollers() {
+  return [...app.querySelectorAll('[data-message-scroll]')].map(node => ({ node, key: surface(node) }));
+}
+
 function render() {
   const focused = document.activeElement;
-  const focusedAction = focused?.dataset?.action ? { ...focused.dataset } : null;
+  const focusedAction = focusToken(focused);
   const textarea = document.getElementById('composer');
   const restore = textarea === document.activeElement;
   const caret = restore ? [textarea.selectionStart, textarea.selectionEnd] : null;
-  const scroll = app.querySelector('[data-message-scroll]')?.scrollTop;
+  const scrolls = new Map(messageScrollers().map(({ node, key }) => [key, { top: node.scrollTop,
+    follows: node.scrollHeight - node.scrollTop - node.clientHeight < 100 }]));
   app.innerHTML = renderWorkspace(state, viewFixtures());
   const input = document.getElementById('composer');
   if (restore && input && !state.overlay && !state.pendingNavigation) {
     input.focus({ preventScroll: true }); input.setSelectionRange(...caret);
   }
-  if (scroll !== undefined) app.querySelector('[data-message-scroll]')?.scrollTo({ top: scroll });
+  for (const { node, key } of messageScrollers()) {
+    const saved = scrolls.get(key);
+    node.scrollTop = !saved || saved.follows ? node.scrollHeight : saved.top;
+  }
   const dialog = app.querySelector('[role="dialog"]');
-  if (dialog) dialog.querySelector('button, [href], input, [tabindex="0"]')?.focus({ preventScroll: true });
-  else if (hadDialog && returnFocus) {
-    [...app.querySelectorAll('[data-action]')].find(node => Object.entries(returnFocus).every(([key, value]) => node.dataset[key] === value))?.focus({ preventScroll: true });
-  }
-  else if (focusedAction) {
-    [...app.querySelectorAll('[data-action]')].find(node => Object.entries(focusedAction).every(([key, value]) => node.dataset[key] === value))?.focus({ preventScroll: true });
-  }
+  const dialogKey = state.pendingNavigation ? 'navigation' : state.overlay?.type;
+  if (dialog) {
+    const candidates = hadDialog && previousDialogKey !== dialogKey ? [returnFocus, focusedAction] : [focusedAction, returnFocus];
+    if (!candidates.some(token => restoreActionFocus(token, dialog))) dialog.querySelector('button, [href], input, [tabindex="0"]')?.focus({ preventScroll: true });
+  } else if (hadDialog) { if (!restoreActionFocus(returnFocus)) restoreActionFocus(outerReturnFocus); }
+  else restoreActionFocus(focusedAction);
   hadDialog = Boolean(dialog);
+  previousDialogKey = dialogKey;
   updateComposer();
   voicePreview?.paint();
   document.title = `${state.view === 'dashboard' ? 'BI看板' : state.view === 'voice' ? '全屏数字人' : '工作台'} · 小安交互设计稿`;
@@ -103,14 +126,12 @@ function updateComposer() {
   input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 160) + 'px';
 }
 
-function patchMessages(conversationId) {
-  if (state.currentId !== conversationId) return;
-  const host = app.querySelector('[data-messages]');
-  if (!host) { voicePreview?.paint(); return; }
-  const scroller = app.querySelector('[data-message-scroll]');
+function patchMessageHost(host) {
+  if (!currentConversation(state).messages.length) return;
+  const scroller = host.closest('[data-message-scroll]');
   const follows = !scroller || scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 100;
   const template = document.createElement('template');
-  template.innerHTML = renderMessages(currentConversation(state), viewFixtures());
+  template.innerHTML = renderMessages(currentConversation(state), { ...viewFixtures(), chartIdentityPrefix: host.dataset.chartIdentityPrefix ?? '' });
   for (const next of [...template.content.children]) {
     const current = [...host.children].find(node => node.dataset.messageId === next.dataset.messageId);
     if (!current) { host.append(next); continue; }
@@ -144,6 +165,10 @@ function patchMessages(conversationId) {
     }
   }
   if (follows) scroller?.scrollTo({ top: scroller.scrollHeight });
+}
+function patchMessages(conversationId) {
+  if (state.currentId !== conversationId) return;
+  for (const host of app.querySelectorAll('[data-messages]')) patchMessageHost(host);
   updateComposer();
   voicePreview?.paint();
 }
@@ -164,8 +189,6 @@ function submitQuestion(question, { source = 'text', inputSnapshot, preserveDraf
   const runId = id('preview-run');
   const conversationId = state.currentId;
   dispatch({ type: 'SUBMIT', question: text, runId, userMessageId: id('user'), answerMessageId: id('answer'), kind, source, preserveDraft, dashboardSnapshot: dashboardData, ...(inputSnapshot && { inputSnapshot }) });
-  const messageScroll = app.querySelector('[data-message-scroll]');
-  messageScroll?.scrollTo({ top: messageScroll.scrollHeight });
   const plan = previewAnswer(text, { kind, unit: snapshot.dashboardUnit, snapshot: snapshot.dashboardSnapshot });
   const fails = scenario === 'answer-error';
   if (fails) scenario = 'normal';
@@ -207,7 +230,11 @@ const actions = {
   stop: () => { dispatch({ type: 'STOP_ANSWER' }, { full: false }); patchMessages(state.currentId); notify('已停止，已生成内容保留。'); },
   'start-voice': () => voicePreview.startVoice(),
   'voice-fullscreen': () => voicePreview.startVoice(),
-  'voice-history': () => dispatch({ type: 'OPEN_HISTORY' }),
+  'voice-history': node => {
+    dispatch({ type: 'OPEN_HISTORY' });
+    if (node?.dataset.message) [...app.querySelectorAll('.voice-history-drawer [data-message-id]')]
+      .find(message => message.dataset.messageId === node.dataset.message)?.scrollIntoView({ block: 'start' });
+  },
   'preview-utterance': node => voicePreview.rehearse(node.dataset.id),
   'play-output': node => voicePreview.play(node.dataset.message),
   'pause-output': () => { dispatch({ type: 'PAUSE_OUTPUT' }, { full: false }); patchMessages(state.currentId); },
@@ -258,7 +285,10 @@ const actions = {
 app.addEventListener('click', event => {
   const node = event.target.closest('[data-action]');
   if (!node || node.disabled || node.dataset.action === 'send' || node.tagName === 'SELECT') return;
-  if (['open-source', 'open-image', 'design-help', 'new-chat', 'select-chat', 'voice-history'].includes(node.dataset.action)) returnFocus = { ...node.dataset };
+  if (['open-source', 'open-image', 'design-help', 'new-chat', 'select-chat', 'voice-history'].includes(node.dataset.action)) {
+    returnFocus = focusToken(node);
+    if (!node.closest('[role="dialog"]')) outerReturnFocus = returnFocus;
+  }
   actions[node.dataset.action]?.(node);
 });
 app.addEventListener('change', event => {

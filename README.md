@@ -10,6 +10,8 @@ npm run ui:preview
 
 本轮重点：[全屏数字人与BI语音交互稿](http://127.0.0.1:4371/design/#/voice) · [实际页面截图状态转移图](http://127.0.0.1:4371/docs/state-review.html)。全屏上方“模拟语音输入”可预演实时修订、打开BI、分析和退出；未采集麦克风，字幕回放无真实声音。
 
+人物和BI界面默认保留常驻极简聊天框，可直接查看、滚动及操作当前会话的回答、引用和图表；完整历史用于放大阅读。
+
 ```powershell
 npm test
 npm run check

@@ -5,12 +5,12 @@
   "sourceDigests": {
     "src/ui/workspace.mjs": "73651e1e1b1a81f69d9c5d87ea3090d343720fabe36d5b8d7b42d0548f136bc3",
     "src/ui/voice-state.mjs": "c1e2ca0893ecb62ae0f1d27a40d1ea7ba8ce1380d37f681535e01ddbdc8aff6e",
-    "design/app.mjs": "a997e6e12321d59e5ae8e2d410603eb672791ddd5195a292cd69e618d4c92f10",
-    "design/render.mjs": "d490142b8fd261ae008466ec3e2ac5dfc49b7005d52eba6381a78b33b088e77c",
+    "design/app.mjs": "281a7beae3e341495ebac1eb2ae7de4bdb73345a60e328d7ed72489a8498a603",
+    "design/render.mjs": "e093be67a11297572183a37077798fe8731a81c023ca12f4033a05cb42ae214c",
     "design/navigation.mjs": "90f916d5583eb1cd25da9ca18781b133c4ed1032238b251459d9e9468a5e20d0",
     "design/voice-preview.mjs": "6a52c3162d39c6a586dd9937f0897d032fe389fde58fe530e95ec0de672b4d8b",
-    "design/voice-render.mjs": "08a62dcb8cd76dbcd67947781522a8e75d32f4aaee2114e03f6ee5dd9749ec3c",
-    "design/voice.css": "1d61cab7f26cdfd77f408c93ccf83ee965cebf9367807cdb9ed91ec9fcbf752f",
+    "design/voice-render.mjs": "9fca4aab8ee5c643298effcd776ea503e47a9e370bd90c35d577bee04e82de13",
+    "design/voice.css": "212fa5ebb256f2baff917e8c223d0062b35c2e56cb771b361579380a9a279849",
     "design/fixtures.mjs": "5ab48747d1ffd0eb66040ef095ca7faa3be360735c59eb592af14232c79a55f7"
   },
   "generatedArtifacts": [

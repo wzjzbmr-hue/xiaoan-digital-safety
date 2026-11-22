@@ -39,11 +39,24 @@ test('all rendered controls have a declared action contract', () => {
     assert.equal([...html.matchAll(/id="composer-form"/g)].length, fullVoice ? 0 : 1);
     if (fullVoice) {
       assert.match(html, /data-live-asr/); assert.match(html, /data-output-text/);
+      assert.match(html, /class="voice-mini-chat"/); assert.match(html, /data-mini-chat-scroll/);
       assert.doesNotMatch(html, /class="sidebar"/);
     }
     assert.match(html, /交互设计稿 · 未连接真实服务/);
     assert.doesNotMatch(html, /data-action="(?:voiceprint|confirm-speak|queue|replay)"/);
   }
+});
+
+test('persistent voice chat and enlarged history share messages without duplicate chart identities', () => {
+  let state = step(complete(), 'START_VOICE', { sessionId: 'voice' });
+  state.conversations[0].messages.at(-1).chart = fixtures.dashboardFor('电气三班');
+  state = step(state, 'OPEN_HISTORY');
+  const html = renderWorkspace(state, fixtures);
+  assert.equal([...html.matchAll(/data-message-id="assistant"/g)].length, 2);
+  assert.equal([...html.matchAll(/class="message-rich-chart"/g)].length, 2);
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(ids.length, new Set(ids).size);
+  assert.match(renderWorkspace(step(createWorkspace(), 'START_VOICE'), fixtures), /对话会显示在这里/);
 });
 
 test('full-screen BI keeps the ASR dock and history preserves rich charts and unique SVG labels', () => {

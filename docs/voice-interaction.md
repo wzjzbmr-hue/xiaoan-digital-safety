@@ -4,7 +4,7 @@
 
 ## 1. 活动、导航与返回
 
-START_VOICE一键进入voice视图；NAVIGATE到BI或工作台只改呈现。CLOSE_DASHBOARD回到活动语音舞台，否则工作台。打开历史、原文、图片不挂断；跨会话须明确结束。
+START_VOICE一键进入voice视图；人物舞台默认常驻极简聊天框，尚无消息时显示空态。完整历史抽屉用于放大阅读，不是查看已发生问答的唯一入口。两处同读当前conversation.messages，没有新增对话或状态轴。NAVIGATE到BI或工作台只改呈现。CLOSE_DASHBOARD回到活动语音舞台，否则工作台。打开历史、原文、图片不挂断；跨会话须明确结束。
 
 ```mermaid
 flowchart TD
@@ -34,6 +34,8 @@ flowchart LR
 ASR_PARTIAL只回改字幕，不调用voiceIntent，不触发BI，也不提交问题。只有当前FINAL成功CONSUME一次后，design控制器才将整句分流；打开/退出BI仅做控制，不要求额外新建问答run。普通问题才进入当前会话SUBMIT预览。
 
 语音进入BI时根控制器捕获可见示例snapshot；筛选变更重新捕获。退出BI不清该conversation的dashboardContext，也不结束语音底条。历史图表来自原message.chart，原文来自该message.sources。
+
+常驻聊天框与完整历史都保留同一消息的引用、图表与字幕回放入口；打开原文或重播只读取原message，不新增问答。阅读旧消息时，新回答、流式追加或字幕tick不会强制拉到底。聊天框的半透明效果只作用于背景，不降低正文、图表、引用和控件的可读性。
 
 ## 2. 当前ASR槽位的状态与守卫
 
@@ -126,7 +128,7 @@ stateDiagram-v2
 
 PLAY_OUTPUT只接活动语音中、当前conversation的completed assistant，并要求新的playbackId；工作台点回放由根控制器先START再PLAY。暂停/继续/停止只改变本次输出，不增加Turn/QA run，也不重新问模型。OUTPUT_TICK须messageId和playbackId同时匹配、当前playing、offset有限非递减；取消、暂停或旧播放的tick不能推进。新有效SUBMIT/ASR_START隔离旧字幕，已完成答案仍保留。
 
-极简字幕按当前offset展示最近的短文本窗口，归并换行，避免长回答始终卡在开头。暂停、完成或中断保留该位置；完整文本、图表与引用仍从原消息的富历史读取。窗口不是实际音频对齐或口型进度。
+极简字幕按当前offset展示最近的短文本窗口，归并换行，避免长回答始终卡在开头。暂停、完成或中断保留该位置；常驻极简聊天与完整历史仍从原message读取完整文本、图表与引用，字幕不替代聊天记录。窗口不是实际音频对齐或口型进度。
 
 ## 4. 会话快照、富历史与实际内存字典
 

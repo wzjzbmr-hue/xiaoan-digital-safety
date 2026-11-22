@@ -27,23 +27,23 @@
   },
   "receipt": {
     "file": "test-results/voice/browser-qa.json",
-    "sha256": "2739462b7c5c803eeefba20767ae9d9f8ffa12c1494ee1d66904700372ece198",
-    "checks": 49,
-    "passed": 49,
+    "sha256": "298594b9999181189802354cc0d273f087a75331a304bd42f6adba454ac1b45e",
+    "checks": 66,
+    "passed": 66,
     "failures": []
   },
   "sourceSnapshot": {
-    "design/app.mjs": "a997e6e12321d59e5ae8e2d410603eb672791ddd5195a292cd69e618d4c92f10",
+    "design/app.mjs": "281a7beae3e341495ebac1eb2ae7de4bdb73345a60e328d7ed72489a8498a603",
     "design/assets/avatar.svg": "9b7f9ed9425721ad62da81324323c3cc774dcebd2fe6d619914e0ee90f8dd700",
     "design/assets/scene.svg": "68d1a9be74681c4125a102bed635d66963ce43a2fbf0d5a5a18e4d1d89d6f019",
     "design/fixtures.mjs": "5ab48747d1ffd0eb66040ef095ca7faa3be360735c59eb592af14232c79a55f7",
     "design/index.html": "38d3ea7daf1a8d1bfb89888129cf1e1d25f168ccc9ae007e38bc43234ee31072",
     "design/navigation.mjs": "90f916d5583eb1cd25da9ca18781b133c4ed1032238b251459d9e9468a5e20d0",
-    "design/render.mjs": "d490142b8fd261ae008466ec3e2ac5dfc49b7005d52eba6381a78b33b088e77c",
+    "design/render.mjs": "e093be67a11297572183a37077798fe8731a81c023ca12f4033a05cb42ae214c",
     "design/styles.css": "d80116220e72ca35e256032d59a2f6ed4391e2617ccf5067ea1cb41b2fbab9cb",
     "design/voice-preview.mjs": "6a52c3162d39c6a586dd9937f0897d032fe389fde58fe530e95ec0de672b4d8b",
-    "design/voice-render.mjs": "08a62dcb8cd76dbcd67947781522a8e75d32f4aaee2114e03f6ee5dd9749ec3c",
-    "design/voice.css": "1d61cab7f26cdfd77f408c93ccf83ee965cebf9367807cdb9ed91ec9fcbf752f",
+    "design/voice-render.mjs": "9fca4aab8ee5c643298effcd776ea503e47a9e370bd90c35d577bee04e82de13",
+    "design/voice.css": "212fa5ebb256f2baff917e8c223d0062b35c2e56cb771b361579380a9a279849",
     "src/ui/voice-state.mjs": "c1e2ca0893ecb62ae0f1d27a40d1ea7ba8ce1380d37f681535e01ddbdc8aff6e",
     "src/ui/workspace.mjs": "73651e1e1b1a81f69d9c5d87ea3090d343720fabe36d5b8d7b42d0548f136bc3"
   },
@@ -949,7 +949,7 @@
       "id": "workspace",
       "title": "工作台入口",
       "file": "test-results/voice/states/workspace.png",
-      "sha256": "d031eedca79e0abc21af2445f17dc298f81d43b6a7574f5f4d60eb2fd8dabd98",
+      "sha256": "1daca376cba13f6e63e52507fd6305f2389b8b29cd9c84b0a0f9f71046a82041",
       "url": "http://127.0.0.1:4371/design/?ui-review=1#/workspace",
       "viewport": {
         "width": 1440,
@@ -962,7 +962,7 @@
       "id": "voice-idle",
       "title": "全屏数字人 · 等待输入",
       "file": "test-results/voice/states/voice-idle.png",
-      "sha256": "07d11cd84537ac31c9e061986ed5f3ca478fec91d6be12d54d5ea81e87dc512c",
+      "sha256": "2843293896d61f07b5f1ce5e61d2dcdcb758c53e5d5b865e7db38ffbdeaef6fc",
       "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice",
       "viewport": {
         "width": 1440,
@@ -975,7 +975,7 @@
       "id": "asr-partial",
       "title": "临时识别 · 巡检记路",
       "file": "test-results/voice/states/asr-partial.png",
-      "sha256": "42ab5c0fcfc97ded0add2da286725883a8a0c7db2497b2b7f890b50e143330d9",
+      "sha256": "c4364d7c960398dfc6c9ae5511a6bf915b08975f18cb6a156731cfd964782df7",
       "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice",
       "viewport": {
         "width": 1440,
@@ -988,7 +988,7 @@
       "id": "asr-revised",
       "title": "临时修订 · 巡检记录",
       "file": "test-results/voice/states/asr-revised.png",
-      "sha256": "b6c36f17866b888035b9c633050c7e0762d29d347e22799a99e6295521d1cb56",
+      "sha256": "5cd72f538a58bd927903103d94e7d47df95dc391cdb547c1ba2eee461f76ea4e",
       "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice",
       "viewport": {
         "width": 1440,
@@ -1001,7 +1001,7 @@
       "id": "asr-final",
       "title": "整句确认 · 本轮已受理",
       "file": "test-results/voice/states/asr-final.png",
-      "sha256": "e131668b6e2ba54eefa181b9bd31ad4362424df1bb002b5f1d525293536983cc",
+      "sha256": "8d91defbb183f82524668478c67ca741762ba89d2cd5a029e45270e809a5ccf2",
       "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice",
       "viewport": {
         "width": 1440,
@@ -1014,7 +1014,7 @@
       "id": "voice-answer",
       "title": "极简字幕 · 示例回答",
       "file": "test-results/voice/states/voice-answer.png",
-      "sha256": "96e5ce434a88224e9ccf5ff18d3ef8166bc337db0400357744e53b0b919e5b09",
+      "sha256": "1c39a57c1deadb6a2c161ef10e552013bfe748044d8bc1c41e3de609b269ac68",
       "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice",
       "viewport": {
         "width": 1440,
@@ -1027,7 +1027,7 @@
       "id": "output-paused",
       "title": "字幕回放已暂停",
       "file": "test-results/voice/states/output-paused.png",
-      "sha256": "6fc5cf1fd6fd0b5f783bcc407288de59712d366ede9af23562662e3c7ed933a8",
+      "sha256": "fcb9721d2e975a3ada71675e21c9fa55b574fc9b47ef658b3ac54c50b9b8e5a5",
       "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice",
       "viewport": {
         "width": 1440,
@@ -1040,7 +1040,7 @@
       "id": "history-source",
       "title": "历史回答 · 规章引用",
       "file": "test-results/voice/states/history-source.png",
-      "sha256": "7ca42ca7388f27ad142b1550be72e387bbe22f299cac3227e993b89c1b51b14c",
+      "sha256": "711a445e90383db6c6375545fa407703bc0a4d0cffc9c2502a5682a35140e5a6",
       "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice/history",
       "viewport": {
         "width": 1440,
@@ -1053,7 +1053,7 @@
       "id": "evidence",
       "title": "完整原文依据 · 章节条款",
       "file": "test-results/voice/states/evidence.png",
-      "sha256": "e01d00a50db6726fc5d4de2f5de7aaa80cc7d86dace7e589364b0792e38ce917",
+      "sha256": "39ffdef5e53492966e62c2a0e362b64f51ff4a4b7e63559d0e7b2334f0b5e89a",
       "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice/evidence",
       "viewport": {
         "width": 1440,
@@ -1066,7 +1066,7 @@
       "id": "history-replay",
       "title": "历史字幕回放 · 原回答不变",
       "file": "test-results/voice/states/history-replay.png",
-      "sha256": "94437a189fe118adbce265980cd8e83f9eb33a3186bbafa04fba178f0fe24010",
+      "sha256": "de4c7073afff0fb5c2f1f79598575cf4fcdf3efcb4c674c53052a752e88c230d",
       "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice/history",
       "viewport": {
         "width": 1440,
@@ -1079,7 +1079,7 @@
       "id": "bi-open",
       "title": "语音呼出BI · 语音条持续显示",
       "file": "test-results/voice/states/bi-open.png",
-      "sha256": "b7a0f7224f8c5026f504cd807d279a0f2edfd574760f66e92425dcf2638669b4",
+      "sha256": "ea986929a0b858bd8001c9b5fc9ef2f229ffacb1d20ad5f43eef142f552e97a0",
       "url": "http://127.0.0.1:4371/design/?ui-review=1#/dashboard",
       "viewport": {
         "width": 1440,
@@ -1092,7 +1092,7 @@
       "id": "bi-filtered",
       "title": "BI筛选 · 电气三班上下文",
       "file": "test-results/voice/states/bi-filtered.png",
-      "sha256": "068aa9d7129a7a5ac7c1076b8b0f5bd5bdb2fb511dd349ceb8ad51ff14ad44f1",
+      "sha256": "840cd53660f8a81fdc809cfc13c37691348d63c1229a89ca2dba042fea73c2b9",
       "url": "http://127.0.0.1:4371/design/?ui-review=1#/dashboard",
       "viewport": {
         "width": 1440,
@@ -1105,7 +1105,7 @@
       "id": "bi-asr",
       "title": "BI中边说边识别",
       "file": "test-results/voice/states/bi-asr.png",
-      "sha256": "f45e9d54fbab22fa82414d33cea3a7eaf454522aa6d2b99a0a73bcf7ae193204",
+      "sha256": "25ac301b97e1a78859ce323a0185b19e2676683803093859cea140368c9d967e",
       "url": "http://127.0.0.1:4371/design/?ui-review=1#/dashboard",
       "viewport": {
         "width": 1440,
@@ -1118,7 +1118,7 @@
       "id": "bi-answer",
       "title": "BI分析 · 极简字幕",
       "file": "test-results/voice/states/bi-answer.png",
-      "sha256": "7d8f3233af68e63020fbda0dc1e01b223f7e73236ba38d285cc9d20daa2dafcd",
+      "sha256": "ed5f0a0359ec5a03681183f01a9b7b7009aa0af2f646ba33f26dfe3e5859855a",
       "url": "http://127.0.0.1:4371/design/?ui-review=1#/dashboard",
       "viewport": {
         "width": 1440,
@@ -1131,7 +1131,7 @@
       "id": "history-chart",
       "title": "历史回答 · 图表保持原数据范围",
       "file": "test-results/voice/states/history-chart.png",
-      "sha256": "c640967dc9b35c04e07f9f90163987c4e54c65290590d6f8d8a12777423e3b92",
+      "sha256": "fe4318cc6ba751dd91559ee96c81c3f383e89b19264c07bd8348b59dcd7cfa15",
       "url": "http://127.0.0.1:4371/design/?ui-review=1#/dashboard/history",
       "viewport": {
         "width": 1440,
@@ -1144,7 +1144,7 @@
       "id": "voice-after-bi",
       "title": "退出BI · 回到人物并保留上下文",
       "file": "test-results/voice/states/voice-after-bi.png",
-      "sha256": "d7e980f4f275f47652e9c0064ae79a9375df033340fd0cfa6d9f050cad2d4014",
+      "sha256": "7d83d73d71dbfca6e730be38388def5e26a285f49155b4e4e18429bc838e8b8a",
       "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice",
       "viewport": {
         "width": 1440,
@@ -1157,33 +1157,33 @@
       "id": "voice-muted",
       "title": "静音 · 取消当前临时语句",
       "file": "test-results/voice/states/voice-muted.png",
-      "sha256": "8bfeee71b872c106ec850c3affb1fa9c44d1e625798bf6591f5ec884863efe20",
+      "sha256": "164b4e779b5cdb04850f3c6580fc363ce7f8b1b21719aeb80b2acb7f8cdd37a4",
       "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice",
       "viewport": {
         "width": 1440,
         "height": 900
       },
       "asr": "巡检记路",
-      "captionState": "字幕回放已中断"
+      "captionState": "示例回答 · 未实际播报"
     },
     {
       "id": "voice-interrupted",
       "title": "打断 · 保留已有回答",
       "file": "test-results/voice/states/voice-interrupted.png",
-      "sha256": "0b6fd95bb9dc0b707cc1929240d558d6332f5b68c23990dc51c03ea450774e57",
+      "sha256": "b6c877ab1481930fd54fd6c7ec74d99b8a7079332757b17e2ec487e411c985bb",
       "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice",
       "viewport": {
         "width": 1440,
         "height": 900
       },
       "asr": "巡检记路",
-      "captionState": "字幕回放已中断"
+      "captionState": "示例回答 · 未实际播报"
     },
     {
       "id": "workspace-voice",
       "title": "工作台 · 语音仍保持",
       "file": "test-results/voice/states/workspace-voice.png",
-      "sha256": "ae69ec5a2f13df6f2a5db77abac6ddbaedf7b97ba9628ff1ae8dff829e8ee2c3",
+      "sha256": "cd7e34e131eb8fb37843e891175bf52a2f102a6d8332575d2afba2228d68fdd9",
       "url": "http://127.0.0.1:4371/design/?ui-review=1#/workspace",
       "viewport": {
         "width": 1440,
@@ -1196,7 +1196,7 @@
       "id": "voice-ended",
       "title": "语音结束 · 会话历史仍在",
       "file": "test-results/voice/states/voice-ended.png",
-      "sha256": "ccc1fe088367737664f4be5ddc544268243ed18763a51ca7edbfd6a8f09ca514",
+      "sha256": "f218ee304ac859addb7c7b6b5d770f707e9f73cdb0b2f69c2d51cf8d0bc24e9a",
       "url": "http://127.0.0.1:4371/design/?ui-review=1#/workspace",
       "viewport": {
         "width": 1440,
@@ -1209,7 +1209,7 @@
       "id": "avatar-error",
       "title": "人物不可用 · 问答与BI仍可用",
       "file": "test-results/voice/states/avatar-error.png",
-      "sha256": "2bf82a396cf59a18aa9861728547ca9564c604a32dfb16d0f0c7aeee9f21f171",
+      "sha256": "157006737d9fab007ba401ce95890564ea8201de94ac92129d1e6fa94d67ef7d",
       "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice",
       "viewport": {
         "width": 1440,
@@ -1222,7 +1222,7 @@
       "id": "bi-avatar-error",
       "title": "人物不可用 · BI与语音条仍可用",
       "file": "test-results/voice/states/bi-avatar-error.png",
-      "sha256": "5446fdd8db24b8a29eb923e6735f6550a211d254dade0e19adfed59b8e45b9cd",
+      "sha256": "70537f6c10a9bad043bd3ca489add1d17c4ffddcfb0c3513b00417d56276f53c",
       "url": "http://127.0.0.1:4371/design/?ui-review=1#/dashboard",
       "viewport": {
         "width": 1440,
@@ -1235,7 +1235,7 @@
       "id": "image-answer",
       "title": "图片回答 · 同一会话",
       "file": "test-results/voice/states/image-answer.png",
-      "sha256": "48d91cf0a129b153c4301cf06017adf9d65867c2022cc4328c865880208c8b09",
+      "sha256": "182cff3a025202c04d28b6d74a954e671fbc90a0565f00d5a49d77f81ae4123e",
       "url": "http://127.0.0.1:4371/design/?ui-review=2#/workspace",
       "viewport": {
         "width": 1440,
@@ -1248,7 +1248,7 @@
       "id": "image-detail",
       "title": "现场图片详情",
       "file": "test-results/voice/states/image-detail.png",
-      "sha256": "cd38fa501bd853df5a02bc099920d2d65f32be811a97807b30b8195a7d9df593",
+      "sha256": "6b007126ba2b770023be76c689d6487c84308a79cace903c677cb75edf3ee1cc",
       "url": "http://127.0.0.1:4371/design/?ui-review=2#/workspace/image",
       "viewport": {
         "width": 1440,
@@ -1261,7 +1261,7 @@
       "id": "voice-390",
       "title": "全屏语音 · 390px布局",
       "file": "test-results/voice/states/voice-390.png",
-      "sha256": "b1bfb997bfb188b912f50e2aff79721ee945ff23c59f27c45339b9dd8c571106",
+      "sha256": "56d49b7802b3dcdd0de3c8e892658836517c3477e8a49836ed9d975588ec5a23",
       "url": "http://127.0.0.1:4371/design/?ui-review=3#/voice",
       "viewport": {
         "width": 390,
@@ -1274,7 +1274,7 @@
       "id": "bi-390",
       "title": "BI与语音条 · 390px布局",
       "file": "test-results/voice/states/bi-390.png",
-      "sha256": "179881065105ce29274c9a60e295cc0fc6b25ea39338d97542e37db0cb1cc270",
+      "sha256": "d549c58355af9735ab4c3a36d2400f3be10f26dcd6ca06d2daca3f5774312c3c",
       "url": "http://127.0.0.1:4371/design/?ui-review=3#/dashboard",
       "viewport": {
         "width": 390,
@@ -1287,7 +1287,7 @@
       "id": "voice-1280",
       "title": "全屏语音 · 1280px布局",
       "file": "test-results/voice/states/voice-1280.png",
-      "sha256": "a407d3467f2046c2d656466d5a5228125858c46161036039d7738d54d371444d",
+      "sha256": "4dcb84e84d02c4013c763363a1b13c5b1f195027fb82ddfb0fa72f51bf67abf8",
       "url": "http://127.0.0.1:4371/design/?ui-review=4#/voice",
       "viewport": {
         "width": 1280,
@@ -1300,7 +1300,7 @@
       "id": "bi-1280",
       "title": "BI与语音条 · 1280px布局",
       "file": "test-results/voice/states/bi-1280.png",
-      "sha256": "16249ad95045e55be080fd96add5e9a9084a5a9d48c7239c57bf48f5d8d45fa7",
+      "sha256": "1d18dc3d67848159a7c4f895e24606f48a462c1b7f28f6c1dd7d1bf45e8d9cc3",
       "url": "http://127.0.0.1:4371/design/?ui-review=4#/dashboard",
       "viewport": {
         "width": 1280,
