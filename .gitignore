@@ -1,0 +1,15 @@
+node_modules/
+.env
+.env.*
+!.env.example
+var/
+coverage/
+test-results/
+__pycache__/
+*.pyc
+*.log
+*.wav
+*.m4a
+*.mp3
+.DS_Store
+

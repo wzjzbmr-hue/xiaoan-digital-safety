@@ -1,0 +1,14 @@
+stateDiagram-v2
+    [*] --> Accepted
+    state "本轮已受理" as Accepted
+    state "当前消息生成中" as Running
+    state "本轮生成完成" as Completed
+    state "本轮生成失败" as Failed
+    state "本轮生成取消" as Cancelled
+    Accepted --> Running: run.started
+    Running --> Running: answer.delta
+    Running --> Completed: run.completed
+    Accepted --> Failed: run.preflightFailed
+    Running --> Failed: run.failed
+    Accepted --> Cancelled: run.cancelled
+    Running --> Cancelled: run.cancelled

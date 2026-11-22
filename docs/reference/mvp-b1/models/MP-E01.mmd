@@ -1,0 +1,43 @@
+%% MP-E01 | 候选逻辑对象关系，尚未实现 | 不表示建表/迁移已存在
+erDiagram
+  CONVERSATION ||--o{ TURN : owns
+  TURN ||--|| INPUT_MANIFEST : freezes
+  TURN ||--|{ RUN_ATTEMPT : attempts
+  CONVERSATION ||--o{ RESOURCE_VERSION : owns
+  INPUT_MANIFEST }o--o{ RESOURCE_VERSION : fixed_refs
+  RUN_ATTEMPT ||--o{ EVIDENCE_REF : produces
+  EVIDENCE_REF }o--o| RESOURCE_VERSION : optional_local_source
+  RUN_ATTEMPT ||--o{ DELIVERY : optional_voice
+  INPUT_MANIFEST }o--o| DATASET_SNAPSHOT : optional_fixed_scope
+  CONVERSATION {
+    string conversationId
+    string revision
+  }
+  TURN {
+    string turnId
+    string conversationId
+  }
+  INPUT_MANIFEST {
+    string manifestId
+    string digest
+  }
+  RUN_ATTEMPT {
+    string runId
+    string status
+  }
+  RESOURCE_VERSION {
+    string resourceId
+    string version
+  }
+  EVIDENCE_REF {
+    string evidenceId
+    string sourceVersion
+  }
+  DELIVERY {
+    string deliveryId
+    string authorityPlan
+  }
+  DATASET_SNAPSHOT {
+    string datasetId
+    string snapshotVersion
+  }

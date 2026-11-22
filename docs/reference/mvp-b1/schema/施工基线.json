@@ -1,0 +1,1106 @@
+{
+  "version": "MVP-B1",
+  "date": "2026-11-22",
+  "kind": "construction_design",
+  "business_development": "paused",
+  "reference_target": "https://182.92.212.141/videobook/xiaoan-target-20261122/",
+  "precedence": "Latest explicit user decisions override applicable v0.1 target design; old source is evidence only.",
+  "requirements": [
+    {
+      "id": "R01",
+      "title": "同会话使用五能力，默认交互连续",
+      "scope": "first_delivery",
+      "status": "not_started",
+      "stages": [
+        "S0",
+        "S1",
+        "S2",
+        "S3",
+        "S5"
+      ],
+      "modules": [
+        "M01",
+        "M02",
+        "M03",
+        "M06",
+        "M08"
+      ],
+      "models": [
+        "MP-P01",
+        "MP-C01",
+        "MP-E01",
+        "MP-A01"
+      ],
+      "tests": [
+        "T01",
+        "T03",
+        "T04",
+        "T06",
+        "T09",
+        "T18",
+        "T24"
+      ],
+      "acceptances": [
+        "A01",
+        "A02",
+        "A05",
+        "A09",
+        "A12"
+      ]
+    },
+    {
+      "id": "R02",
+      "title": "开放式冷启动",
+      "scope": "first_delivery",
+      "status": "not_started",
+      "stages": [
+        "S0",
+        "S1",
+        "S5"
+      ],
+      "modules": [
+        "M01",
+        "M02",
+        "M03",
+        "M06",
+        "M07"
+      ],
+      "models": [
+        "MP-P01",
+        "MP-C01",
+        "MP-A01"
+      ],
+      "tests": [
+        "T03",
+        "T04",
+        "T24"
+      ],
+      "acceptances": [
+        "A02",
+        "A12"
+      ]
+    },
+    {
+      "id": "R03",
+      "title": "文档持续进入上下文",
+      "scope": "first_delivery",
+      "status": "not_started",
+      "stages": [
+        "S0",
+        "S1",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "modules": [
+        "M01",
+        "M02",
+        "M03",
+        "M06",
+        "M07",
+        "M08"
+      ],
+      "models": [
+        "MP-P01",
+        "MP-C01",
+        "MP-E01",
+        "MP-A01"
+      ],
+      "tests": [
+        "T05",
+        "T06",
+        "T10",
+        "T18",
+        "T21",
+        "T22",
+        "T24"
+      ],
+      "acceptances": [
+        "A03",
+        "A05",
+        "A09",
+        "A10",
+        "A11",
+        "A12"
+      ]
+    },
+    {
+      "id": "R04",
+      "title": "当前轮直接流式回答",
+      "scope": "first_delivery",
+      "status": "not_started",
+      "stages": [
+        "S0",
+        "S1",
+        "S5"
+      ],
+      "modules": [
+        "M01",
+        "M02",
+        "M03",
+        "M08"
+      ],
+      "models": [
+        "MP-P01",
+        "MP-C01",
+        "MP-E01",
+        "MP-A01",
+        "MP-S01"
+      ],
+      "tests": [
+        "T02",
+        "T04",
+        "T07",
+        "T09",
+        "T11",
+        "T12",
+        "T24"
+      ],
+      "acceptances": [
+        "A02",
+        "A04",
+        "A06",
+        "A12"
+      ]
+    },
+    {
+      "id": "R05",
+      "title": "可核验的专业文档溯源",
+      "scope": "first_delivery",
+      "status": "not_started",
+      "stages": [
+        "S0",
+        "S1",
+        "S4",
+        "S5"
+      ],
+      "modules": [
+        "M01",
+        "M02",
+        "M03",
+        "M07",
+        "M08"
+      ],
+      "models": [
+        "MP-P01",
+        "MP-C01",
+        "MP-E01",
+        "MP-A01"
+      ],
+      "tests": [
+        "T02",
+        "T08",
+        "T09",
+        "T21",
+        "T24"
+      ],
+      "acceptances": [
+        "A04",
+        "A10",
+        "A12"
+      ]
+    },
+    {
+      "id": "R06",
+      "title": "回答后的三个上下文建议",
+      "scope": "first_delivery",
+      "status": "not_started",
+      "stages": [
+        "S0",
+        "S1",
+        "S5"
+      ],
+      "modules": [
+        "M01",
+        "M02",
+        "M03"
+      ],
+      "models": [
+        "MP-P01",
+        "MP-C01",
+        "MP-A01"
+      ],
+      "tests": [
+        "T03",
+        "T10",
+        "T11",
+        "T24"
+      ],
+      "acceptances": [
+        "A05",
+        "A12"
+      ]
+    },
+    {
+      "id": "R07",
+      "title": "简单启动语音、实时字幕",
+      "scope": "first_delivery",
+      "status": "not_started",
+      "stages": [
+        "S0",
+        "S2",
+        "S5"
+      ],
+      "modules": [
+        "M01",
+        "M02",
+        "M04",
+        "M05"
+      ],
+      "models": [
+        "MP-P01",
+        "MP-C01"
+      ],
+      "tests": [
+        "T03",
+        "T13",
+        "T14",
+        "T17",
+        "T24"
+      ],
+      "acceptances": [
+        "A07",
+        "A12"
+      ]
+    },
+    {
+      "id": "R08",
+      "title": "真实且唯一的播报",
+      "scope": "first_delivery",
+      "status": "not_started",
+      "stages": [
+        "S0",
+        "S2",
+        "S5"
+      ],
+      "modules": [
+        "M01",
+        "M02",
+        "M05"
+      ],
+      "models": [
+        "MP-P01",
+        "MP-C01",
+        "MP-E01",
+        "MP-S01"
+      ],
+      "tests": [
+        "T02",
+        "T15",
+        "T16",
+        "T24"
+      ],
+      "acceptances": [
+        "A08",
+        "A12"
+      ]
+    },
+    {
+      "id": "R09",
+      "title": "用户可以立即停止",
+      "scope": "first_delivery",
+      "status": "not_started",
+      "stages": [
+        "S0",
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "modules": [
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M08"
+      ],
+      "models": [
+        "MP-P01",
+        "MP-C01",
+        "MP-E01",
+        "MP-A01",
+        "MP-S01"
+      ],
+      "tests": [
+        "T06",
+        "T07",
+        "T11",
+        "T13",
+        "T14",
+        "T16",
+        "T20",
+        "T21",
+        "T22",
+        "T24"
+      ],
+      "acceptances": [
+        "A03",
+        "A06",
+        "A07",
+        "A08",
+        "A10",
+        "A11",
+        "A12"
+      ]
+    },
+    {
+      "id": "R10",
+      "title": "点击/语音打开并分析BI",
+      "scope": "first_delivery",
+      "status": "not_started",
+      "stages": [
+        "S0",
+        "S3",
+        "S5"
+      ],
+      "modules": [
+        "M01",
+        "M02",
+        "M04",
+        "M06",
+        "M08"
+      ],
+      "models": [
+        "MP-P01",
+        "MP-C01",
+        "MP-E01"
+      ],
+      "tests": [
+        "T02",
+        "T03",
+        "T18",
+        "T19",
+        "T20",
+        "T24"
+      ],
+      "acceptances": [
+        "A09",
+        "A12"
+      ]
+    },
+    {
+      "id": "R11",
+      "title": "图片违章判定可复核",
+      "scope": "first_delivery",
+      "status": "not_started",
+      "stages": [
+        "S0",
+        "S4",
+        "S5"
+      ],
+      "modules": [
+        "M01",
+        "M02",
+        "M03",
+        "M07"
+      ],
+      "models": [
+        "MP-P01",
+        "MP-C01",
+        "MP-E01"
+      ],
+      "tests": [
+        "T21",
+        "T24"
+      ],
+      "acceptances": [
+        "A10",
+        "A12"
+      ]
+    },
+    {
+      "id": "R12",
+      "title": "可更换数字人实现",
+      "scope": "first_delivery",
+      "status": "not_started",
+      "stages": [
+        "S0",
+        "S2",
+        "S3",
+        "S5"
+      ],
+      "modules": [
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M06"
+      ],
+      "models": [
+        "MP-P01",
+        "MP-C01"
+      ],
+      "tests": [
+        "T01",
+        "T02",
+        "T13",
+        "T15",
+        "T16",
+        "T22",
+        "T24"
+      ],
+      "acceptances": [
+        "A01",
+        "A08",
+        "A12"
+      ]
+    },
+    {
+      "id": "R13",
+      "title": "首版彻底退出声纹",
+      "scope": "first_delivery",
+      "status": "not_started",
+      "stages": [
+        "S0",
+        "S2",
+        "S5"
+      ],
+      "modules": [
+        "M01",
+        "M02",
+        "M04",
+        "M05"
+      ],
+      "models": [
+        "MP-P01",
+        "MP-C01"
+      ],
+      "tests": [
+        "T01",
+        "T17",
+        "T24"
+      ],
+      "acceptances": [
+        "A01",
+        "A07",
+        "A12"
+      ]
+    },
+    {
+      "id": "R14",
+      "title": "真实链路不被回放接管",
+      "scope": "first_delivery",
+      "status": "not_started",
+      "stages": [
+        "S0",
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "modules": [
+        "M01",
+        "M02",
+        "M03",
+        "M05",
+        "M06",
+        "M07"
+      ],
+      "models": [
+        "MP-P01",
+        "MP-C01",
+        "MP-A01",
+        "MP-S01"
+      ],
+      "tests": [
+        "T01",
+        "T02",
+        "T04",
+        "T09",
+        "T12",
+        "T15",
+        "T24"
+      ],
+      "acceptances": [
+        "A01",
+        "A02",
+        "A06",
+        "A08",
+        "A12"
+      ]
+    },
+    {
+      "id": "R15",
+      "title": "能诊断体验问题且故障隔离",
+      "scope": "first_delivery",
+      "status": "not_started",
+      "stages": [
+        "S0",
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "modules": [
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08"
+      ],
+      "models": [
+        "MP-P01",
+        "MP-C01"
+      ],
+      "tests": [
+        "T23",
+        "T24"
+      ],
+      "acceptances": [
+        "A11",
+        "A12"
+      ]
+    },
+    {
+      "id": "R16",
+      "title": "代码、实际模型与验收一致",
+      "scope": "first_delivery",
+      "status": "not_started",
+      "stages": [
+        "S0",
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "modules": [
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M08"
+      ],
+      "models": [
+        "MP-P01",
+        "MP-C01",
+        "MP-E01",
+        "MP-S01"
+      ],
+      "tests": [
+        "T01",
+        "T22",
+        "T24"
+      ],
+      "acceptances": [
+        "A01",
+        "A12"
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "S0",
+      "depends_on": [],
+      "status": "not_started"
+    },
+    {
+      "id": "S1",
+      "depends_on": [
+        "S0"
+      ],
+      "status": "not_started"
+    },
+    {
+      "id": "S2",
+      "depends_on": [
+        "S1"
+      ],
+      "status": "not_started"
+    },
+    {
+      "id": "S3",
+      "depends_on": [
+        "S1"
+      ],
+      "status": "not_started"
+    },
+    {
+      "id": "S4",
+      "depends_on": [
+        "S1"
+      ],
+      "status": "not_started"
+    },
+    {
+      "id": "S5",
+      "depends_on": [
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "status": "not_started"
+    }
+  ],
+  "integration_constraints": [
+    {
+      "scenario": "voice_bi",
+      "requires": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "scenario": "full_delivery",
+      "requires": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "id": "M01",
+      "kind": "logical_responsibility_not_service"
+    },
+    {
+      "id": "M02",
+      "kind": "logical_responsibility_not_service"
+    },
+    {
+      "id": "M03",
+      "kind": "logical_responsibility_not_service"
+    },
+    {
+      "id": "M04",
+      "kind": "logical_responsibility_not_service"
+    },
+    {
+      "id": "M05",
+      "kind": "logical_responsibility_not_service"
+    },
+    {
+      "id": "M06",
+      "kind": "logical_responsibility_not_service"
+    },
+    {
+      "id": "M07",
+      "kind": "logical_responsibility_not_service"
+    },
+    {
+      "id": "M08",
+      "kind": "logical_responsibility_not_service"
+    }
+  ],
+  "models": [
+    {
+      "id": "MP-P01",
+      "kind": "target",
+      "source": "models/MP-P01.mmd",
+      "sha256": "d9ac1afb8cec6008139d5e96fc09275d747660a061a21ae900dab3510a789dec"
+    },
+    {
+      "id": "MP-C01",
+      "kind": "target",
+      "source": "models/MP-C01.mmd",
+      "sha256": "2d13a3ccac40bb188418bfff9b68a86e51d3f256abedc21e1d6c7dab5d75b78b"
+    },
+    {
+      "id": "MP-E01",
+      "kind": "target",
+      "source": "models/MP-E01.mmd",
+      "sha256": "383cdc2516f725603871c15d87256b9e14f42d98ef682dd8c8e8dc638a9bf38d"
+    },
+    {
+      "id": "MP-A01",
+      "kind": "target",
+      "source": "models/MP-A01.mmd",
+      "sha256": "4cbe380067fbc4d599648826b7de7f5284c01f5504f47e5c222d16f5287443a4"
+    },
+    {
+      "id": "MP-S01",
+      "kind": "target",
+      "source": "models/MP-S01.mmd",
+      "sha256": "3bd6bd2d7e6526d77b7265c15417bd9bfe0f3ac0b8fbdf31948540d3a80376ad"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T01",
+      "requirements": [
+        "R01",
+        "R12",
+        "R13",
+        "R14",
+        "R16"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T02",
+      "requirements": [
+        "R04",
+        "R05",
+        "R08",
+        "R10",
+        "R12",
+        "R14"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T03",
+      "requirements": [
+        "R01",
+        "R02",
+        "R06",
+        "R07",
+        "R10"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T04",
+      "requirements": [
+        "R01",
+        "R02",
+        "R04",
+        "R14"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T05",
+      "requirements": [
+        "R03"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T06",
+      "requirements": [
+        "R01",
+        "R03",
+        "R09"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T07",
+      "requirements": [
+        "R04",
+        "R09"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T08",
+      "requirements": [
+        "R05"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T09",
+      "requirements": [
+        "R01",
+        "R04",
+        "R05",
+        "R14"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T10",
+      "requirements": [
+        "R03",
+        "R06"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T11",
+      "requirements": [
+        "R04",
+        "R06",
+        "R09"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T12",
+      "requirements": [
+        "R04",
+        "R14"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T13",
+      "requirements": [
+        "R07",
+        "R09",
+        "R12"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T14",
+      "requirements": [
+        "R07",
+        "R09"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T15",
+      "requirements": [
+        "R08",
+        "R12",
+        "R14"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T16",
+      "requirements": [
+        "R08",
+        "R09",
+        "R12"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T17",
+      "requirements": [
+        "R07",
+        "R13"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T18",
+      "requirements": [
+        "R01",
+        "R03",
+        "R10"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T19",
+      "requirements": [
+        "R10"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T20",
+      "requirements": [
+        "R09",
+        "R10"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T21",
+      "requirements": [
+        "R03",
+        "R05",
+        "R09",
+        "R11"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T22",
+      "requirements": [
+        "R03",
+        "R09",
+        "R12",
+        "R16"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T23",
+      "requirements": [
+        "R15"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "T24",
+      "requirements": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16"
+      ],
+      "planned_status": "not_executed"
+    }
+  ],
+  "acceptances": [
+    {
+      "id": "A01",
+      "requirements": [
+        "R01",
+        "R12",
+        "R13",
+        "R14",
+        "R16"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "A02",
+      "requirements": [
+        "R01",
+        "R02",
+        "R04",
+        "R14"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "A03",
+      "requirements": [
+        "R03",
+        "R09"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "A04",
+      "requirements": [
+        "R04",
+        "R05"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "A05",
+      "requirements": [
+        "R01",
+        "R03",
+        "R06"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "A06",
+      "requirements": [
+        "R04",
+        "R09",
+        "R14"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "A07",
+      "requirements": [
+        "R07",
+        "R09",
+        "R13"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "A08",
+      "requirements": [
+        "R08",
+        "R09",
+        "R12",
+        "R14"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "A09",
+      "requirements": [
+        "R01",
+        "R03",
+        "R10"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "A10",
+      "requirements": [
+        "R03",
+        "R05",
+        "R09",
+        "R11"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "A11",
+      "requirements": [
+        "R03",
+        "R09",
+        "R15"
+      ],
+      "planned_status": "not_executed"
+    },
+    {
+      "id": "A12",
+      "requirements": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16"
+      ],
+      "planned_status": "not_executed"
+    }
+  ],
+  "excluded_first_delivery": [
+    "voiceprint_ui_and_runtime",
+    "prerecorded_answer_fallback",
+    "deferred_question_delivery"
+  ],
+  "deferred_candidates": [
+    "wecom_compatibility_and_alternative_avatar",
+    "independent_voiceprint_module",
+    "dialect_specialization",
+    "higgs_integration"
+  ],
+  "implementation": [],
+  "evidence": [],
+  "acceptance_runs": [],
+  "document_snapshot": {
+    "README.md": "fae6dfda4168c12a8531afe750ac3a6111a536c42f8e3411ea9f57c438ffd456",
+    "00—范围与不可偏离约束.md": "ca9b0eba9e6ec98a7bfe8513a519f3f88280327286776e3281db3b282d276d12",
+    "01—分阶段施工图与计划.md": "7a2ac6f2d1ac9516994880eaef153f04f9cfac9be6886a7f3334bb8a50272f14",
+    "02—架构设计书.md": "1819e2d6a40dd23a86ed56935b85aede7a293d359749508a4e9d6c73f01f5766",
+    "03—阶段与模块测试计划.md": "586f4a766976b4e37a76631ce9390d03dc0b37391e9aa05fc9e7ae39e6d5893f",
+    "04—目标验收书.md": "96462ed08046cffcbfc720c63ac4ca68b527ea87d97731c01e34520e137cdac3",
+    "05—模型同步与差距台账.md": "aac7d7557cb729cd831fd571a082536ce8d3af085c9fc0c84f884a4d73431fdd",
+    "schema/数据字典.json": "f737be5bed5652542b7dea5de678aacef5233ba6b9d380ed2392dc30c9fa6924"
+  }
+}
