@@ -9,6 +9,7 @@ export const icons = Object.freeze({
   file: svg('<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8Z"/><path d="M14 3v5h5M9 12h6m-6 4h6"/>'),
   image: svg('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m4 17 5-5 4 4 3-3 5 5"/>'),
   chart: svg('<path d="M4 3v17h17M8 15v-4m5 4V6m5 9V9"/>'),
+  home: svg('<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>'),
   plus: svg('<path d="M12 5v14M5 12h14"/>'),
   chat: svg('<path d="M20 11a8 8 0 0 1-8 8H5l-3 3V11a9 9 0 0 1 18 0Z"/><path d="M7 9h9m-9 4h6"/>'),
   mic: svg('<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/>'),
@@ -40,19 +41,22 @@ function imageMarkup(attachment, className = '') {
   const url = safeImageUrl(attachment?.url);
   return url ? `<img class="${e(className)}" src="${e(url)}" alt="${e(attachment?.name || '所选图片')}" loading="lazy">` : `<span class="image-unavailable">${icon('image')}图片预览不可用</span>`;
 }
-function renderStarterCards(fixtures) {
-  return `<div class="empty-state">
-    <span class="section-kicker">当前会话 · 开放提问</span>
-    <h1>从一个问题开始</h1>
-    <p>直接提问，也可以带上文档、现场图片或看板数据。</p>
-    <div class="starter-grid">${(fixtures.starters ?? []).map(starter => `
+function renderCapabilityCards(fixtures) {
+  return `<div class="starter-grid">${(fixtures.starters ?? []).map(starter => `
       <button class="starter-card" type="button" data-action="starter" data-id="${e(starter.id)}">
         <span class="starter-icon">${icon(starter.icon)}</span>
         <span class="starter-title">${e(starter.title)}</span>
         <span class="starter-description">${e(starter.description)}</span>
         <span class="starter-arrow">${icon('arrow')}</span>
       </button>`).join('')}
-    </div>
+    </div>`;
+}
+function renderStarterCards(fixtures) {
+  return `<div class="empty-state">
+    <span class="section-kicker">当前会话 · 开放提问</span>
+    <h1>从一个问题开始</h1>
+    <p>直接提问，也可以带上文档、现场图片或看板数据。</p>
+    ${renderCapabilityCards(fixtures)}
     <p class="sample-footnote">以上入口展示示例流程；你也可以自由输入，当前不提供真实业务判断。</p>
   </div>`;
 }
@@ -75,7 +79,7 @@ export function renderMessages(conversation, fixtures = {}) {
     const suggestions = message.suggestions ?? [];
     const changedScope = !mine && message.kind === 'bi' && message.input?.dashboardUnit && fixtures.currentUnit && message.input.dashboardUnit !== fixtures.currentUnit;
     const output = fixtures.voiceOutput;
-    const replaying = output?.messageId === message.id && ['playing','paused'].includes(output.status);
+    const replaying = fixtures.voiceActive === true && output?.messageId === message.id && ['playing','paused'].includes(output.status);
     return `<article class="message ${mine ? 'message-user' : 'message-assistant'}" data-message-id="${e(message.id)}" aria-label="${mine ? '我的问题' : '小安示例回答'}">
       <div class="message-heading">${mine ? '<span>我</span>' : `<span class="assistant-mark">${icon('layers')}</span><span>小安</span><span class="message-preview-label">示例回答</span>`}</div>
       <div class="message-content">
@@ -87,7 +91,7 @@ export function renderMessages(conversation, fixtures = {}) {
         ${sources.length ? `<div class="message-sources"><span class="source-label">示例引用</span>${sources.map((source, index) => `<button type="button" class="source-chip" data-action="open-source" data-message="${e(message.id)}" data-source="${e(source.id)}" title="打开示例原文：${e(source.location)}"><span class="source-number">${index + 1}</span><span>${e(source.name)}<small>${e(source.location)}</small></span>${icon('arrow')}</button>`).join('')}</div>` : ''}
         ${!mine ? `<div class="message-footer">
           <span class="answer-state ${failed ? 'state-error' : ''}" data-history-output-status data-output-message="${e(message.id)}">${replaying ? (output.status === 'playing' ? '字幕回放中 · 无声音' : '字幕回放已暂停 · 无声音') : failed ? '预览失败' : stopped ? '已停止 · 已有内容保留' : streaming ? '示例内容展示中' : '交互示例 · 非实际业务回答'}</span>
-          <span class="message-tools">${failed && message.input ? `<button type="button" class="text-button" data-action="retry" data-message="${e(message.id)}">${icon('retry')}重试原问题</button>` : ''}${message.status === 'completed' && text ? (replaying ? `<button type="button" class="text-button" data-action="${output.status === 'playing' ? 'pause-output' : 'resume-output'}" title="${output.status === 'playing' ? '暂停' : '继续'}字幕回放，无声音">${icon(output.status === 'playing' ? 'pause' : 'play')}${output.status === 'playing' ? '暂停' : '继续'}</button><button type="button" class="text-button" data-action="stop-output" title="结束字幕回放，保留回答">${icon('stop')}结束回放</button>` : `<button type="button" class="text-button" data-action="play-output" data-message="${e(message.id)}" title="字幕回放预览，无声音，不重新生成回答">${icon('play')}字幕回放</button>`) : ''}${text ? `<button type="button" class="icon-button" data-action="copy-answer" data-message="${e(message.id)}" title="复制这条回答" aria-label="复制这条回答">${icon('copy')}</button>` : ''}</span>
+          <span class="message-tools">${failed && message.input ? `<button type="button" class="text-button" data-action="retry" data-message="${e(message.id)}">${icon('retry')}重试原问题</button>` : ''}${fixtures.voiceActive === true && message.status === 'completed' && text ? (replaying ? `<button type="button" class="text-button" data-action="${output.status === 'playing' ? 'pause-output' : 'resume-output'}" title="${output.status === 'playing' ? '暂停' : '继续'}字幕回放，无声音">${icon(output.status === 'playing' ? 'pause' : 'play')}${output.status === 'playing' ? '暂停' : '继续'}</button><button type="button" class="text-button" data-action="stop-output" title="结束字幕回放，保留回答">${icon('stop')}结束回放</button>` : `<button type="button" class="text-button" data-action="play-output" data-message="${e(message.id)}" title="字幕回放预览，无声音，不重新生成回答">${icon('play')}字幕回放</button>`) : ''}${text ? `<button type="button" class="icon-button" data-action="copy-answer" data-message="${e(message.id)}" title="复制这条回答" aria-label="复制这条回答">${icon('copy')}</button>` : ''}</span>
         </div>` : ''}
         ${!mine && message.status === 'completed' && suggestions.length ? `<div class="suggestions"><p>继续提问</p><div>${suggestions.slice(0, 3).map(question => `<button type="button" data-action="suggestion" data-question="${e(question)}"><span>${e(question)}</span>${icon('arrow')}</button>`).join('')}</div></div>` : ''}
       </div>
@@ -104,7 +108,7 @@ function renderAttachmentTray(attachments = []) {
     <button class="attachment-remove" type="button" data-action="remove-attachment" data-id="${e(attachment.id)}" aria-label="移除资料：${e(attachment.name)}" title="从后续提问资料中移除">${icon('close')}</button>
   </div>`).join('')}</div>`;
 }
-function renderComposer(conversation, voice) {
+function renderComposer(conversation) {
   const busy = Boolean(conversation.active);
   const hasText = Boolean(conversation.draft?.trim());
   const stop = busy && !hasText;
@@ -116,23 +120,10 @@ function renderComposer(conversation, voice) {
       <textarea id="composer" name="question" rows="2" placeholder="输入问题，也可以添加资料后继续问…" autocomplete="off">${e(conversation.draft)}</textarea>
       <div class="composer-toolbar"><div class="composer-input-actions">
         <button type="button" class="composer-action" data-action="upload" title="添加文档或现场图片" aria-label="添加文档或现场图片">${icon('plus')}<span>添加资料</span></button>
-        <button type="button" class="composer-action ${voice.active ? 'is-active' : ''}" data-action="${voice.active ? 'voice-fullscreen' : 'start-voice'}" title="${voice.active ? '返回全屏语音，保留当前会话' : '开始全屏语音布局预览，不采集麦克风'}" aria-label="${voice.active ? '返回全屏语音预览' : '开始语音预览'}">${icon('mic')}<span>${voice.active ? '全屏语音' : '开始语音'}</span></button>
       </div><button id="send-button" class="send-button" type="${stop ? 'button' : 'submit'}" data-action="${stop ? 'stop' : 'send'}" aria-label="${label}" ${!busy && !hasText ? 'disabled' : ''}><span class="send-icon">${icon('send')}</span><span class="stop-icon">${icon('stop')}</span><span data-send-label>${label}</span></button></div>
     </form>
-    <p class="composer-note">当前仅预览交互，资料未上传，语音未采集。<span>Enter 发送 · Shift + Enter 换行</span></p>
+    <p class="composer-note">当前为文字交互预览，资料尚未上传或解析。<span>Enter 发送 · Shift + Enter 换行</span></p>
   </div>`;
-}
-function renderVoice(voice, fixtures) {
-  const error = fixtures.previewScenario === 'media-error';
-  const compact = voice.active && voice.collapsed;
-  return `<aside class="voice-panel ${voice.active ? 'voice-active' : ''} ${compact ? 'voice-collapsed' : ''} ${error ? 'voice-error' : ''}" aria-label="数字人语音布局预览">
-    <header class="voice-header"><div><span class="section-kicker">人物与语音</span><h2>小安</h2></div>
-      ${voice.active ? `<div class="voice-header-actions"><button type="button" class="icon-button" data-action="collapse-voice" title="${compact ? '展开人物区域' : '收起人物区域'}" aria-label="${compact ? '展开人物区域' : '收起人物区域'}">${icon(compact ? 'expand' : 'collapse')}</button><button type="button" class="icon-button end-voice" data-action="end-voice" title="结束语音预览" aria-label="结束语音预览">${icon('close')}</button></div>` : '<span class="preview-badge">布局预览</span>'}
-    </header>
-    <div class="voice-figure"><img src="./assets/avatar.svg" alt="原创静态人物插画，不代表人物已连接"><span class="portrait-caption">静态人物示意</span></div>
-    <div class="voice-status"><strong>${error ? '人物不可用（状态预览）' : '语音布局预览，未采集'}</strong><p>${error ? '文字提问与BI仍可使用。当前为模拟状态，不会连接人物服务。' : voice.active ? '已展开预览；未启用麦克风、未连接数字人。' : '从输入栏开始语音，仍留在当前会话。'}</p></div>
-    ${voice.active ? `<div class="voice-controls"><button type="button" class="voice-mic ${voice.muted ? 'is-muted' : ''}" data-action="toggle-mic" aria-pressed="${voice.muted ? 'true' : 'false'}" title="仅切换静音布局状态，不操作设备">${icon(voice.muted ? 'micOff' : 'mic')}<span>${voice.muted ? '取消静音' : '静音'}</span><small>预览</small></button><span class="voice-input-status">${voice.muted ? '输入已静音（预览）' : '未采集音频'}</span></div>` : '<p class="voice-idle-note">真实语音与数字人服务将在后续阶段接入。</p>'}
-  </aside>`;
 }
 function renderChart(data, identity = 'current-dashboard', compact = false) {
   const rows = data.rows ?? [];
@@ -186,33 +177,58 @@ function renderOverlay(state) {
     content = `<p class="image-name">${e(overlay.attachment?.name)}</p><div class="large-image">${imageMarkup(overlay.attachment)}</div><p class="drawer-footnote">仅本地交互预览，图片未上传、未调用视觉模型，不形成实际违章结论。</p>`;
   } else {
     title = '设计预览说明';
-    content = `<div class="help-intro">这是S0可点击交互稿，尚未连接真实服务。</div><ul class="help-list"><li>自由提问与四个示例入口共用同一交互流程，展示的回答均为明确标注的示例。</li><li>资料保留在当前会话；切换看板、查看引用不结束语音预览。</li><li>人物为原创静态插画，不申请麦克风、不采集音频，也不实际播报。</li><li>BI使用本地示例数值；照片为原创示意图，不能作为作业或违章判断依据。</li><li>本稿不包含声纹操作。真实问答、语音、数字人和图像能力将在后续阶段验收。</li></ul><section class="review-scenarios"><h3>评审用状态切换</h3><p>仅影响当前设计稿，不调用任何服务。</p><button class="secondary-button" type="button" data-action="scenario" data-scenario="normal">正常布局</button><button class="secondary-button" type="button" data-action="scenario" data-scenario="answer-error">下一问回答失败</button><button class="secondary-button" type="button" data-action="scenario" data-scenario="media-error">人物不可用，保留问答</button></section>`;
+    content = `<div class="help-intro">这是S0可点击交互稿，尚未连接真实服务。</div><ul class="help-list"><li>自由提问与四个示例入口共用同一交互流程，展示的回答均为明确标注的示例。</li><li>资料保留在当前会话；仅全屏语音内的BI和引用详情保留语音，返回HOME或文字问答会结束语音。</li><li>普通文字与BI页面不启动数字人。只有显式进入全屏语音才展示人物；当前为原创静态插画，不采集音频，也不实际播报。</li><li>BI使用本地示例数值；照片为原创示意图，不能作为作业或违章判断依据。</li><li>本稿不包含声纹操作。真实问答、语音、数字人和图像能力将在后续阶段验收。</li></ul><section class="review-scenarios"><h3>评审用状态切换</h3><p>仅影响当前设计稿，不调用任何服务。</p><button class="secondary-button" type="button" data-action="scenario" data-scenario="normal">正常布局</button><button class="secondary-button" type="button" data-action="scenario" data-scenario="answer-error">下一问回答失败</button><button class="secondary-button" type="button" data-action="scenario" data-scenario="media-error">人物不可用，保留问答</button></section>`;
   }
   const returnHistory = overlay.returnTo === 'history';
   return `<div class="overlay-layer"><button type="button" class="overlay-scrim" data-action="close-overlay" aria-label="${returnHistory ? '返回对话历史' : '关闭详情'}"></button><aside class="detail-drawer ${className}" role="dialog" aria-modal="true" aria-labelledby="drawer-title"><header><div><span class="section-kicker">当前会话 · 详情</span><h2 id="drawer-title">${title}</h2></div><button class="${returnHistory ? 'drawer-back-button' : 'icon-button'}" type="button" data-action="close-overlay" title="${returnHistory ? '返回对话历史' : '关闭详情'}" aria-label="${returnHistory ? '返回对话历史' : '关闭详情'}">${returnHistory ? icon('arrow') + '<span>返回历史</span>' : icon('close')}</button></header><div class="drawer-content">${content}</div></aside></div>`;
 }
+function renderBrand(className = 'brand') {
+  return `<button type="button" class="${className}" data-action="home" title="返回HOME首页" aria-label="小安工作台，返回HOME首页"><span class="brand-mark">${icon('layers')}</span><span>小安工作台</span></button>`;
+}
+function renderMainNavigation(state,className = 'view-navigation') {
+  const items=[['home','HOME','home'],['workspace','文字问答','chat'],['dashboard','BI看板','chart'],['start-voice','全屏语音','mic']];
+  return `<nav class="${className}" aria-label="主导航">${items.map(([action,label,glyph])=>`<button type="button" class="nav-item ${state.view===action?'selected':''}" data-action="${action}" ${state.view===action?'aria-current="page"':''} title="${action==='start-voice'?'明确进入全屏语音交互；当前仅设计预览':label}">${icon(glyph)}<span>${label}</span></button>`).join('')}</nav>`;
+}
+function renderReviewBar() {
+  return `<div class="review-bar"><span>${icon('info')}<strong>交互设计稿 · 未连接真实服务</strong><span class="review-detail">示例内容不构成业务依据</span></span><button type="button" data-action="design-help">预览说明${icon('arrow')}</button></div>`;
+}
+function renderHome(state,fixtures) {
+  const conversation=state.conversations.find(item=>item.id===state.currentId);
+  const continued=Boolean(conversation && (conversation.messages.length || conversation.draft?.trim() || conversation.attachments.length));
+  return `${renderReviewBar()}<main class="home-page" data-home-page ${state.overlay || state.pendingNavigation?'inert':''}>
+    <header class="home-topbar">${renderBrand('brand home-brand')}${renderMainNavigation(state,'home-navigation')}</header>
+    <div class="home-content">
+      <section class="home-introduction" aria-labelledby="home-title"><span class="home-eyebrow">电力安全监察 · RAG工作台</span><h1 id="home-title">提问、查资料，<br>把判断依据看清楚。</h1><p class="home-description">围绕规程、文档和现场信息连续提问，在原文中核对章节条款；也可结合巡检看板和现场图片继续分析。</p>
+        <div class="home-entry-actions"><button type="button" class="home-text-entry" data-home-text-entry data-action="workspace">${icon('chat')}${continued?'继续当前问答':'开始文字问答'}${icon('arrow')}</button><button type="button" class="home-voice-entry" data-home-voice-entry data-action="start-voice">${icon('mic')}进入全屏语音交互</button></div>
+        <div class="home-voice-cost" data-voice-cost-note><p>正式服务中，进入全屏语音后启动数字人，退出即结束连接；数字人服务按使用时长计费。</p><span>当前仅设计预览，不启动真实连接，不产生数字人费用。</span></div>
+      </section>
+      <section class="home-capabilities" data-home-capabilities aria-labelledby="home-capabilities-title"><header><div><span class="section-kicker">同一会话 · 连续上下文</span><h2 id="home-capabilities-title">从你的任务开始</h2></div><span>以下为交互示例</span></header>${renderCapabilityCards(fixtures)}<p>也可以直接进入文字问答，自由输入问题，无需选择示例。</p></section>
+      <footer class="home-footer"><span>小安工作台 · 电力安全监察RAG</span><span>普通文字问答与BI页面不启动数字人</span></footer>
+    </div>
+  </main>${renderOverlay(state)}`;
+}
 function renderSidebar(state) {
-  return `<aside class="sidebar" aria-label="会话和视图导航"><div class="brand"><span class="brand-mark">${icon('layers')}</span><span>小安<span class="brand-detail">工作台</span></span></div><button class="new-chat-button" type="button" data-action="new-chat" title="新会话" aria-label="新会话">${icon('plus')}<span>新会话</span></button><nav class="view-navigation" aria-label="当前会话视图"><button type="button" class="nav-item ${state.view === 'workspace' ? 'selected' : ''}" data-action="workspace" ${state.view === 'workspace' ? 'aria-current="page"' : ''}>${icon('chat')}<span>工作台</span></button><button type="button" class="nav-item ${state.view === 'dashboard' ? 'selected' : ''}" data-action="dashboard" ${state.view === 'dashboard' ? 'aria-current="page"' : ''}>${icon('chart')}<span>BI看板</span></button></nav><div class="conversation-list"><h2>会话</h2><nav aria-label="选择会话">${state.conversations.map(conversation => `<button type="button" class="conversation-link ${conversation.id === state.currentId ? 'selected' : ''}" data-action="select-chat" data-id="${e(conversation.id)}" ${conversation.id === state.currentId ? 'aria-current="true"' : ''} title="${e(conversation.title)}"><span>${e(conversation.title || '新会话')}</span>${conversation.active ? '<span class="conversation-activity" aria-label="示例回答展示中"></span>' : ''}</button>`).join('')}</nav></div><div class="sidebar-footer"><span class="preview-dot"></span><p>独立交互稿<span>无真实服务连接</span></p></div></aside>`;
+  return `<aside class="sidebar" aria-label="会话和视图导航">${renderBrand()}<button class="new-chat-button" type="button" data-action="new-chat" title="新会话" aria-label="新会话">${icon('plus')}<span>新会话</span></button>${renderMainNavigation(state)}<div class="conversation-list"><h2>会话</h2><nav aria-label="选择会话">${state.conversations.map(conversation=>`<button type="button" class="conversation-link ${conversation.id===state.currentId?'selected':''}" data-action="select-chat" data-id="${e(conversation.id)}" ${conversation.id===state.currentId?'aria-current="true"':''} title="${e(conversation.title)}"><span>${e(conversation.title || '新会话')}</span>${conversation.active?'<span class="conversation-activity" aria-label="示例回答展示中"></span>':''}</button>`).join('')}</nav></div><div class="sidebar-footer"><span class="preview-dot"></span><p>文字问答与资料溯源<span>普通页面不启动数字人</span></p></div></aside>`;
 }
 export function renderWorkspace(state, fixtures = {}) {
-  if (state.view === 'voice' || state.view === 'dashboard' && state.voice?.active) {
-    return renderVoiceExperience(state, fixtures, {escapeHtml, icons, renderMessages, renderDashboard, renderOverlay, renderChart});
+  if (state.voice?.active && ['voice','dashboard'].includes(state.view)) {
+    return renderVoiceExperience(state,{...fixtures,voiceActive:true},{escapeHtml,icons,renderMessages,renderDashboard,renderOverlay,renderChart});
   }
-  const conversation = state.conversations.find(item => item.id === state.currentId) ?? state.conversations[0] ?? {title:'新会话',draft:'',attachments:[],messages:[],active:null};
-  const voice = state.voice ?? {active:false,collapsed:false,muted:false,mode:'preview'};
-  const modal = Boolean(state.overlay || state.pendingNavigation);
-  return `<div class="review-bar"><span>${icon('info')}<strong>交互设计稿 · 未连接真实服务</strong><span class="review-detail">示例内容不构成业务依据</span></span><button type="button" data-action="design-help">预览说明${icon('arrow')}</button></div>
-    <div class="workspace-shell" ${modal ? 'inert' : ''}>${renderSidebar(state)}
+  if (state.view==='home') return renderHome(state,fixtures);
+  const conversation=state.conversations.find(item=>item.id===state.currentId) ?? state.conversations[0] ?? {title:'新会话',draft:'',attachments:[],messages:[],active:null};
+  const modal=Boolean(state.overlay || state.pendingNavigation);
+  const textFixtures={...fixtures,voiceActive:false};
+  return `${renderReviewBar()}
+    <div class="workspace-shell" ${modal?'inert':''}>${renderSidebar(state)}
       <main class="main-workspace">
-        <header class="workspace-header"><div><span class="workspace-eyebrow">${state.view === 'dashboard' ? '当前会话 / BI看板' : '当前会话'}</span><p>${e(conversation.title || '新会话')}</p></div><span class="header-context">资料、问答与语音在同一会话</span></header>
-        <div class="work-area ${state.view === 'dashboard' ? 'dashboard-layout' : 'chat-layout'}">
-          ${state.view === 'dashboard' ? renderDashboard(state, fixtures, conversation) : ''}
-          <section class="conversation-panel" aria-label="${state.view === 'dashboard' ? '当前会话的看板分析与提问' : '当前会话问答'}">
-            ${state.view === 'dashboard' ? '<header class="conversation-panel-header"><h2>继续分析</h2><span>与工作台共用当前会话</span></header>' : ''}
-            <div class="message-scroll" data-message-scroll><div class="messages" data-messages>${renderMessages(conversation, fixtures)}</div></div>
-            ${renderComposer(conversation, voice)}
+        <header class="workspace-header"><div><span class="workspace-eyebrow">${state.view==='dashboard'?'当前会话 / BI看板':'当前会话 / 文字问答'}</span><p>${e(conversation.title || '新会话')}</p></div><span class="header-context">资料与问答持续保留在当前会话</span></header>
+        <div class="work-area ${state.view==='dashboard'?'dashboard-layout':'chat-layout'}">
+          ${state.view==='dashboard'?renderDashboard(state,textFixtures,conversation):''}
+          <section class="conversation-panel" aria-label="${state.view==='dashboard'?'当前会话的看板分析与提问':'当前会话文字问答'}">
+            ${state.view==='dashboard'?'<header class="conversation-panel-header"><h2>继续分析</h2><span>与文字问答共用当前会话</span></header>':''}
+            <div class="message-scroll" data-message-scroll><div class="messages" data-messages>${renderMessages(conversation,textFixtures)}</div></div>
+            ${renderComposer(conversation)}
           </section>
-          ${renderVoice(voice, fixtures)}
         </div>
       </main>
     </div>${renderOverlay(state)}`;

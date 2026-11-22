@@ -16,6 +16,7 @@ const id = value => typeof value === 'string' && value.length > 0;
 const inputMatches = (voice, command) => voice.active && id(voice.sessionId) &&
   command.sessionId === voice.sessionId && command.utteranceId === voice.asr.utteranceId;
 const cancelPartial = asr => asr.status === 'partial' ? {...asr, status: 'cancelled'} : asr;
+const cancelInput = asr => ['partial', 'final'].includes(asr.status) && !asr.consumed ? {...asr, status: 'cancelled'} : asr;
 const interrupt = output => ['playing', 'paused'].includes(output.status) ? {...output, status: 'interrupted'} : output;
 export function reduceVoiceState(voice, command, {messages = []} = {}) {
   if (!command || !VOICE_EVENTS.includes(command.type)) return voice;
@@ -23,7 +24,7 @@ export function reduceVoiceState(voice, command, {messages = []} = {}) {
     case 'START_VOICE': return voice.active ? {...voice, collapsed: false}
       : {...createVoiceState(), active: true, sessionId: id(command.sessionId) ? command.sessionId : null};
     case 'END_VOICE': return {...voice, active: false, collapsed: false, muted: false,
-      sessionId: null, seenUtteranceIds: [], asr: cancelPartial(voice.asr), output: interrupt(voice.output)};
+      sessionId: null, seenUtteranceIds: [], asr: cancelInput(voice.asr), output: interrupt(voice.output)};
     case 'TOGGLE_MIC': return voice.active ? {...voice, muted: !voice.muted,
       asr: voice.muted ? voice.asr : cancelPartial(voice.asr)} : voice;
     case 'COLLAPSE_VOICE': return voice.active ? {...voice, collapsed: !voice.collapsed} : voice;

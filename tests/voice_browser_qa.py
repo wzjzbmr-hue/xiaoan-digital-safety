@@ -15,7 +15,7 @@ parser.add_argument('--base-url', default='http://127.0.0.1:4371/design/')
 parser.add_argument('--output', type=Path, default=Path('test-results/voice'))
 args = parser.parse_args()
 (args.output / 'states').mkdir(parents=True, exist_ok=True)
-checks, states, errors, network = [], [], [], []
+checks, states, errors, network, avatar_requests = [], [], [], [], []
 visit = 0
 def source_hashes():
     return {str(path).replace('\\', '/'): hashlib.sha256(path.read_bytes()).hexdigest()
@@ -27,11 +27,13 @@ def check(ok, name, details=None):
     if not ok:
         print('FAIL: ' + name, flush=True)
 
-def ready(page, voice=False):
+def ready(page, voice=False, home=False):
     global visit
     visit += 1
-    page.goto(args.base_url + '?ui-review=' + str(visit) + ('#/voice' if voice else '#/workspace'))
-    page.locator('.review-bar').wait_for()
+    page.goto(args.base_url + '?ui-review=' + str(visit) + ('#/home' if voice or home else '#/workspace'))
+    page.locator('[data-home-page]' if voice or home else '#composer').wait_for()
+    if voice:
+        page.locator('[data-home-voice-entry]').click()
 
 def example(page, name):
     page.locator('.voice-preview-controls summary').click()
@@ -72,6 +74,8 @@ with sync_playwright() as pw:
     origin = args.base_url.split('/design/')[0]
     def route(request):
         url = request.request.url
+        if '/assets/avatar.svg' in url:
+            avatar_requests.append(url)
         if url.startswith((origin + '/', 'data:', 'blob:')):
             if '/api/' in url:
                 network.append(url)
@@ -83,10 +87,27 @@ with sync_playwright() as pw:
     page = context.new_page()
     page.on('pageerror', lambda error: errors.append(str(error)))
     try:
-        ready(page)
+        page.goto(args.base_url + '?entry-guard=1#/voice')
+        page.locator('[data-home-page]').wait_for()
+        check(page.locator('.voice-experience').count() == 0 and not avatar_requests, 'direct-voice-URL-does-not-start-avatar')
+        capture(page, 'home', 'HOME欢迎页 · 普通入口不启动数字人')
+        check(page.locator('[data-home-text-entry]').is_visible() and page.locator('[data-home-voice-entry]').is_visible(), 'HOME-has-explicit-text-and-fullscreen-voice-entry')
+        page.locator('[data-home-text-entry]').click()
         capture(page, 'workspace', '工作台入口')
         page.locator('#composer').fill('保留的工作台草稿')
+        page.locator('[data-action="dashboard"]').click()
+        check(page.locator('.dashboard-panel').is_visible() and page.locator('img[src*="avatar"]').count() == 0 and not avatar_requests, 'ordinary-BI-is-text-only-and-never-loads-avatar')
+        capture(page, 'bi-plain', '普通BI · 未进入全屏语音')
         page.locator('[data-action="start-voice"]').click()
+        page.go_back()
+        page.locator('.dashboard-panel').wait_for()
+        check(page.locator('[data-live-asr]').count() == 0 and page.locator('img[src*="avatar"]').count() == 0, 'browser-back-to-original-plain-BI-ends-media')
+        page.go_forward()
+        page.locator('[data-home-page]').wait_for()
+        check(page.locator('.voice-experience').count() == 0, 'browser-forward-cannot-restart-old-media-session')
+        page.locator('[data-home-text-entry]').click()
+        page.locator('[data-action="start-voice"]').click()
+        active_session = page.evaluate('history.state.voiceSessionId')
         check(page.locator('.voice-experience').is_visible() and page.locator('.sidebar').count() == 0, 'one-click-full-screen-voice')
         check(bounded(page, '.voice-dock'), 'full-screen-ASR-dock-visible')
         check(bounded(page, '.voice-mini-chat') and page.locator('.voice-mini-chat-empty').is_visible(), 'persistent-chat-visible-even-before-first-message')
@@ -147,6 +168,7 @@ with sync_playwright() as pw:
         transcript(page, '打开BI')
         check(page.locator('.voice-bi-main').count() == 0, 'partial-open-command-does-not-navigate')
         page.locator('.voice-bi-main').wait_for()
+        check(page.locator('.voice-bi-face').is_visible() and page.evaluate('history.state.voiceSessionId') == active_session, 'voice-BI-keeps-floating-face-window-and-same-session')
         check(answer_count(page) == before, 'final-BI-control-is-not-an-extra-question')
         check(bounded(page, '.voice-dock'), 'BI-retains-visible-ASR-dock')
         chart_box = page.locator('.voice-bi-main .dashboard-chart').bounding_box()
@@ -185,6 +207,7 @@ with sync_playwright() as pw:
         example(page, 'close-bi')
         page.locator('.voice-stage-person').wait_for()
         check(page.locator('[data-live-asr]').inner_text() == '退出BI看板', 'voice-exit-keeps-final-transcript')
+        check(page.evaluate('history.state.voiceSessionId') == active_session, 'closing-voice-BI-keeps-the-original-call')
         check('全部单位' in page.locator('[data-voice-context]').inner_text(), 'voice-exit-preserves-latest-data-context')
         capture(page, 'voice-after-bi', '退出BI · 回到人物并保留上下文')
         page.locator('.voice-preview-controls summary').click()
@@ -224,9 +247,20 @@ with sync_playwright() as pw:
         check(page.locator('[data-asr-state]').get_attribute('data-asr-state') == 'cancelled', 'interrupt-cancels-partial')
         page.locator('[data-action="workspace"]').click()
         check(page.locator('#composer').input_value() == '保留的工作台草稿', 'full-screen-return-preserves-original-draft')
-        capture(page, 'workspace-voice', '工作台 · 语音仍保持')
-        page.locator('.composer [data-action="voice-fullscreen"]').click()
+        check(page.locator('img[src*="avatar"]').count() == 0 and page.evaluate('history.state.voiceSessionId') is None, 'return-to-text-ends-media-without-clearing-conversation')
+        check(page.locator('[data-action="play-output"]').count() == 0, 'ordinary-history-cannot-implicitly-activate-media-playback')
+        capture(page, 'workspace-after-voice', '返回文字问答 · 已结束语音')
+        page.locator('.brand[data-action="home"]').click()
+        page.locator('[data-home-page]').wait_for()
+        check('继续当前问答' in page.locator('[data-home-text-entry]').inner_text() and page.locator('img[src*="avatar"]').count() == 0, 'brand-returns-HOME-and-preserves-current-conversation')
+        page.locator('[data-home-voice-entry]').click()
         check(page.locator('.voice-experience').is_visible(), 'one-click-return-to-full-screen')
+        check(page.evaluate('history.state.voiceSessionId') != active_session, 'reentry-requires-an-explicit-new-media-session')
+        page.locator('[data-action="home"]').click()
+        page.locator('[data-home-page]').wait_for()
+        check(page.evaluate('history.state.voiceSessionId') is None and page.locator('img[src*="avatar"]').count() == 0, 'HOME-button-ends-media-and-removes-avatar')
+        capture(page, 'home-after-voice', '返回HOME · 已结束数字人预览')
+        page.locator('[data-home-voice-entry]').click()
         page.locator('[data-action="end-voice"]').click()
         check(page.locator('.voice-experience').count() == 0, 'end-voice-returns-to-workspace')
         capture(page, 'voice-ended', '语音结束 · 会话历史仍在')
@@ -234,12 +268,20 @@ with sync_playwright() as pw:
         check(page.locator('.voice-experience').count() == 0, 'browser-back-does-not-restart-ended-call')
         page.locator('[data-action="design-help"]').click()
         page.locator('[data-action="scenario"][data-scenario="media-error"]').click()
+        check(page.locator('.voice-experience').count() == 0 and page.locator('img[src*="avatar"]').count() == 0, 'error-preview-does-not-implicitly-start-media')
+        if page.locator('[data-home-voice-entry]').count():
+            page.locator('[data-home-voice-entry]').click()
+        else:
+            page.locator('[data-action="start-voice"]').click()
         check(page.locator('.person-unavailable').is_visible(), 'avatar-unavailable-state')
         capture(page, 'avatar-error', '人物不可用 · 问答与BI仍可用')
         example(page, 'open-bi')
         page.locator('.voice-bi-main').wait_for()
         check(bounded(page, '.voice-dock'), 'avatar-failure-does-not-block-BI-or-ASR')
         capture(page, 'bi-avatar-error', '人物不可用 · BI与语音条仍可用')
+        page.locator('[data-action="end-voice"]').click()
+        check(page.locator('.dashboard-panel').is_visible() and page.locator('.voice-bi-picture').count() == 0 and page.locator('[data-live-asr]').count() == 0, 'hangup-inside-BI-keeps-data-but-removes-media-window')
+        capture(page, 'bi-ended', 'BI挂断后 · 保留普通数据分析')
         ready(page)
         page.locator('[data-action="starter"][data-id="image"]').click()
         page.locator('.message-assistant [data-action="suggestion"]').first.wait_for()
@@ -249,6 +291,13 @@ with sync_playwright() as pw:
         capture(page, 'image-detail', '现场图片详情')
         for width, height in [(390, 844), (1280, 640)]:
             page.set_viewport_size({'width': width, 'height': height})
+            if width == 390:
+                ready(page, home=True)
+                check(page.evaluate('document.documentElement.scrollWidth<=innerWidth+1') and page.locator('img[src*="avatar"]').count() == 0, 'mobile-HOME-has-no-avatar-or-overflow')
+                capture(page, 'home-390', 'HOME欢迎页 · 390px')
+                page.locator('[data-home-text-entry]').click()
+                page.locator('[data-action="dashboard"]').click()
+                capture(page, 'bi-plain-390', '普通BI · 390px无数字人')
             ready(page, voice=True)
             check(bounded(page, '.voice-dock'), 'responsive-voice-dock-in-viewport', [width, height])
             check(bounded(page, '.voice-mini-chat') and page.locator('.voice-mini-chat').bounding_box()['y'] + page.locator('.voice-mini-chat').bounding_box()['height'] <= page.locator('.voice-dock').bounding_box()['y'], 'responsive-chat-visible-without-covering-ASR', [width, height])

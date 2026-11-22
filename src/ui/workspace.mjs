@@ -3,7 +3,7 @@ import {createVoiceState, reduceVoiceState, VOICE_EVENTS} from './voice-state.mj
 const clone = value => value === undefined ? undefined : structuredClone(value);
 const conversation = id => ({id, title: '新会话', draft: '', attachments: [], messages: [], active: null, dashboardContext: null});
 export function createWorkspace() {
-  return {view: 'workspace', currentId: 'c-1', conversations: [conversation('c-1')],
+  return {view: 'home', currentId: 'c-1', conversations: [conversation('c-1')],
     voice: createVoiceState(), overlay: null, pendingNavigation: null, dashboard: {unit: '全部单位'}};
 }
 export function currentConversation(state) {
@@ -25,6 +25,11 @@ function endVoice(state) {
   const next = changeConversation(state, state.currentId, convo => convo.active?.source === 'voice' ? stop(convo) : convo);
   return {...next, voice: reduceVoiceState(next.voice, {type: 'END_VOICE'}),
     view: next.view === 'voice' ? 'workspace' : next.view};
+}
+function navigateView(state, view) {
+  if (!['home', 'workspace', 'voice', 'dashboard'].includes(view) || (view === 'voice' && !state.voice.active)) return state;
+  if (view === 'home' || view === 'workspace') return {...endVoice(state), view, overlay: null, pendingNavigation: null};
+  return {...state, view};
 }
 function navigateConversation(state, target) {
   if (target.type === 'new' && state.conversations.some(item => item.id === target.id)) return state;
@@ -105,8 +110,7 @@ export function reduceWorkspace(state, command) {
     }
     case 'APPEND_ANSWER': case 'COMPLETE_ANSWER': case 'FAIL_ANSWER': return answerEvent(state, command);
     case 'STOP_ANSWER': return changeConversation(state, id, stop);
-    case 'NAVIGATE': return ['workspace', 'voice', 'dashboard'].includes(command.view) && (command.view !== 'voice' || state.voice.active)
-      ? {...state, view: command.view} : state;
+    case 'NAVIGATE': return navigateView(state, command.view);
     case 'CLOSE_DASHBOARD': return {...state, view: state.voice.active ? 'voice' : 'workspace'};
     case 'SET_DASHBOARD_CONTEXT': return changeConversation(state, id, convo => ({...convo, dashboardContext: clone(command.snapshot ?? null)}));
     case 'OPEN_HISTORY': return {...state, overlay: {type: 'history'}};
@@ -117,8 +121,7 @@ export function reduceWorkspace(state, command) {
     case 'REQUEST_NEW': case 'REQUEST_SELECT': {
       if (!command.id) return state;
       const type = command.type === 'REQUEST_NEW' ? 'new' : 'select';
-      if (command.id === state.currentId) return type === 'select' && state.view !== 'workspace'
-        ? {...state, view: 'workspace'} : state;
+      if (command.id === state.currentId) return type === 'select' ? navigateView(state, 'workspace') : state;
       if (type === 'new' && state.conversations.some(c => c.id === command.id)) return state;
       if (type === 'select' && !state.conversations.some(c => c.id === command.id)) return state;
       const target = {type, id: command.id};
@@ -135,16 +138,17 @@ const action = (id, label, effect, guard, requirement) => Object.freeze({id, lab
 export const UI_ACTIONS = Object.freeze([
   action('new-chat', '新会话', '新建明确归属的空会话；活动语音需确认结束', 'ID未存在', 'R01/R09'),
   action('select-chat', '选择会话', '保留旧文字run归属；活动语音跨会话需确认', '目标会话存在', 'R01/R03'),
-  action('workspace', '工作台', '切同会话工作区，不挂断', '始终', 'R01'),
-  action('dashboard', '打开看板', '同会话打开BI并保留语音', '始终；S0仅交互预览', 'R01/R10'),
+  action('home', '返回欢迎页', '结束语音预览并回首页；保留当前会话、资料与文字run', '始终；实际SDK释放与停止计费尚未接入', 'R01/R09/R12'),
+  action('workspace', '文字工作台', '进入同会话RAG工作区并结束语音预览，保留资料与文字run', '始终；普通页面不保持数字人在线', 'R01/R09/R12'),
+  action('dashboard', '打开看板', '打开同会话BI；活动语音保session，普通BI不启动语音', '始终；S0仅交互预览', 'R01/R10'),
   action('upload', '添加资料或图片', '打开选择器并添加元数据，既有资料不被替换', '选择器完成；S0不解析文件', 'R02/R03'),
   action('remove-attachment', '移除资料', '仅移除后续选用绑定，保留旧问题快照', '附件存在', 'R03'),
   action('send', '发送 / 打断并发送', '接受非空问题，忙时先停同会话旧run', '非空且非中文组合输入；只form submit', 'R04/R09'),
   action('stop', '停止', '保留部分文字并隔离旧run后续事件', '当前会话有活动run', 'R09'),
-  action('start-voice', '进入全屏语音预览', '当前会话打开语音舞台，不申请真实麦克风', 'S0仅设计预览', 'R07/R12/R13'),
+  action('start-voice', '进入全屏语音预览', '显式开启当前会话语音舞台；已有session不重建', 'S0不采麦、不连接数字人；真实计费生命周期待接入', 'R07/R12/R13'),
   action('toggle-mic', '静音 / 取消静音', '仅切输入预览状态，不取消已受理回答', '语音预览活动', 'R09'),
-  action('collapse-voice', '收起 / 展开语音', '只切浮窗尺寸，不结束通话或问答', '语音预览活动', 'R01/R09'),
-  action('end-voice', '结束语音', '关闭预览，停止本语音来源run，保留文字run及历史', '语音或对应run存在', 'R09'),
+  action('collapse-voice', '收起 / 展开语音', '仅切活动语音布局，不把语音带到普通页面', '语音预览活动', 'R01/R09'),
+  action('end-voice', '结束语音', '关闭语音预览、取消未处理输入与字幕；只停语音run，保留普通BI/文字run及历史', '语音或对应run存在；真实SDK释放尚未实现', 'R09/R12'),
   action('open-source', '查看原文', '打开该消息来源预览，不取消run或挂断', '来源存在；S0内容标为示例', 'R05'),
   action('close-overlay', '关闭详情', '返回原视图，保留草稿/资料/通话', '详情打开', 'R01/R03'),
   action('open-image', '查看图片', '打开指定图片元数据/预览', '指定图片存在', 'R11'),
@@ -157,7 +161,7 @@ export const UI_ACTIONS = Object.freeze([
   action('confirm-navigation', '结束语音并切换', '只停止本语音来源run并完成明确导航', '有待确认导航', 'R01/R09'),
   action('cancel-navigation', '留在当前会话', '保留语音/草稿/运行，撤销待切换意图', '有待确认导航', 'R01'),
   action('design-help', '预览说明', '展示S0设计范围与未接真实服务说明', '始终', 'R14/R16'),
-  action('voice-fullscreen', '返回语音舞台', '只切回全屏语音呈现，不重建session或重跑问题', '语音会话活动', 'R01/R07'),
+  action('voice-fullscreen', '进入全屏语音', '显式进入语音预览；活动时复用session，不重跑问题', '仅显式START开启；普通页面不隐式连接数字人', 'R01/R07/R12'),
   action('close-dashboard', '退出看板', '返回活动语音舞台或工作台，保留ASR与BI上下文', '看板打开', 'R01/R10'),
   action('voice-history', '字幕与历史', '打开同会话历史，查看图表与原文后可返回', '当前会话存在', 'R01/R05'),
   action('play-output', '字幕回放预览', '独立timeline呈现已完成真实消息，不新建问答；S0无声音', '语音活动且当前会话completed assistant，新的playbackId', 'R01/R08/R14'),
@@ -169,7 +173,8 @@ export const UI_ACTIONS = Object.freeze([
   action('scenario', '预览情境', '根侧选择normal/answer-error/media-error设计替身', '仅design入口，不能作真实服务回退', 'R14/R16'),
 ]);
 export const UI_VIEWS = Object.freeze([
-  Object.freeze({id: 'workspace', label: '工作台', effect: '当前会话的输入、资料、消息及来源详情', requirement: 'R01/R03/R05'}),
+  Object.freeze({id: 'home', label: '欢迎页', effect: '独立入口；保留会话内容，不开启语音或数字人连接', requirement: 'R01/R12'}),
+  Object.freeze({id: 'workspace', label: '工作台', effect: '同会话文字RAG的输入、资料、消息及来源；不保持语音活动', requirement: 'R01/R03/R05'}),
   Object.freeze({id: 'voice', label: '全屏语音舞台', effect: '同会话人物/BI舞台、修订字幕与独立历史回放预览', requirement: 'R01/R07/R08/R10'}),
-  Object.freeze({id: 'dashboard', label: 'BI看板', effect: '当前会话中打开、筛选与分析；语音不结束', requirement: 'R01/R10'}),
+  Object.freeze({id: 'dashboard', label: 'BI看板', effect: '同会话筛选与分析；活动语音内保session，普通BI不启动语音', requirement: 'R01/R10'}),
 ]);

@@ -13,13 +13,15 @@ parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--base-url',default='http://127.0.0.1:4371/design/')
 parser.add_argument('--output',type=Path,default=Path('test-results/ui'))
 args=parser.parse_args();args.output.mkdir(parents=True,exist_ok=True)
-checks=[];errors=[];network=[]
+checks=[];errors=[];network=[];visit=0
 def check(ok,name,details=None):
     checks.append({'check':name,'passed':bool(ok),'details':details})
     if not ok: print('FAIL: '+name,flush=True)
 
 def ready(page):
-    page.goto(args.base_url);page.wait_for_function('window.XIAOAN_PREVIEW_READY === true')
+    global visit
+    visit+=1
+    page.goto(args.base_url+'?workbench-review='+str(visit)+'#/workspace');page.locator('#composer').wait_for()
 def draft(page,value):page.locator('#composer').fill(value)
 def done(page):page.locator('.message-assistant').last.locator('[data-action="suggestion"]').first.wait_for()
 def send(page,value):draft(page,value);page.locator('#composer').press('Enter')
@@ -81,12 +83,11 @@ with sync_playwright() as pw:
         check('第一章 · 第二条' in page.locator('.source-metadata').inner_text(),'source-location')
         page.screenshot(path=str(args.output/'evidence-1440.png'),full_page=False)
         page.keyboard.press('Escape');page.locator('[role="dialog"]').wait_for(state='hidden')
-        check(page.locator('.voice-active').count()==1 and page.locator('[data-action="toggle-mic"]').get_attribute('aria-pressed')=='true','reader-close-preserves-muted-voice')
+        check(page.locator('.voice-active').count()==0 and page.locator('img[src*="avatar"]').count()==0,'return-to-RAG-ends-voice-and-removes-avatar')
         check(page.evaluate('document.activeElement.dataset.action')=='open-source','reader-focus-returns')
         draft(page,'保留这条尚未发送的草稿')
         page.locator('.message-assistant').last.locator('[data-action="suggestion"]').first.click();done(page)
         check(page.locator('#composer').input_value()=='保留这条尚未发送的草稿','suggestion-preserves-unsent-draft')
-        page.locator('[data-action="end-voice"]').click()
         page.locator('[data-action="dashboard"]').click()
         page.locator('#unit-filter').select_option('电气三班')
         check('5' in page.locator('.metric').nth(1).inner_text() and '1' in page.locator('.metric').nth(2).inner_text(),'BI-filter-calculates-scope')
@@ -97,12 +98,9 @@ with sync_playwright() as pw:
         page.screenshot(path=str(args.output/'BI-voice-1440.png'),full_page=False)
         page.locator('[data-action="start-voice"]').click()
         page.locator('[data-action="workspace"]').click()
-        page.locator('[data-action="collapse-voice"]').first.click()
-        check(page.locator('.voice-collapsed').count()==1,'collapse-does-not-end-voice')
-        page.locator('[data-action="new-chat"]').click();page.locator('[data-action="cancel-navigation"]').click()
-        check(page.locator('.voice-active').count()==1,'cancel-new-keeps-voice')
-        page.locator('[data-action="new-chat"]').click();page.locator('[data-action="confirm-navigation"]').click()
-        check(page.locator('.voice-active').count()==0 and page.locator('.starter-card').count()==4,'explicit-new-ends-voice-and-keeps-history')
+        check(page.locator('.voice-experience').count()==0,'ordinary-workspace-has-no-background-call')
+        page.locator('[data-action="new-chat"]').click()
+        check(page.locator('.starter-card').count()==4,'explicit-new-keeps-old-history')
         check(page.locator('.conversation-link').count()==2,'old-conversation-remains')
         # IME composition must not submit or replace the textarea during streaming.
         draft(page,'中文组合输入')
@@ -133,7 +131,7 @@ with sync_playwright() as pw:
         page.locator('[data-action="scenario"][data-scenario="media-error"]').click()
         page.locator('[data-action="workspace"]').click()
         send(page,'人物不可用时仍能提问');done(page)
-        check('人物不可用' in page.locator('.voice-status').inner_text(),'media-failure-local')
+        check(page.locator('img[src*="avatar"]').count()==0,'media-error-scenario-does-not-start-avatar-on-RAG-page')
         check(page.locator('.message-assistant').last.locator('[data-action="suggestion"]').count()==3,'media-failure-does-not-lock-QA')
         page.locator('[data-action="dashboard"]').click()
         check(page.locator('.dashboard-panel').is_visible(),'media-failure-does-not-lock-BI')

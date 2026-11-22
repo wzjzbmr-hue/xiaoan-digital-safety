@@ -7,7 +7,7 @@ import { captionWindow, voiceCaption } from '../design/voice-render.mjs';
 
 const step = (state, type, extra = {}) => reduceWorkspace(state, { type, ...extra });
 const source = fixtures.sources[0];
-const submitted = () => step(createWorkspace(), 'SUBMIT', { question: '示例问题', runId: 'run', userMessageId: 'user', answerMessageId: 'assistant' });
+const submitted = () => step(step(createWorkspace(), 'NAVIGATE', { view: 'workspace' }), 'SUBMIT', { question: '示例问题', runId: 'run', userMessageId: 'user', answerMessageId: 'assistant' });
 const complete = () => step(step(submitted(), 'APPEND_ANSWER', { runId: 'run', text: '示例回答' }), 'COMPLETE_ANSWER', { runId: 'run', sources: [source], suggestions: ['相关一', '相关二', '相关三'] });
 
 test('minimal subtitles follow the current position and keep the final segment on pause and completion', () => {
@@ -36,7 +36,7 @@ test('all rendered controls have a declared action contract', () => {
     const html = renderWorkspace(state, fixtures);
     for (const match of html.matchAll(/data-action="([^"]+)"/g)) assert.ok(declared.has(match[1]), match[1]);
     const fullVoice = state.view === 'voice' || (state.view === 'dashboard' && state.voice.active);
-    assert.equal([...html.matchAll(/id="composer-form"/g)].length, fullVoice ? 0 : 1);
+    assert.equal([...html.matchAll(/id="composer-form"/g)].length, fullVoice || state.view === 'home' ? 0 : 1);
     if (fullVoice) {
       assert.match(html, /data-live-asr/); assert.match(html, /data-output-text/);
       assert.match(html, /class="voice-mini-chat"/); assert.match(html, /data-mini-chat-scroll/);
@@ -67,7 +67,7 @@ test('full-screen BI keeps the ASR dock and history preserves rich charts and un
   const conversation = structuredClone(state.conversations[0]);
   conversation.messages.push({ ...conversation.messages.at(-1), id: 'chart-one', sources: [], chart: fixtures.dashboardFor('电气三班') });
   conversation.messages.push({ ...conversation.messages.at(-1), id: 'chart-two' });
-  const html = renderMessages(conversation, fixtures);
+  const html = renderMessages(conversation, { ...fixtures, voiceActive: true });
   assert.equal([...html.matchAll(/class="message-rich-chart"/g)].length, 2);
   const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
   assert.equal(new Set(ids).size, ids.length);
@@ -76,13 +76,25 @@ test('full-screen BI keeps the ASR dock and history preserves rich charts and un
 
 test('user content and metadata are text, not executable HTML', () => {
   const payload = '<img src=x onerror="globalThis.injected=true">';
-  let state = step(createWorkspace(), 'SET_DRAFT', { text: payload });
+  let state = step(step(createWorkspace(), 'NAVIGATE', { view: 'workspace' }), 'SET_DRAFT', { text: payload });
   state = step(state, 'ADD_ATTACHMENT', { attachment: { id: 'unsafe', name: payload, kind: 'image', url: 'javascript:alert(1)' } });
   state = step(state, 'SUBMIT', { question: payload, runId: 'safe', userMessageId: 'u', answerMessageId: 'a' });
   const html = renderWorkspace(state, fixtures);
   assert.ok(html.includes(escapeHtml(payload)));
   assert.ok(!html.includes('<img src=x'));
   assert.ok(!html.includes('src="javascript:'));
+});
+
+test('HOME, ordinary questions and ordinary BI never render avatar resources or implicit media playback', () => {
+  for (const view of ['home', 'workspace', 'dashboard']) {
+    const state = step(complete(), 'NAVIGATE', { view });
+    const html = renderWorkspace(state, fixtures);
+    assert.ok(html.includes('data-action="home"'));
+    assert.ok(html.includes('data-action="start-voice"'));
+    assert.doesNotMatch(html, /assets\/avatar\.svg|<video|class="voice-panel|data-action="play-output"/);
+  }
+  const home = renderWorkspace(createWorkspace(), fixtures);
+  assert.match(home, /data-home-page/); assert.match(home, /data-home-voice-entry/); assert.match(home, /data-home-text-entry/);
 });
 
 test('evidence highlights the full matching quote and presents a single dialog', () => {

@@ -1,7 +1,7 @@
 import { createWorkspace, currentConversation, reduceWorkspace } from '../src/ui/workspace.mjs';
 import { renderWorkspace, renderMessages } from './render.mjs';
 import { fixtures, previewAnswer } from './fixtures.mjs';
-import { installPreviewNavigation } from './navigation.mjs';
+import { installPreviewNavigation, restorePresentation } from './navigation.mjs';
 import { installVoicePreview } from './voice-preview.mjs';
 
 let state = createWorkspace();
@@ -20,7 +20,7 @@ const app = document.getElementById('app');
 const fileInput = document.getElementById('file-input');
 const toast = document.getElementById('toast');
 const id = prefix => `${prefix}-${crypto.randomUUID()}`;
-const viewFixtures = () => ({ ...fixtures, previewScenario: scenario, currentUnit: state.dashboard.unit, voiceOutput: state.voice.output });
+const viewFixtures = () => ({ ...fixtures, previewScenario: scenario, currentUnit: state.dashboard.unit, voiceOutput: state.voice.output, voiceActive: state.voice.active });
 
 function notify(message) {
   clearTimeout(noticeTimer); toast.textContent = message; toast.hidden = false;
@@ -79,7 +79,7 @@ function render() {
   previousDialogKey = dialogKey;
   updateComposer();
   voicePreview?.paint();
-  document.title = `${state.view === 'dashboard' ? 'BI看板' : state.view === 'voice' ? '全屏数字人' : '工作台'} · 小安交互设计稿`;
+  document.title = `${state.view === 'home' ? '欢迎' : state.view === 'dashboard' ? 'BI看板' : state.view === 'voice' ? '全屏数字人' : '文字问答'} · 小安交互设计稿`;
 }
 
 function dispatch(command, { full = true, route = true } = {}) {
@@ -221,6 +221,7 @@ function openStarter(starterId) {
 }
 
 const actions = {
+  home: () => dispatch({ type: 'NAVIGATE', view: 'home' }),
   'new-chat': () => dispatch({ type: 'REQUEST_NEW', id: id('conversation') }),
   'select-chat': node => dispatch({ type: 'REQUEST_SELECT', id: node.dataset.id }),
   workspace: () => dispatch({ type: 'NAVIGATE', view: 'workspace' }),
@@ -276,7 +277,6 @@ const actions = {
   scenario: node => {
     scenario = ['normal', 'answer-error', 'media-error'].includes(node.dataset.scenario) ? node.dataset.scenario : 'normal';
     dispatch({ type: 'CLOSE_OVERLAY' }, { full: false, route: false });
-    if (scenario === 'media-error') dispatch({ type: 'START_VOICE', sessionId: id('voice-session') }, { full: false, route: false });
     navigation?.replace();
     render(); notify(scenario === 'answer-error' ? '下一问展示一次失败状态，随后可以重试。' : '已切换设计预览状态。');
   },
@@ -347,13 +347,15 @@ navigation = installPreviewNavigation({
     dispatch({ type: 'CANCEL_NAVIGATION' }, { full: false, route: false });
     dispatch({ type: 'CLOSE_OVERLAY' }, { full: false, route: false });
     if (state.overlay) dispatch({ type: 'CLOSE_OVERLAY' }, { full: false, route: false });
-    if (saved.view === 'voice' && !state.voice.active && saved.initial) dispatch({ type: 'START_VOICE', sessionId: id('voice-session') }, { full: false, route: false });
-    dispatch({ type: 'NAVIGATE', view: saved.view === 'voice' && !state.voice.active ? 'workspace' : saved.view }, { full: false, route: false });
-    if (saved.overlay?.returnTo === 'history') dispatch({ type: 'OPEN_HISTORY' }, { full: false, route: false });
-    if (saved.overlay?.type === 'history') dispatch({ type: 'OPEN_HISTORY' }, { full: false, route: false });
-    if (saved.overlay?.type === 'evidence') dispatch({ type: 'OPEN_EVIDENCE', source: saved.overlay.source }, { full: false, route: false });
-    if (saved.overlay?.type === 'image') dispatch({ type: 'OPEN_IMAGE', attachment: saved.overlay.attachment }, { full: false, route: false });
-    if (saved.overlay?.type === 'help') dispatch({ type: 'OPEN_HELP' }, { full: false, route: false });
+    const presentation = restorePresentation(saved, state);
+    if (presentation.endVoice) dispatch({ type: 'END_VOICE' }, { full: false, route: false });
+    dispatch({ type: 'NAVIGATE', view: presentation.view }, { full: false, route: false });
+    const overlay = presentation.view === saved.view && (!saved.voiceSessionId || saved.voiceSessionId === state.voice.sessionId) ? saved.overlay : null;
+    if (overlay?.returnTo === 'history') dispatch({ type: 'OPEN_HISTORY' }, { full: false, route: false });
+    if (overlay?.type === 'history') dispatch({ type: 'OPEN_HISTORY' }, { full: false, route: false });
+    if (overlay?.type === 'evidence') dispatch({ type: 'OPEN_EVIDENCE', source: overlay.source }, { full: false, route: false });
+    if (overlay?.type === 'image') dispatch({ type: 'OPEN_IMAGE', attachment: overlay.attachment }, { full: false, route: false });
+    if (overlay?.type === 'help') dispatch({ type: 'OPEN_HELP' }, { full: false, route: false });
     render();
   },
 });

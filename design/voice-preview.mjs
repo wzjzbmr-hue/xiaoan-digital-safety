@@ -49,11 +49,11 @@ export function installVoicePreview({ getState, dispatch, submit, notify, id }) 
     dispatch({ type: 'START_VOICE', sessionId: id('voice-session') });
   }
   function play(messageId) {
-    if (!getState().voice.active) startVoice();
+    if (!getState().voice.active) return;
     dispatch({ type: 'PLAY_OUTPUT', messageId, playbackId: id('caption') });
   }
   function rehearse(exampleOrText, { freeText = false } = {}) {
-    if (!getState().voice.active) startVoice();
+    if (!getState().voice.active) return;
     if (getState().voice.muted) { notify('请先取消静音，再预演输入。'); return; }
     cancelRecognition();
     const frames = freeText ? revisionFrames(exampleOrText) : voiceExamples[exampleOrText]?.frames;

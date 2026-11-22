@@ -1,8 +1,9 @@
 flowchart TD
-  A[模拟输入或自由预演] --> B[ASR_START校验session与新utt]
+  A[显式点击全屏语音 START] --> B[ASR_START校验session与新utt]
   B --> C[PARTIAL整句修订 不导航不提问]
-  C --> D[FINAL固定模拟终稿]
-  D --> E[CONSUME成功一次]
-  E --> F{voiceIntent语义分流}
-  F -->|进或退BI| G[更新BI视图 保session和上下文]
-  F -->|问题| H[同会话SUBMIT预览]
+  C --> D[FINAL后CONSUME成功一次]
+  D --> E{voiceIntent语义分流}
+  E -->|语音内进退BI| F[保原session 人物小窗或舞台]
+  E -->|问题| G[同会话SUBMIT预览]
+  F -->|回首页或文字工作台| H[结束ASR输出和voice run]
+  G -->|回首页或文字工作台| H

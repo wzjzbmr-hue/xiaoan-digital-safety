@@ -11,4 +11,4 @@ stateDiagram-v2
   final --> partial: ASR_START
   partial --> cancelled: TOGGLE_MIC / END_VOICE
   cancelled --> partial: ASR_START
-  final --> cancelled: ASR_CANCEL
+  final --> cancelled: ASR_CANCEL / END_VOICE

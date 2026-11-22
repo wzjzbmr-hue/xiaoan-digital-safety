@@ -4,6 +4,8 @@ sequenceDiagram
   participant Driver as design预演控制
   participant State as workspace与voice状态
   participant Intent as 本地意图分流
+  User->>Driver: 显式进入全屏语音
+  Driver->>State: START_VOICE 新session
   User->>Driver: 预演自由句子
   Driver->>State: ASR_START 当前session与新utt
   Driver->>State: ASR_PARTIAL revision递增
@@ -17,3 +19,6 @@ sequenceDiagram
     Intent->>State: SUBMIT 新的预览run
   end
   State-->>User: 同会话视图与字幕 仍无真实声音
+  User->>Driver: 回首页或文字工作台
+  Driver->>State: NAVIGATE 先结束语音再换视图
+  State-->>Driver: 停ASR与输出 保素材和独立文字run

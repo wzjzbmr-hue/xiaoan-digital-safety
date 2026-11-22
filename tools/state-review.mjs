@@ -71,12 +71,22 @@ const edge = (id,from,to,label,guard,action,points,labelAt,options={}) => ({id,f
 const node = (id,label,x,y) => ({id,label,x,y,w:280,h:240});
 const diagrams = [
   {
-    id:'SR-01',title:'同会话进入语音与切换BI',scope:'页面投影；ASR与回答状态分别见SR-02、SR-05。',width:880,height:880,
-    nodes:[node('workspace','工作台入口',40,120),node('voice-idle','一键进入人物舞台',560,120),node('bi-open','BI主舞台与小人物',560,520),node('voice-after-bi','回到人物并保留数据上下文',40,520)],
+    id:'SR-00',title:'HOME与普通文字入口：显式进入才有数字人',scope:'普通HOME、文字问答与BI没有人物或语音连接；全屏语音只由明确入口启动。',width:880,height:880,
+    nodes:[node('home','独立HOME欢迎页',40,120),node('workspace','普通文字问答',560,120),node('bi-plain','普通BI与同会话问答',560,520),node('voice-idle','显式进入全屏语音',40,520)],
     edges:[
-      edge('SR-01-E01','workspace','voice-idle','开始语音','点击开始语音；当前会话存在。','START_VOICE创建/保持预览session并进入voice；不申请麦克风。',[[320,240],[560,240]],[440,208]),
-      edge('SR-01-E02','voice-idle','bi-open','终稿：打开BI','未静音的新语句；final已确认且本utterance尚未consumed。临时结果不导航。','consume一次后执行打开BI；保持session、会话和ASR底条；不另建问答。',[[700,360],[700,520]],[708,428],{vertical:true}),
-      edge('SR-01-E03','bi-open','voice-after-bi','终稿：退出BI','BI已打开；退出指令final已确认并且尚未consumed。','CLOSE_DASHBOARD回人物；语音继续，最近看板快照和确认文字保留。',[[560,640],[320,640]],[440,608]),
+      edge('SR-00-E01','home','workspace','开始/继续文字问答','点击开始文字问答或继续当前问答；无需启动数字人。','进入当前会话的workspace；保留资料、草稿和历史，不创建语音session。',[[320,240],[560,240]],[440,208]),
+      edge('SR-00-E02','workspace','bi-plain','打开普通BI','voice.active=false；点击BI导航或普通页面的BI入口。','显示数据与当前会话问答，不加载人物小窗，不申请媒体。',[[700,360],[700,520]],[708,428],{vertical:true}),
+      edge('SR-00-E03','workspace','home','HOME/品牌返回','点击HOME或小安工作台品牌。','回独立欢迎页；当前问答、草稿和资料保留。普通页面不因导航启动语音。',[[560,320],[320,320]],[440,328],{below:true,return:true}),
+      edge('SR-00-E04','home','voice-idle','显式进入全屏语音','用户明确点击进入全屏语音交互CTA；普通问答、历史回放或情境选择不会自动START。','START_VOICE创建新的预览session并进入人物舞台。本稿不连接真实数字人或计费服务；正式连接启停与计费须在真实依赖阶段验证。',[[180,360],[180,520]],[188,428],{vertical:true}),
+    ],
+  },
+  {
+    id:'SR-01',title:'语音内切换BI与明确结束',scope:'仅活动语音内的BI保留脸部小窗、聊天与ASR；挂断后成为无人物的普通BI。',width:880,height:880,
+    nodes:[node('voice-idle','活动语音人物舞台',40,120),node('bi-open','语音BI与脸部人物小窗',560,120),node('voice-after-bi','退出BI但语音仍继续',560,520),node('bi-ended','BI挂断后回普通页面',40,520)],
+    edges:[
+      edge('SR-01-E01','voice-idle','bi-open','终稿：打开BI','未静音的新语句；final已确认且本utterance尚未consumed。临时结果不导航。','consume一次后执行打开BI；保持session、会话和ASR底条，脸部小窗仅在此语音模式显示，不另建问答。',[[320,240],[560,240]],[440,208]),
+      edge('SR-01-E02','bi-open','voice-after-bi','终稿：退出BI','BI在活动语音内打开；退出指令final已确认并且尚未consumed。','CLOSE_DASHBOARD回人物；语音继续，最近看板快照和确认文字保留。此操作不是离开语音。',[[700,360],[700,520]],[708,428],{vertical:true}),
+      edge('SR-01-E03','bi-open','bi-ended','明确结束语音','当前为语音内BI；用户点击结束语音。','END_VOICE结束本预览输入/回放及归属它的活动回答；BI与会话保留，人物、ASR和回放入口撤除。本S0不证明真实厂商停止计费。',[[560,280],[440,280],[440,640],[320,640]],[448,428],{vertical:true}),
     ],
   },
   {
@@ -111,8 +121,8 @@ const diagrams = [
     bands:[{x:40,y:56,text:'输出回放：只重显已完成回答，不重新生成'},{x:40,y:520,text:'输入取消：本句撤销后，迟到事件继续被隔离'}],
     nodes:[node('voice-answer','已回答内容的字幕回放',40,160),node('output-paused','字幕位置已暂停',480,160),node('history-replay','富历史中的字幕回放',920,160),node('asr-partial','尚未确认的临时语句',40,560),node('voice-muted','静音并撤销当前句子',480,560),node('voice-interrupted','打断并保留已有回答',920,560)],
     edges:[
-      edge('SR-05-E01','voice-answer','output-paused','暂停字幕','已完成回答正在字幕回放；messageId/playbackId匹配。','PAUSE_OUTPUT冻结offset，不改变回答终态，不生成音频。',[[320,240],[480,240]],[400,208]),
-      edge('SR-05-E02','output-paused','voice-answer','继续字幕','同一已选回答处于paused；回放身份仍有效。','RESUME_OUTPUT从原offset继续；不新建问答、不申请声音。',[[480,320],[320,320]],[400,328],{below:true,return:true}),
+      edge('SR-05-E01','voice-answer','output-paused','暂停字幕','voice.active=true；已完成回答正在字幕回放，messageId/playbackId匹配。普通RAG页没有回放入口，不会借此自动START。','PAUSE_OUTPUT冻结offset，不改变回答终态，不生成音频。',[[320,240],[480,240]],[400,208]),
+      edge('SR-05-E02','output-paused','voice-answer','继续字幕','voice.active=true；同一已选回答处于paused，回放身份仍有效。','RESUME_OUTPUT从原offset继续；不新建问答、不申请声音。',[[480,320],[320,320]],[400,328],{below:true,return:true}),
       edge('SR-05-E03','voice-answer','history-replay','查看富历史','字幕回放中点击历史；当前回答已完成。','打开原完整回答及图表/引用；历史内可暂停、继续、结束或显式重播，均不重新生成。',[[180,160],[180,104],[1060,104],[1060,160]],[620,72]),
       edge('SR-05-E04','history-replay','voice-answer','返回舞台','历史打开且回放仍属当前会话；点击关闭历史。','返回极简字幕；保留messageId/playbackId和offset。',[[1060,400],[1060,456],[180,456],[180,400]],[620,424],{return:true}),
       edge('SR-05-E05','asr-partial','voice-muted','立即静音','当前为未确认语句；用户点击静音。','立即本地静音并取消本句；迟到partial/final不提交。已受理的独立回答可继续。',[[320,680],[480,680]],[400,648]),
@@ -120,16 +130,17 @@ const diagrams = [
     ],
   },
   {
-    id:'SR-06',title:'返回、结束、人物降级与图片详情',scope:'三个独立路径带；人物失败为评审控制触发的局部降级，不把它伪装成真实厂商故障。',width:1240,height:1320,
-    bands:[{x:40,y:56,text:'页面切换保留会话；明确结束才关闭本次语音'},{x:40,y:520,text:'人物不可用：局部降级，输入与BI保留'},{x:40,y:920,text:'图片路径：指定本条图片，不以预置结论冒充检测'}],
-    nodes:[node('voice-after-bi','全屏人物与最近数据上下文',40,160),node('workspace-voice','回到工作台，语音仍活动',480,160),node('voice-ended','语音结束，历史仍保留',920,160),node('avatar-error','人物不可用的状态预演',40,560),node('bi-avatar-error','人物不可用仍可打开BI',480,560),node('image-answer','同会话图片回答示例',40,960),node('image-detail','点击指定图片查看大图',480,960)],
+    id:'SR-06',title:'离开即结束、显式重进与局部降级',scope:'回HOME或文字问答结束本次语音；再次进入须显式新START。截图代表页面投影，不把旧字幕当作新session输入。',width:1240,height:1320,
+    bands:[{x:40,y:56,text:'离开语音即结束；普通页面保留问答，不保留媒体连接'},{x:40,y:520,text:'人物错误只预选情境，显式进入后才展示局部降级'},{x:40,y:920,text:'普通图片路径：指定本条图片，不以预置结论冒充检测'}],
+    nodes:[node('voice-after-bi','人物舞台与最近BI上下文',40,160),node('workspace-after-voice','回文字问答，语音已结束',480,160),node('home-after-voice','回HOME，语音已结束',920,160),node('voice-ended','明确挂断，历史仍保留',40,560),node('avatar-error','显式进入后的人物错误预演',480,560),node('bi-avatar-error','局部人物失败仍可使用BI',920,560),node('image-answer','普通会话中的图片回答',40,960),node('image-detail','点击指定图片查看大图',480,960)],
     edges:[
-      edge('SR-06-E01','voice-after-bi','workspace-voice','返回工作台','活动语音内点击工作台；未要求结束会话。','仅切view，保留原草稿、资料、session和BI上下文。',[[320,240],[480,240]],[400,208]),
-      edge('SR-06-E02','workspace-voice','voice-after-bi','全屏语音','原语音仍active；点击全屏语音。','回人物主舞台，不重建session，不重置静音或上下文。',[[480,320],[320,320]],[400,328],{below:true,return:true}),
-      edge('SR-06-E03','workspace-voice','voice-ended','明确结束语音','用户点击结束语音。','结束本语音输入/回放及归属它的活动回答；保留会话、历史、草稿与独立文字任务。浏览器返回不自动重启。',[[760,280],[920,280]],[840,248]),
-      edge('SR-06-E04','voice-ended','avatar-error','预演人物不可用','打开预览说明，显式选择人物不可用场景；本页仍是S0。','启动新的语音布局预览并标示人物不可用，不调用厂商或麦克风。',[[1060,400],[1060,456],[180,456],[180,560]],[620,424]),
-      edge('SR-06-E05','avatar-error','bi-avatar-error','有效终稿打开BI','人物处于不可用预演；同语音输入仍有效且终稿只consume一次。','打开BI并保留ASR底条；人物故障不阻塞看板或问题受理。',[[320,680],[480,680]],[400,648]),
-      edge('SR-06-E06','image-answer','image-detail','点击本条图片','当前消息快照含指定图片；点击该图片。','OPEN_IMAGE展示所点图片与非真实检测声明；不生成新的违章结论。关闭返回原会话视图。',[[320,1080],[480,1080]],[400,1048]),
+      edge('SR-06-E01','voice-after-bi','workspace-after-voice','回文字并结束','活动语音内点击返回文字问答并结束语音。','结束本预览session，清理本语音输入/回放及其活动回答；保留会话、资料、草稿、历史与独立文字任务，不留后台人物。',[[320,240],[480,240]],[400,208]),
+      edge('SR-06-E02','workspace-after-voice','voice-after-bi','显式新进入语音','普通文字页的语音已结束；用户明确点击全屏语音导航。','新START_VOICE创建新session并重置ASR/回放，不复用已结束连接；保留业务会话与最近BI上下文。目标截图仅代表人物页面投影，旧输入字幕不构成新session事实。',[[480,320],[320,320]],[400,328],{below:true,return:true}),
+      edge('SR-06-E03','voice-after-bi','home-after-voice','HOME并结束语音','活动语音内点击HOME或品牌返回。','结束本预览session后回欢迎页，保留当前问答与资料。真实数字人连接结束与停止计费不是S0已验证事实。',[[180,160],[180,104],[1060,104],[1060,160]],[620,72]),
+      edge('SR-06-E04','voice-after-bi','voice-ended','明确挂断','当前为人物语音舞台；用户点击结束语音。','结束本语音输入/回放及归属它的活动回答；回普通文字页并保留历史、草稿和资料。浏览器返回不会自动重启。',[[280,400],[280,456],[440,456],[440,600],[320,600]],[448,468],{vertical:true}),
+      edge('SR-06-E05','voice-ended','avatar-error','选择后显式进入','在预览说明中选人物不可用情境后，仍需在普通页明确点击全屏语音入口。','情境选择本身不START。只有显式新START才进入人物不可用预演；不调用厂商或麦克风，不推断真实计费。',[[320,680],[480,680]],[400,648]),
+      edge('SR-06-E06','avatar-error','bi-avatar-error','有效终稿打开BI','已显式进入语音且人物处于不可用预演；输入有效且终稿只consume一次。','在当前活动语音中打开BI，保留ASR和聊天；局部人物失败不阻塞看板或问题受理。',[[760,680],[920,680]],[840,648]),
+      edge('SR-06-E07','image-answer','image-detail','点击本条图片','普通会话的当前消息快照含指定图片；点击该图片。','OPEN_IMAGE展示所点图片与非真实检测声明；不启动数字人、不生成新的违章结论。关闭回原会话视图。',[[320,1080],[480,1080]],[400,1048]),
     ],
   },
 ];
@@ -181,7 +192,7 @@ function page(model,screenshots,theme) {
   const gallery=[...screenshots.values()].map(shot=>`<article class="snapshot" id="shot-${e(shot.id)}"><h3>${e(shot.title)}</h3><div class="snapshot-meta"><p>${shot.viewport.width} × ${shot.viewport.height}</p><p>截图SHA256：<code>${e(shot.sha256)}</code></p></div><p>${shot.asr? '识别文字：'+e(shot.asr):''}${shot.captionState? '　字幕状态：'+e(shot.captionState):''}</p><p><a href="#${diagrams.find(diagram=>diagram.nodes.some(item=>item.id===shot.id))?.id.toLowerCase() || 'responsive'}">返回对应状态图/布局检查</a>　<a href="#gallery">收起完整截图</a></p><img src="${shot.dataUrl}" alt="${e(shot.title)}的完整实际页面截图"></article>`).join('');
   const screenshotIndex=`<nav aria-label="全部已核验截图">${[...screenshots.values()].map(shot=>`<a href="#shot-${e(shot.id)}">${e(shot.title)}（${shot.viewport.width}px）</a>`).join('')}</nav>`;
   return `<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="通过浏览器测试与源码指纹核验的S0实际页面状态转移截图评审"><title>小安S0 · 实际页面状态转移评审</title><style>${css}</style></head><body><header><span class="eyebrow">S0 · ACTUAL UI STATE REVIEW</span><h1>小安实际页面状态转移评审</h1><p>真实可点击设计稿截图与转移条件。当前仅模拟ASR和无声字幕回放；未采集麦克风，未连接问答、数字人或视觉服务，不代表真实能力验收。</p><p class="verified">浏览器检查：${model.receipt.passed}/${model.receipt.checks}通过，失败项0；截图、运行源码文件集和SHA256已核对。</p><p>代表性截图，非所有状态组合。图中同一屏幕可用于不同状态轴的投影；不同节点的历史正文可能来自不同轮，不能据缩略图推断所有瞬间或完整事件序列。</p><nav>${diagrams.map(diagram=>`<a href="#${diagram.id.toLowerCase()}">${diagram.id} ${e(diagram.title)}</a>`).join('')}<a href="#responsive">响应式布局</a><a href="#gallery">完整截图</a></nav></header><main>${sections}<section class="model-section" id="responsive"><h2>响应式布局核验</h2><p class="section-description">390px与1280px截图是视口环境变化，不是业务转移。每图均来自同一份通过回执，点击可检查底部识别区、人物与BI布局。</p><div class="responsive-grid">${responsive}</div></section><section class="model-section" id="gallery"><h2>完整截图查看</h2><p class="gallery-hint">点击任意图中节点、上方布局截图或以下全部截图索引，在这里查看原尺寸图片。使用原生锚点与CSS :target，不需要JavaScript或网络。</p>${screenshotIndex}${gallery}</section><section class="model-section"><h2>保真边界与核验记录</h2><p class="boundary">保留全部回执截图和每条守卫/动作；只在图上缩短边标签。导航、ASR、回放、看板快照与故障分开表达；没有把partial识别连到业务执行，没有把人物局部失败连成全局不可用。图片详情路径独立呈现，响应式变化不伪装成业务状态。未画出的组合不能视为已测试。</p><p class="receipt">回执：<code>${e(model.receipt.file)}</code><br>回执SHA256：<code>${model.receipt.sha256}</code><br>运行源码文件数：${Object.keys(model.sourceSnapshot).length}；模型与完整SHA256见<code>docs/state-review-model.json</code>。</p></section></main><footer>diagram-design · State machine · fit · balanced · engineer/mixed · 系统中文字体 · 蓝白无阴影 · 所有截图嵌入本HTML，无外部脚本或字体。</footer></body></html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="通过浏览器测试与源码指纹核验的S0实际页面状态转移截图评审"><title>小安S0 · 实际页面状态转移评审</title><style>${css}</style></head><body><header><span class="eyebrow">S0 · ACTUAL UI STATE REVIEW</span><h1>小安实际页面状态转移评审</h1><p>真实可点击设计稿截图与转移条件。当前仅模拟ASR和无声字幕回放；未采集麦克风，未连接问答、数字人或视觉服务，不代表真实能力验收。</p><p class="verified">浏览器检查：${model.receipt.passed}/${model.receipt.checks}通过，失败项0；截图、运行源码文件集和SHA256已核对。</p><p>代表性截图，非所有状态组合。图中同一屏幕可用于不同状态轴的投影；不同节点的历史正文可能来自不同轮，不能据缩略图推断所有瞬间或完整事件序列。</p><nav>${diagrams.map(diagram=>`<a href="#${diagram.id.toLowerCase()}">${diagram.id} ${e(diagram.title)}</a>`).join('')}<a href="#responsive">响应式布局</a><a href="#gallery">完整截图</a></nav></header><main>${sections}<section class="model-section" id="responsive"><h2>响应式布局核验</h2><p class="section-description">390px与1280px截图是视口环境变化，不是业务转移；普通HOME/BI与活动语音分别核验。每图均来自同一份通过回执，点击可检查底部识别区、人物与BI布局。</p><div class="responsive-grid">${responsive}</div></section><section class="model-section" id="gallery"><h2>完整截图查看</h2><p class="gallery-hint">点击任意图中节点、上方布局截图或以下全部截图索引，在这里查看原尺寸图片。使用原生锚点与CSS :target，不需要JavaScript或网络。</p>${screenshotIndex}${gallery}</section><section class="model-section"><h2>保真边界与核验记录</h2><p class="boundary">保留全部回执截图和每条守卫/动作；只在图上缩短边标签。HOME/文字/普通BI不启动数字人，只有显式START才进入语音；离开到HOME或文字会结束预览session。导航、ASR、回放、看板快照与故障分开表达；没有把partial识别连到业务执行，没有把人物局部失败连成全局不可用。实际连接释放和停止计费仍需真实依赖验证。图片详情路径独立呈现，响应式变化不伪装成业务状态。未画出的组合不能视为已测试。</p><p class="receipt">回执：<code>${e(model.receipt.file)}</code><br>回执SHA256：<code>${model.receipt.sha256}</code><br>运行源码文件数：${Object.keys(model.sourceSnapshot).length}；模型与完整SHA256见<code>docs/state-review-model.json</code>。</p></section></main><footer>diagram-design · State machine · fit · balanced · engineer/mixed · 系统中文字体 · 蓝白无阴影 · 所有截图嵌入本HTML，无外部脚本或字体。</footer></body></html>
 `;
 }
 async function main() {
@@ -206,7 +217,7 @@ async function main() {
     screenshots.set(state.id,{...state,file:slash(path.relative(root,file)),sha256:hash(bytes),dataUrl:'data:image/png;base64,'+bytes.toString('base64')});
   }
   const required=new Set(diagrams.flatMap(diagram=>diagram.nodes.map(item=>item.id)));
-  for (const id of ['voice-390','bi-390','voice-1280','bi-1280'])required.add(id);
+  for (const id of ['voice-390','bi-390','voice-1280','bi-1280','home-390','bi-plain-390'])required.add(id);
   for (const id of required)ensure(screenshots.has(id),'Required actual screenshot is missing: '+id);
   for (const diagram of diagrams) {
     ensure(diagram.nodes.length<=9 && diagram.edges.length<=12,'Diagram exceeds skill budget: '+diagram.id);
@@ -224,12 +235,12 @@ async function main() {
     receipt:{file:slash(path.relative(root,receiptPath)),sha256:hash(receiptBytes),checks:receipt.checks,passed:receipt.passed,failures:[]},
     sourceSnapshot,
     diagrams,
-    responsiveScreens:['voice-390','bi-390','voice-1280','bi-1280'],
+    responsiveScreens:['voice-390','bi-390','voice-1280','bi-1280','home-390','bi-plain-390'],
     states:[...screenshots.values()].map(({dataUrl,...state})=>state),
     fidelityLedger:[
       'All receipt screenshots and exact screenshot hashes are retained; extra captures remain reachable in the full image gallery.',
       'Short labels are editorial summaries only; every edge keeps full guard and action in the generated table and model.',
-      'Navigation, ASR, output replay, BI snapshot and local avatar degradation are separate projections. Screenshots are representative combinations, not exhaustive state vectors.',
+      'HOME/text/plain BI never start media; only an explicit START enters voice. Leaving for HOME/text ends the preview session. Navigation, ASR, output replay, BI snapshot and local avatar degradation are separate projections. Screenshots are representative combinations, not exhaustive state vectors.',
       'Partial ASR never triggers BI navigation or question submission. Final processing is guarded by session/utterance identity and one consume.',
       'Images use the captured original PNG, not a redrawn mockup. Viewport changes are not business-state edges.',
     ],

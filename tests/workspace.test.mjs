@@ -11,12 +11,12 @@ const fileA = () => ({id: 'A', name: '资料A.pdf', kind: 'document', metadata: 
 
 test('fresh workspaces have independent UI-only state and the declared initial view', () => {
   const a = createWorkspace(), b = createWorkspace();
-  assert.equal(a.currentId, 'c-1'); assert.equal(currentConversation(a).draft, '');
+  assert.equal(a.view, 'home'); assert.equal(a.currentId, 'c-1'); assert.equal(currentConversation(a).draft, '');
   assert.equal(a.voice.mode, 'preview'); assert.equal(a.voice.active, false);
   assert.equal(a.voice.sessionId, null); assert.equal(a.voice.asr.status, 'idle'); assert.equal(a.voice.output.status, 'idle');
   a.conversations[0].attachments.push(fileA());
   assert.deepEqual(b.conversations[0].attachments, []);
-  assert.deepEqual(UI_VIEWS.map(v => v.id), ['workspace', 'voice', 'dashboard']);
+  assert.deepEqual(UI_VIEWS.map(v => v.id), ['home', 'workspace', 'voice', 'dashboard']);
 });
 
 test('draft and attachment changes never mutate frozen state or retain command metadata aliases', () => {
@@ -111,7 +111,8 @@ test('BI, evidence, image and collapsing remain views of the same live voice con
   assert.equal(state.dashboard.unit, '作业一组');
   state = apply(state, 'NAVIGATE', {view: 'workspace'});
   state = apply(state, 'COLLAPSE_VOICE');
-  assert.equal(state.voice.collapsed, false); assert.equal(state.voice.active, true);
+  assert.equal(state.voice.collapsed, false); assert.equal(state.voice.active, false);
+  assert.equal(convo(state).active.runId, 'text'); assert.equal(state.overlay, null);
 });
 
 test('muting does not cancel an accepted voice question; starting an existing preview does not unmute', () => {
@@ -188,10 +189,10 @@ test('completion copies evidence/suggestions; stop and late errors cannot revers
   assert.equal(apply(state, 'FAIL_ANSWER', {conversationId: 'c-1', runId: 'r-1', message: 'late'}), state);
 });
 
-test('same/unknown conversation selections and invalid views cannot implicitly end voice', () => {
+test('current conversation selection enters ordinary workspace while invalid targets leave voice untouched', () => {
   const state = apply(createWorkspace(), 'START_VOICE');
   const same = apply(state, 'REQUEST_SELECT', {id: 'c-1'});
-  assert.equal(same.view, 'workspace'); assert.equal(same.voice.active, true);
+  assert.equal(same.view, 'workspace'); assert.equal(same.voice.active, false);
   assert.equal(apply(state, 'REQUEST_SELECT', {id: 'missing'}), state);
   assert.equal(apply(state, 'NAVIGATE', {view: 'unknown'}), state);
   assert.equal(apply(state, 'APPEND_ANSWER', {conversationId: 'missing', runId: 'late', text: 'x'}), state);
@@ -201,7 +202,7 @@ test('same/unknown conversation selections and invalid views cannot implicitly e
 test('button/view contracts are unique, immutable and cover the actual primary navigation/safety controls', () => {
   const ids = UI_ACTIONS.map(item => item.id);
   assert.equal(new Set(ids).size, ids.length);
-  for (const id of ['send', 'stop', 'new-chat', 'select-chat', 'remove-attachment', 'dashboard', 'start-voice',
+  for (const id of ['home', 'workspace', 'voice-fullscreen', 'send', 'stop', 'new-chat', 'select-chat', 'remove-attachment', 'dashboard', 'start-voice',
     'toggle-mic', 'end-voice', 'confirm-navigation', 'cancel-navigation', 'retry']) assert.ok(ids.includes(id), id);
   for (const item of UI_ACTIONS) {
     assert.ok(Object.isFrozen(item));
@@ -219,13 +220,14 @@ test('vision and legacy image kinds bind the original image to the answer', () =
   }
 });
 
-test('selecting the current history item returns from BI to workspace without ending voice or its run', () => {
+test('selecting the current history item returns from BI to ordinary workspace and ends its voice run', () => {
   let state = submit(apply(createWorkspace(), 'START_VOICE'), 'live', {source: 'voice'});
   state = apply(state, 'SET_DRAFT', {text: '保留草稿'});
   state = apply(state, 'NAVIGATE', {view: 'dashboard'});
   const next = apply(freeze(state), 'REQUEST_SELECT', {id: 'c-1'});
   assert.equal(next.view, 'workspace'); assert.equal(next.currentId, 'c-1');
-  assert.equal(next.voice.active, true); assert.equal(convo(next).active.runId, 'live');
+  assert.equal(next.voice.active, false); assert.equal(convo(next).active, null);
+  assert.equal(answer(next, 'live').status, 'stopped');
   assert.equal(convo(next).draft, '保留草稿'); assert.equal(next.pendingNavigation, null);
   assert.equal(apply(state, 'REQUEST_NEW', {id: 'c-1'}), state);
 });
@@ -255,4 +257,53 @@ test('composer send consumes its draft while external new questions may preserve
   assert.equal(convo(external).active.question, '当前建议问题');
   assert.equal(answer(external, 'suggestion').input.question, '当前建议问题');
   assert.equal(convo(external).messages[0].text, '当前建议问题');
+});
+
+
+test('home and ordinary workspace end preview media, fence late events and retain conversation resources', () => {
+  for (const view of ['home', 'workspace']) {
+    let state = apply(createWorkspace(), 'ADD_ATTACHMENT', {attachment: fileA()});
+    state = submit(state, 'completed');
+    state = apply(state, 'COMPLETE_ANSWER', {runId: 'completed'});
+    state = apply(state, 'START_VOICE', {sessionId: 's1'});
+    state = apply(state, 'PLAY_OUTPUT', {messageId: 'a-completed', playbackId: 'p1'});
+    state = apply(state, 'ASR_START', {sessionId: 's1', utteranceId: 'u1'});
+    state = apply(state, 'ASR_PARTIAL', {sessionId: 's1', utteranceId: 'u1', revision: 1, text: '未说完'});
+    state = submit(state, 'spoken', {source: 'voice'});
+    state = apply(state, 'APPEND_ANSWER', {runId: 'spoken', text: '有效部分'});
+    state = apply(state, 'SET_DRAFT', {text: '保留草稿'});
+    state = apply(state, 'SET_DASHBOARD_CONTEXT', {snapshot: {unit: '甲', version: 'v1'}});
+    state = apply(state, 'OPEN_HISTORY');
+    const withoutDrawer = apply(freeze(state), 'NAVIGATE', {view});
+    assert.equal(withoutDrawer.overlay, null); assert.equal(withoutDrawer.voice.active, false);
+    state = apply(state, 'REQUEST_NEW', {id: 'c-2'});
+    const next = apply(freeze(state), 'NAVIGATE', {view});
+    assert.equal(next.view, view); assert.equal(next.currentId, 'c-1');
+    assert.equal(next.voice.active, false); assert.equal(next.voice.sessionId, null);
+    assert.equal(next.voice.asr.status, 'cancelled'); assert.equal(next.voice.output.status, 'interrupted');
+    assert.equal(next.overlay, null); assert.equal(next.pendingNavigation, null);
+    assert.equal(convo(next).draft, '保留草稿'); assert.equal(convo(next).attachments[0].id, 'A');
+    assert.equal(convo(next).dashboardContext.version, 'v1'); assert.equal(answer(next, 'completed').status, 'completed');
+    assert.equal(answer(next, 'spoken').status, 'stopped'); assert.equal(answer(next, 'spoken').text, '有效部分');
+    for (const command of [
+      {type: 'ASR_FINAL', sessionId: 's1', utteranceId: 'u1', revision: 2, text: '迟到终稿'},
+      {type: 'OUTPUT_TICK', messageId: 'a-completed', playbackId: 'p1', offset: 1},
+      {type: 'COMPLETE_ANSWER', runId: 'spoken'}, {type: 'NAVIGATE', view: 'voice'}
+    ]) assert.equal(reduceWorkspace(next, command), next);
+  }
+});
+
+test('ordinary navigation retains independent text work; ordinary BI never activates voice', () => {
+  for (const view of ['home', 'workspace']) {
+    let state = apply(createWorkspace(), 'START_VOICE', {sessionId: 's1'});
+    state = submit(state, 'typed', {source: 'text'});
+    state = apply(state, 'NAVIGATE', {view});
+    assert.equal(state.voice.active, false); assert.equal(convo(state).active.runId, 'typed');
+    state = apply(state, 'COMPLETE_ANSWER', {runId: 'typed'});
+    assert.equal(answer(state, 'typed').status, 'completed');
+    state = apply(state, 'NAVIGATE', {view: 'dashboard'});
+    assert.equal(state.view, 'dashboard'); assert.equal(state.voice.active, false); assert.equal(state.voice.sessionId, null);
+    state = apply(state, 'CLOSE_DASHBOARD'); assert.equal(state.view, 'workspace');
+    assert.equal(apply(state, 'PLAY_OUTPUT', {messageId: 'a-typed', playbackId: 'p1'}), state);
+  }
 });

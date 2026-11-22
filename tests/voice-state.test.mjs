@@ -213,3 +213,39 @@ test('rejected ASR starts never stop a voice answer, and accepted starts preserv
   text = w(text, 'ASR_START', {sessionId: 's1', utteranceId: 'u1'});
   assert.equal(currentConversation(text).active.runId, 'text'); assert.equal(assistant(text).status, 'streaming');
 });
+
+
+test('ending cancels unconsumed final input and active output without enabling a late consume or resume', () => {
+  let state = asr(begin(start()), 'ASR_FINAL', {revision: 1, text: '尚未处理'});
+  state = play(state);
+  const ended = v(state, 'END_VOICE');
+  assert.equal(ended.active, false); assert.equal(ended.sessionId, null);
+  assert.equal(ended.asr.status, 'cancelled'); assert.equal(ended.asr.text, '尚未处理');
+  assert.equal(ended.output.status, 'interrupted'); assert.equal(asr(ended, 'ASR_CONSUME'), ended);
+  assert.equal(v(ended, 'RESUME_OUTPUT'), ended); assert.equal(play(ended, 'p2'), ended);
+  assert.equal(tick(ended, {status: 'completed'}), ended);
+  const consumed = asr(asr(begin(start()), 'ASR_FINAL', {revision: 1, text: '已经处理'}), 'ASR_CONSUME');
+  assert.equal(v(consumed, 'END_VOICE').asr.consumed, true);
+});
+
+
+test('voice BI retains its session while restoring an ordinary BI entry requires END before navigation', () => {
+  let state = w(createWorkspace(), 'START_VOICE', {sessionId: 'voice-entry'});
+  state = w(state, 'ASR_START', {sessionId: 'voice-entry', utteranceId: 'u1'});
+  state = w(state, 'ASR_PARTIAL', {sessionId: 'voice-entry', utteranceId: 'u1', revision: 1, text: '未说完'});
+  state = w(state, 'SET_DASHBOARD_CONTEXT', {snapshot: {unit: '甲', version: 'v1'}});
+  const voiceBi = w(state, 'NAVIGATE', {view: 'dashboard'});
+  assert.equal(voiceBi.voice.active, true); assert.equal(voiceBi.voice.sessionId, 'voice-entry');
+  assert.equal(voiceBi.voice.asr.text, '未说完');
+  assert.equal(w(voiceBi, 'CLOSE_DASHBOARD').view, 'voice');
+  let ordinaryBi = w(voiceBi, 'END_VOICE');
+  ordinaryBi = w(ordinaryBi, 'NAVIGATE', {view: 'dashboard'});
+  assert.equal(ordinaryBi.view, 'dashboard'); assert.equal(ordinaryBi.voice.active, false);
+  assert.equal(ordinaryBi.voice.sessionId, null); assert.equal(ordinaryBi.voice.asr.status, 'cancelled');
+  assert.equal(currentConversation(ordinaryBi).dashboardContext.version, 'v1');
+  assert.equal(w(ordinaryBi, 'NAVIGATE', {view: 'voice'}), ordinaryBi);
+  assert.equal(w(ordinaryBi, 'CLOSE_DASHBOARD').view, 'workspace');
+  const fresh = w(ordinaryBi, 'START_VOICE', {sessionId: 'explicit-new-entry'});
+  assert.equal(fresh.view, 'voice'); assert.equal(fresh.voice.sessionId, 'explicit-new-entry');
+  assert.equal(fresh.voice.asr.status, 'idle');
+});

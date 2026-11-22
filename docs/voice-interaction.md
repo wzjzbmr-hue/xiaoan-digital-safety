@@ -4,17 +4,76 @@
 
 ## 1. 活动、导航与返回
 
-START_VOICE一键进入voice视图；人物舞台默认常驻极简聊天框，尚无消息时显示空态。完整历史抽屉用于放大阅读，不是查看已发生问答的唯一入口。两处同读当前conversation.messages，没有新增对话或状态轴。NAVIGATE到BI或工作台只改呈现。CLOSE_DASHBOARD回到活动语音舞台，否则工作台。打开历史、原文、图片不挂断；跨会话须明确结束。
+默认HOME欢迎页不启动人物、ASR或输出；普通文字问答和普通BI也不建立媒体会话。只有显式点击全屏语音入口发出START_VOICE才进入voice视图。人物舞台默认常驻极简聊天框，尚无消息时显示空态；完整历史抽屉用于放大阅读，两处同读当前conversation.messages。聊天会话与按使用时长占用资源的媒体会话分开。
+
+当前语音会话内打开BI保session、底条及脸部人物悬浮小窗，CLOSE_DASHBOARD回原语音舞台；小窗当前仅静态裁图，未来承接人物表情与播报，不能声称已经播放。普通home/workspace入口进入的BI不加载人物。回home/文字工作台结束ASR、输出和本语音来源run，保素材、草稿、历史及独立文字run。END在舞台回文字工作台，在语音内BI中留下普通BI。打开历史、原文、图片不挂断；跨聊天会话仍须明确确认结束。
+
+```mermaid
+flowchart LR
+  V["全屏语音预览"]
+  BV["语音内BI 人物小窗与底条"]
+  W["文字工作台 无媒体会话"]
+  O["首页欢迎页 无媒体会话"]
+  N["等待明确切换确认"]
+  B["普通BI 无人物"]
+  V -->|当前语音内打开BI 保session| BV
+  BV -->|退出语音内BI 回原舞台| V
+  V -->|回文字 结束媒体会话| W
+  BV -->|回文字 结束人物小窗| W
+  V -->|回首页 结束媒体会话| O
+  BV -->|回首页 结束人物小窗| O
+  BV -->|跨会话请求| N
+  N -->|留在当前语音会话| BV
+  N -->|结束语音并新建| W
+  V -->|明确结束语音 回文字| W
+  BV -->|结束语音 保普通BI| B
+```
+
+| probe | 命令 | 前置/触发 | 实际结果 |
+| --- | --- | --- | --- |
+| MEDIA-01 | NAVIGATE | 默认首页无活动媒体；进入普通文字工作台 | 仍无媒体会话 |
+| MEDIA-02 | SUBMIT | 普通文字问答不依赖人物 | 只建立文字run，不启动媒体 |
+| MEDIA-03 | NAVIGATE | 从首页进入普通BI | 无人物媒体会话 |
+| MEDIA-04 | NAVIGATE | 仅导航或历史路由回voice，未显式START | 拒绝自动重启人物 |
+| MEDIA-05 | NAVIGATE | 离开语音回workspace | 停止voice run，保部分回答、当前会话素材与上下文 |
+| MEDIA-06 | NAVIGATE | 离开语音回home | 停止voice run，保部分回答、当前会话素材与上下文 |
+| MEDIA-07 | NAVIGATE | 离开语音，当前独立text run尚在执行 | 媒体结束，独立文字run继续 |
+| MEDIA-08 | NAVIGATE | 离开语音，当前独立text run尚在执行 | 媒体结束，独立文字run继续 |
+| MEDIA-09 | NAVIGATE | 离开时当前句仍为partial | 取消当前ASR并隔离旧终稿 |
+| MEDIA-10 | NAVIGATE | 离开时字幕时间线正在推进 | 中断输出且旧tick不能复活 |
+| MEDIA-11 | NAVIGATE | 当前活动语音内打开BI | 保同session、voice run与人物小窗资格 |
+| MEDIA-12 | CLOSE_DASHBOARD | 退出当前语音内BI | 回原语音舞台，session不断 |
+| MEDIA-13 | NAVIGATE | 结束后浏览器或普通导航回voice | 不建立新媒体会话 |
+| MEDIA-14 | PLAY_OUTPUT | 普通文字历史点击字幕回放 | 不隐式START，不新建问答 |
+| MEDIA-15 | START_VOICE | 再次显式点击语音入口 | 新媒体session，保原会话与历史 |
+
+浏览器back/forward不自动START；直达voice地址也须先回首页后由用户点入口。历史恢复只有当前聊天会话与voiceSessionId都匹配，才可恢复该语音的BI与人物小窗；恢复首页、文字工作台或marker为空/不同的普通BI，须先结束旧媒体。下表直接执行navigation.mjs的restorePresentation，再执行END/NAVIGATE组合；真实popstate与页面行为仍由浏览器检查另验。
+
+| probe | 恢复条件 | 目标视图 | 先结束媒体 |
+| --- | --- | --- | --- |
+| ROUTE-01 | inactive恢复voice不自动START | home | 否 |
+| ROUTE-02 | 匹配当前会话与媒体session才复用舞台 | voice | 否 |
+| ROUTE-03 | 同一语音BI保原人物小窗与session | dashboard | 否 |
+| ROUTE-04 | 历史普通BI无媒体marker，先结束旧call | dashboard | 是 |
+| ROUTE-05 | 旧session的BI不得延长当前call | dashboard | 是 |
+| ROUTE-06 | 旧语音页回首页，不重启或复用错误session | home | 是 |
+| ROUTE-07 | 历史回首页结束当前媒体 | home | 是 |
+| ROUTE-08 | 历史回文字工作台结束当前媒体 | workspace | 是 |
+| ROUTE-09 | 跨聊天会话marker不得复用当前call | dashboard | 是 |
+| ROUTE-10 | 结束后前进至旧voice页不能重启 | home | 否 |
+| ROUTE-11 | 普通BI历史恢复不启动人物 | dashboard | 否 |
+| ROUTE-12 | 直达voice地址须回首页点显式入口 | home | 否 |
 
 ```mermaid
 flowchart TD
-  A[模拟输入或自由预演] --> B[ASR_START校验session与新utt]
+  A[显式点击全屏语音 START] --> B[ASR_START校验session与新utt]
   B --> C[PARTIAL整句修订 不导航不提问]
-  C --> D[FINAL固定模拟终稿]
-  D --> E[CONSUME成功一次]
-  E --> F{voiceIntent语义分流}
-  F -->|进或退BI| G[更新BI视图 保session和上下文]
-  F -->|问题| H[同会话SUBMIT预览]
+  C --> D[FINAL后CONSUME成功一次]
+  D --> E{voiceIntent语义分流}
+  E -->|语音内进退BI| F[保原session 人物小窗或舞台]
+  E -->|问题| G[同会话SUBMIT预览]
+  F -->|回首页或文字工作台| H[结束ASR输出和voice run]
+  G -->|回首页或文字工作台| H
 ```
 
 ```mermaid
@@ -33,7 +92,7 @@ flowchart LR
 
 ASR_PARTIAL只回改字幕，不调用voiceIntent，不触发BI，也不提交问题。只有当前FINAL成功CONSUME一次后，design控制器才将整句分流；打开/退出BI仅做控制，不要求额外新建问答run。普通问题才进入当前会话SUBMIT预览。
 
-语音进入BI时根控制器捕获可见示例snapshot；筛选变更重新捕获。退出BI不清该conversation的dashboardContext，也不结束语音底条。历史图表来自原message.chart，原文来自该message.sources。
+语音进入BI时根控制器捕获可见示例snapshot；筛选变更重新捕获。退出该语音内BI不清conversation.dashboardContext，也不结束语音底条；回home或文字工作台则结束媒体，但保留快照。历史图表来自原message.chart，原文来自该message.sources。
 
 常驻聊天框与完整历史都保留同一消息的引用、图表与字幕回放入口；打开原文或重播只读取原message，不新增问答。阅读旧消息时，新回答、流式追加或字幕tick不会强制拉到底。聊天框的半透明效果只作用于背景，不降低正文、图表、引用和控件的可读性。
 
@@ -55,7 +114,7 @@ stateDiagram-v2
   final --> partial: ASR_START
   partial --> cancelled: TOGGLE_MIC / END_VOICE
   cancelled --> partial: ASR_START
-  final --> cancelled: ASR_CANCEL
+  final --> cancelled: ASR_CANCEL / END_VOICE
 ```
 
 | probe | 事件 | 已核对条件/动作 | UI结果 | 观察 |
@@ -81,10 +140,11 @@ stateDiagram-v2
 | ASR-19 | ASR_START | 未通过START guard不停止已有voice run | idle → idle | 拒绝/不改变 |
 | ASR-20 | ASR_START | 有效新句打断本语音来源旧run，保部分且不误杀新句 | idle → partial | 状态样例生效 |
 | ASR-21 | ASR_START | 独立文字run不被新ASR句连坐取消 | idle → partial | 状态样例生效 |
+| ASR-22 | END_VOICE | 结束语音取消尚未消费的final，不再接旧输入 | final → cancelled | 状态样例生效 |
 
 ASR_START的完整前置：voice.active、未静音、非空当前session、command.sessionId匹配、非空且本session未见的新utteranceId、没有未消费final。新句可替换旧partial并中断旧字幕；若旧run属于语音则保部分并停止，独立文字run继续。未通过guard的START不得停止旧run。
 
-TOGGLE_MIC只取消partial，不抹已成final或已受理问题；final仍可由消费命令处理一次。明确ASR_CANCEL可取消未消费partial/final。END清session/seen并阻断所有旧输入；新的START重新建立槽位。没有后台受理ACK，不能把consumed写成服务已受理。
+TOGGLE_MIC只取消partial，不抹已成final或已受理问题；final仍可由消费命令处理一次。明确ASR_CANCEL可取消未消费partial/final。END及回home/workspace会取消尚未消费的partial/final，清session/seen并阻断旧输入；已消费final可保记录但不能再消费。新的显式START重新建立槽位。没有后台受理ACK，不能把consumed写成服务已受理。
 
 ## 3. 无声字幕时间线与重播
 
@@ -120,13 +180,13 @@ stateDiagram-v2
 | OUT-08 | OUTPUT_TICK | 同message的上一次播放旧tick无效 | playing → playing | 拒绝/不改变 |
 | OUT-09 | STOP_OUTPUT | 先中断当前字幕时间线，不改回答 | playing → interrupted | 状态样例生效 |
 | OUT-10 | OUTPUT_TICK | 已中断时间线不复活 | interrupted → interrupted | 拒绝/不改变 |
-| OUT-11 | PLAY_OUTPUT | 未活动时PLAY拒绝；工作台根控制器须先START | idle → idle | 拒绝/不改变 |
+| OUT-11 | PLAY_OUTPUT | 未活动时PLAY拒绝；普通历史回放不得隐式START | idle → idle | 拒绝/不改变 |
 | OUT-12 | PLAY_OUTPUT | 用户消息不能当assistant回答播放 | idle → idle | 拒绝/不改变 |
 | OUT-13 | ASR_START | 有效新句先中断旧字幕，保留新utt | playing → interrupted | 状态样例生效 |
 | OUT-14 | SUBMIT | 新的有效问题中断旧字幕；这是显式新轮而非重播副作用 | playing → interrupted | 状态样例生效 |
 | OUT-15 | END_VOICE | 结束活动语音也释放暂停的输出 | paused → interrupted | 状态样例生效 |
 
-PLAY_OUTPUT只接活动语音中、当前conversation的completed assistant，并要求新的playbackId；工作台点回放由根控制器先START再PLAY。暂停/继续/停止只改变本次输出，不增加Turn/QA run，也不重新问模型。OUTPUT_TICK须messageId和playbackId同时匹配、当前playing、offset有限非递减；取消、暂停或旧播放的tick不能推进。新有效SUBMIT/ASR_START隔离旧字幕，已完成答案仍保留。
+PLAY_OUTPUT只接活动语音中、当前conversation的completed assistant，并要求新的playbackId；普通文字历史回放不得隐式START人物，需用户先显式进入语音。暂停/继续/停止只改变本次输出，不增加Turn/QA run，也不重新问模型。OUTPUT_TICK须messageId和playbackId同时匹配、当前playing、offset有限非递减；取消、暂停或旧播放的tick不能推进。新有效SUBMIT/ASR_START隔离旧字幕，已完成答案仍保留。
 
 极简字幕按当前offset展示最近的短文本窗口，归并换行，避免长回答始终卡在开头。暂停、完成或中断保留该位置；常驻极简聊天与完整历史仍从原message读取完整文本、图表与引用，字幕不替代聊天记录。窗口不是实际音频对齐或口型进度。
 
@@ -143,7 +203,7 @@ PLAY_OUTPUT只接活动语音中、当前conversation的completed assistant，�
 
 | 字段/归属 | 当前含义 | 关键不变量 |
 | --- | --- | --- |
-| voice.active / sessionId | 活动标志与当前预览session；START由根传稳定ID | 重复START不换session；缺session可开布局但不能接ASR；END清session |
+| voice.active / sessionId | 独立于聊天会话的媒体预览session；仅显式START开启 | 普通首页/文字/BI不启动；回home/workspace或END清session；语音内BI保原session |
 | voice.asr.utteranceId / seenUtteranceIds | 当前句与本session已见句ID | 新且未见的utt才可START；END重置seen；旧START不能复活 |
 | voice.asr.revision / text | 整数修订号、整句文本 | partial必须递增；final可等于最新partial；替换整句 |
 | voice.asr.status / consumed | ASR_STATUSES导出值与是否消费 | final不是业务受理；consume只对final一次；静音只取消partial |
@@ -167,6 +227,8 @@ sequenceDiagram
   participant Driver as design预演控制
   participant State as workspace与voice状态
   participant Intent as 本地意图分流
+  User->>Driver: 显式进入全屏语音
+  Driver->>State: START_VOICE 新session
   User->>Driver: 预演自由句子
   Driver->>State: ASR_START 当前session与新utt
   Driver->>State: ASR_PARTIAL revision递增
@@ -180,6 +242,9 @@ sequenceDiagram
     Intent->>State: SUBMIT 新的预览run
   end
   State-->>User: 同会话视图与字幕 仍无真实声音
+  User->>Driver: 回首页或文字工作台
+  Driver->>State: NAVIGATE 先结束语音再换视图
+  State-->>Driver: 停ASR与输出 保素材和独立文字run
 ```
 
 ## 6. 未来API要求与尚未实现边界
@@ -188,7 +253,7 @@ sequenceDiagram
 | --- | --- | --- |
 | 实时ASR | session/inputEpoch、utterance/revision、partial/final、错误与关闭；服务能力映射，必要授权与实际设备测试 | 文字预演不等于真实识别、实时性或准确率通过 |
 | 业务受理与问答 | 真实conversation/turn/run/幂等与权威终态；断流恢复，当前轮直接流式处理 | ASR_CONSUME与S0 SUBMIT不等于后端已受理；不增加轮询就绪/确认播报机制 |
-| 数字人与声音 | 按能力选择native_text_av或独立TTS+audio驱动；唯一音频权威、真实启动/区间/封口/结束、取消/销毁 | 字幕offset与UI completed不能当音频/口型进度；不把已提交SDK当已播 |
+| 数字人与声音 | 仅显式进入时装配；按能力选择native_text_av或独立TTS+audio驱动；唯一音频权威、真实启动/区间/封口/结束；离开取消/销毁及资源释放回执 | 普通文字/BI不能加载人物或后台占会话；字幕offset与UI completed不是音频/口型进度；本地inactive不证明供应商已停止按分钟计费 |
 | BI与图表快照 | 真实dataset/snapshotVersion、范围/筛选/单位、程序计算与完整性、控制Applied回执 | UI生成ID或示例图不能代替真实数据版本/执行事实 |
 | 原文依据 | 真实source/version、章节页标记/邻段/父段、完整引文/高亮范围与权限 | 合成原文、示例红字和界面关联不等于RAG核验通过 |
 | 输入/输出停止 | 本地立即停止与按session/run/delivery作用域取消；远端不可取消要声明local-only | 不承诺供应商资源或计费已经停止；不把停止旧输出误杀当前新语句 |
@@ -196,6 +261,6 @@ sequenceDiagram
 
 ## 7. 验证与维护
 
-投影执行了36条语音输入/输出样例、6条上下文样例及18条导航样例；不穷尽状态组合。docs/ui-contract.json保留实际枚举、对象形状、样例及源码SHA；npm run models:check检查漂移。真实浏览器点击/焦点/截图和声音/ASR供应商验收分别记录，不将模型检查或设计夹具写成业务通过。
+投影执行了37条语音输入/输出样例、15条媒体生命周期样例、12条纯路由守卫、6条上下文样例及25条导航样例；不穷尽状态组合。docs/ui-contract.json保留实际枚举、对象形状、样例及源码SHA；npm run models:check检查漂移。真实浏览器点击/焦点/截图和声音/ASR供应商验收分别记录，不将模型检查或设计夹具写成业务通过。
 
 主源变更与本生成物、实际代码/测试同次更新。用户本轮截图状态图用于评审实际页面，属于UI证据；它们不替代未来真实麦克风、问答/引用、BI业务源、声音和人物的验收。

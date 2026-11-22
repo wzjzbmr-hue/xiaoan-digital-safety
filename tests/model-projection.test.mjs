@@ -44,12 +44,36 @@ test('changing UI code invalidates model fingerprints until explicitly regenerat
 });
 
 test('voice contract and preview orchestration are included in source provenance', async t => {
-  for (const file of ['src/ui/voice-state.mjs', 'design/voice-preview.mjs', 'design/voice-render.mjs']) {
+  for (const file of ['src/ui/voice-state.mjs', 'design/voice-preview.mjs', 'design/voice-render.mjs',
+    'design/navigation.mjs', 'design/render.mjs', 'design/styles.css']) {
     assert.equal(typeof contract.sourceDigests[file], 'string');
     assert.match(contract.sourceDigests[file], /^[a-f0-9]{64}$/);
   }
   const temporary = await copiedProjection(t);
   await appendFile(path.join(temporary, 'src/ui/voice-state.mjs'), '\n// Changed input/output contract candidate.\n');
+  rejectsDrift(check(temporary));
+});
+
+test('home and media projections retain explicit entry, separate lifetimes and guarded history', async t => {
+  assert.ok(contract.views.some(view => view.id === 'home'));
+  assert.match(contract.voice.entryBoundary, /Only explicit START_VOICE/);
+  assert.ok(contract.generatedArtifacts.includes('docs/models/ui-media-navigation.mmd'));
+  assert.ok(!contract.observedNavigation.some(probe => probe.from === 'CV' || probe.to === 'CV'));
+  const media = new Map(contract.voice.mediaProbes.map(probe => [probe.id, probe]));
+  for (const id of ['MEDIA-01','MEDIA-02','MEDIA-03','MEDIA-05','MEDIA-06','MEDIA-07','MEDIA-08',
+    'MEDIA-09','MEDIA-10','MEDIA-13','MEDIA-14']) assert.equal(media.get(id).after.active,false,id);
+  assert.equal(media.get('MEDIA-05').after.activeRun,null);
+  assert.equal(media.get('MEDIA-07').after.activeRun,media.get('MEDIA-07').before.activeRun);
+  assert.equal(media.get('MEDIA-11').after.sessionId,media.get('MEDIA-11').before.sessionId);
+  assert.equal(media.get('MEDIA-15').after.sessionId,'explicit-new-session');
+  const routes = new Map(contract.voice.routeProbes.map(probe => [probe.id,probe]));
+  assert.deepEqual(routes.get('ROUTE-03').plan,{view:'dashboard',endVoice:false});
+  for (const id of ['ROUTE-04','ROUTE-05','ROUTE-09']) assert.deepEqual(routes.get(id).plan,{view:'dashboard',endVoice:true});
+  for (const id of ['ROUTE-01','ROUTE-10','ROUTE-12']) assert.equal(routes.get(id).after.active,false);
+  const voiceDocument = await readFile(path.join(root,'docs/voice-interaction.md'),'utf8');
+  assert.doesNotMatch(voiceDocument,/返回工作台不结束语音|到BI或工作台只改呈现|工作台点回放由根控制器先START/);
+  const temporary = await copiedProjection(t);
+  await appendFile(path.join(temporary,'design/navigation.mjs'),'\n// History/media-session guard changed after review.\n');
   rejectsDrift(check(temporary));
 });
 

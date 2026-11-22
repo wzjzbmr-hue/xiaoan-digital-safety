@@ -1,7 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { voiceIntent, revisionFrames } from '../design/voice-preview.mjs';
+import { voiceIntent, revisionFrames, installVoicePreview } from '../design/voice-preview.mjs';
+import { createWorkspace } from '../src/ui/workspace.mjs';
 import { dashboardSnapshot, previewAnswer } from '../design/fixtures.mjs';
+
+test('ordinary playback or rehearsal cannot implicitly start a paid-media session', () => {
+  const state = createWorkspace(), commands = [];
+  const preview = installVoicePreview({ getState: () => state, dispatch: command => commands.push(command), submit: () => assert.fail('unexpected question'), notify: () => {}, id: () => assert.fail('unexpected media identity') });
+  preview.play('old-answer'); preview.rehearse('knowledge');
+  assert.deepEqual(commands, []); assert.equal(state.voice.active, false);
+  preview.dispose();
+});
 
 test('BI control requires a complete imperative rather than a question mentioning a command', () => {
   for (const text of ['打开BI看板', '请帮我打开BI看板。', '小安，打开看板']) assert.equal(voiceIntent(text), 'open-bi');
