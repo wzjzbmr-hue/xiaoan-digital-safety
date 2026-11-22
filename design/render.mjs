@@ -198,8 +198,8 @@ function renderHome(state,fixtures) {
   return `${renderReviewBar()}<main class="home-page" data-home-page ${state.overlay || state.pendingNavigation?'inert':''}>
     <header class="home-topbar">${renderBrand('brand home-brand')}${renderMainNavigation(state,'home-navigation')}</header>
     <div class="home-content">
-      <section class="home-introduction" aria-labelledby="home-title"><span class="home-eyebrow">电力安全监察 · RAG工作台</span><h1 id="home-title">提问、查资料，<br>把判断依据看清楚。</h1><p class="home-description">围绕规程、文档和现场信息连续提问，在原文中核对章节条款；也可结合巡检看板和现场图片继续分析。</p>
-        <div class="home-entry-actions"><button type="button" class="home-text-entry" data-home-text-entry data-action="workspace">${icon('chat')}${continued?'继续当前问答':'开始文字问答'}${icon('arrow')}</button><button type="button" class="home-voice-entry" data-home-voice-entry data-action="start-voice">${icon('mic')}进入全屏语音交互</button></div>
+      <section class="home-introduction" aria-labelledby="home-title"><span class="home-eyebrow">电力安全监察 · 数字人语音交互</span><h1 id="home-title">开口问小安，<br>边对话，边分析。</h1><p class="home-description">与小安语音对话，识别文字边说边修订；核对规章原文、查看现场图片，一句话打开BI，继续分析当前数据。</p>
+        <div class="home-entry-actions"><button type="button" class="home-voice-entry" data-home-voice-entry data-action="start-voice">${icon('mic')}进入全屏语音交互${icon('arrow')}</button><button type="button" class="home-text-entry" data-home-text-entry data-action="workspace">${icon('chat')}${continued?'继续当前问答':'使用文字问答'}</button></div>
         <div class="home-voice-cost" data-voice-cost-note><p>正式服务中，进入全屏语音后启动数字人，退出即结束连接；数字人服务按使用时长计费。</p><span>当前仅设计预览，不启动真实连接，不产生数字人费用。</span></div>
       </section>
       <section class="home-capabilities" data-home-capabilities aria-labelledby="home-capabilities-title"><header><div><span class="section-kicker">同一会话 · 连续上下文</span><h2 id="home-capabilities-title">从你的任务开始</h2></div><span>以下为交互示例</span></header>${renderCapabilityCards(fixtures)}<p>也可以直接进入文字问答，自由输入问题，无需选择示例。</p></section>

@@ -1,9 +1,9 @@
 {
   "version": "S0-UI-3",
-  "recordedAt": "2026-11-22T10:08:54.813Z",
+  "recordedAt": "2026-11-22T10:29:10.727Z",
   "scope": "HOME and ordinary RAG/BI are media-free. Explicit full-screen voice and its BI are design previews only; no real media, provider release or billing acceptance.",
   "branch": "design/s0-workspace",
-  "previousUiCommit": "a4a011c",
+  "previousUiCommit": "3955783",
   "initialMainCommit": "bd12bde",
   "userAcceptance": "pending",
   "tests": {
@@ -13,7 +13,7 @@
       "passed": 64,
       "failed": 0,
       "exitCode": 0,
-      "observation": "Executed against final code and 11 generated model artifacts."
+      "observation": "64 tests passed against the voice-first HOME update and regenerated model artifacts."
     },
     "browser": {
       "workbench": {
@@ -22,11 +22,11 @@
         "total": 45,
         "passed": 45,
         "failed": 0,
-        "scope": "S0 design preview, not real service acceptance"
+        "scope": "Prior 45-check S0 regression receipt; ordinary workbench behavior unchanged by the HOME visual/copy update; not rerun for this update."
       },
       "voice": {
         "file": "test-results/voice/browser-qa.json",
-        "sha256": "3fece4dc89f08d0c1dd8317800d2d3e5fd5edf4a38d91198145f4a3c1bd3cfdb",
+        "sha256": "b04a4e4b55dba930d0fb9285e3aea317eb71e2f23d2634a3b589921c25167588",
         "total": 81,
         "passed": 81,
         "failed": 0,
@@ -50,7 +50,7 @@
     "skillSelfCheck": "diagram-design self_check.py --offline passed",
     "geometry": "Seven independent SVG figures: zero findings. Multi-SVG check is scoped per figure.",
     "visualReview": [
-      "HOME desktop and390px",
+      "Current voice-first HOME desktop and 390px: solid blue voice CTA first; secondary text entry; headline and cost boundary visible",
       "Ordinary RAG",
       "Ordinary BI",
       "Voice BI face/eyes/mouth retained",
@@ -63,11 +63,13 @@
       "Ordinary pages never request avatar asset before explicit entry",
       "Voice BI retains face window in the same session",
       "HOME/text/ordinary BI history end old media state; forward or stale links do not restart",
-      "Subtitle and context remain attached to the original conversation"
+      "Subtitle and context remain attached to the original conversation",
+      "HOME voice CTA is primary in visual, DOM, keyboard and mobile order; text QA remains a secondary entry"
     ],
     "fidelity": "Actual synthetic design UI captures, representative projections, not proof of real ASR/avatar or billing."
   },
   "checkedBehavior": [
+    "HOME highlights voice interaction and voice-controlled BI; explicit entry remains required before media starts",
     "Default HOME with clickable brand and explicit text/voice choices",
     "Ordinary RAG and ordinary BI have no avatar window, ASR dock or implicit media playback",
     "Only explicit entry can START; error scenarios, caption replay and direct voice URLs do not START",
@@ -98,14 +100,14 @@
     "design/fixtures.mjs": "5ab48747d1ffd0eb66040ef095ca7faa3be360735c59eb592af14232c79a55f7",
     "design/index.html": "38d3ea7daf1a8d1bfb89888129cf1e1d25f168ccc9ae007e38bc43234ee31072",
     "design/navigation.mjs": "2e9515a88b1e587e9450e69bd7394b1c1f91cf446340b83961c6cce7cb65affb",
-    "design/render.mjs": "6339a893ca155c36c9dd8bc64a029ac18f7ac75abdae107d04d599c981736c63",
-    "design/styles.css": "a49e7c55a73fb0dc11d3813be656764ef9f22e1cf82196962af78b297006a7d2",
+    "design/render.mjs": "8fadcb752000ebdd93590e9aed514c675c9399a2d96c24d37db200c3ee2e58fb",
+    "design/styles.css": "f45241f0cc0da469547c42ef4eb2f230acb2b0be2eee8a893506aafcdd39d004",
     "design/voice-preview.mjs": "9a4748d8027a0448acd8be7c4d36b8bbf8222e917bb926ce37c59a6526a4df19",
     "design/voice-render.mjs": "56f34dd069fc3719b07925cf1c0d38ccec05641fe80f8298cf9077edc2903486",
     "design/voice.css": "b210030eefe866f73ac97e724efe8916f97c0175b328bec041c601f7da5859b8",
     "docs/diagram-style.md": "5ffaa64afe22cc383bb384b4b8460e617f390b9dea7a427f6e40cad78c19886c",
-    "docs/state-review-model.json": "726ab8bfe77590ead5dd2b30fc4d610726bab0f88dc714bf573ca9b29f3cd998",
-    "docs/state-review.html": "7c171899f0431bdb4053e81ad640d3a9af6f1319eb938aca29c8272c94640408",
+    "docs/state-review-model.json": "b05ebd6630efbc2df3332476b7cb047917fcdad3dcaab29ace141b0731ba1bd8",
+    "docs/state-review.html": "dc63fe1e555b265cf221e38f8014423bc2234681d48792d2948784ec49c2563a",
     "package.json": "409186cc4da4e22f6da8ddac54bc9009ad6334656d654be379c4f6170c34c60f",
     "src/ui/voice-state.mjs": "372007cf608ac46dedd89bae256100d90996a1c55acf409d0170812e47d04bb7",
     "src/ui/workspace.mjs": "798697319cb1b46fd8e3b6742a912e6e379ecb63e7ae083dcd6955dae4230c2b",
@@ -119,8 +121,8 @@
     "tests/voice_browser_qa.py": "ee4c0000f73318eeed7470bece83235641f379e870c7f0c3b4140a5227ed898c",
     "tests/workspace.test.mjs": "f1b129c3a9132dda9831c542c9e155895fcc0e80247726445c6be5af1ca3ccd0",
     "tools/check-source.mjs": "d2f62354df05297b4856baf89caa60d52ea1269b57df028ba604c18fde318e77",
-    "tools/model-docs.mjs": "4785318dc7537b2fee0f31501935b2d5f77008a59a82f95cb6b27e6592ef47df",
+    "tools/model-docs.mjs": "3ba339526d3427c3878c97fc35bca31a120c39ca10d4bd7f25df0588340c0abe",
     "tools/preview.mjs": "3f1c3cfc42f0bef310d990b79f9305fb37b6a2f763f7244c9ff9d9c615fd0344",
-    "tools/state-review.mjs": "16b7b27809d2d4694761c454a50941fb4a928438ed7e88aba3d7bdc491f6a97e"
+    "tools/state-review.mjs": "94375c83bc0ba231797573140b3472e48ec9f307255096e9cc132ea3735ca4cd"
   }
 }

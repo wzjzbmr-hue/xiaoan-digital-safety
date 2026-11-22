@@ -406,10 +406,10 @@ mark { background: #fff0ee; color: #bd4949; text-decoration: underline; text-dec
 .home-description { max-width: 780px; font-size: 15px; line-height: 1.95; color: #7588a3; }
 .home-entry-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 25px; }
 .home-text-entry, .home-voice-entry { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 11px 19px; border: 1px solid #245ed5; border-radius: 8px; font-size: 14px; font-weight: 500; }
-.home-text-entry { color: #fff; background: #245ed5; }
-.home-text-entry:hover { background: #194fbf; }
-.home-voice-entry { color: #426da9; border-color: #c3d5f2; background: #f7faff; }
-.home-voice-entry:hover { background: #edf4ff; border-color: #9ebce9; }
+.home-voice-entry { color: #fff; background: #245ed5; font-weight: 600; }
+.home-voice-entry:hover { background: #194fbf; border-color: #194fbf; }
+.home-text-entry { color: #637c9e; border-color: #d5dfed; background: #fff; }
+.home-text-entry:hover { color: #355e97; background: #f5f8fd; border-color: #b8cae5; }
 .home-text-entry svg, .home-voice-entry svg { width: 18px; height: 18px; }
 .home-voice-cost { max-width: 900px; border-left: 2px solid #c1d5f4; padding-left: 12px; margin-top: 19px; color: #7d91af; font-size: 12px; line-height: 1.9; }
 .home-voice-cost span { display: block; color: #8e9fb7; }

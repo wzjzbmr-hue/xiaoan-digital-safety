@@ -27,7 +27,7 @@
   },
   "receipt": {
     "file": "test-results/voice/browser-qa.json",
-    "sha256": "3fece4dc89f08d0c1dd8317800d2d3e5fd5edf4a38d91198145f4a3c1bd3cfdb",
+    "sha256": "b04a4e4b55dba930d0fb9285e3aea317eb71e2f23d2634a3b589921c25167588",
     "checks": 81,
     "passed": 81,
     "failures": []
@@ -39,8 +39,8 @@
     "design/fixtures.mjs": "5ab48747d1ffd0eb66040ef095ca7faa3be360735c59eb592af14232c79a55f7",
     "design/index.html": "38d3ea7daf1a8d1bfb89888129cf1e1d25f168ccc9ae007e38bc43234ee31072",
     "design/navigation.mjs": "2e9515a88b1e587e9450e69bd7394b1c1f91cf446340b83961c6cce7cb65affb",
-    "design/render.mjs": "6339a893ca155c36c9dd8bc64a029ac18f7ac75abdae107d04d599c981736c63",
-    "design/styles.css": "a49e7c55a73fb0dc11d3813be656764ef9f22e1cf82196962af78b297006a7d2",
+    "design/render.mjs": "8fadcb752000ebdd93590e9aed514c675c9399a2d96c24d37db200c3ee2e58fb",
+    "design/styles.css": "f45241f0cc0da469547c42ef4eb2f230acb2b0be2eee8a893506aafcdd39d004",
     "design/voice-preview.mjs": "9a4748d8027a0448acd8be7c4d36b8bbf8222e917bb926ce37c59a6526a4df19",
     "design/voice-render.mjs": "56f34dd069fc3719b07925cf1c0d38ccec05641fe80f8298cf9077edc2903486",
     "design/voice.css": "b210030eefe866f73ac97e724efe8916f97c0175b328bec041c601f7da5859b8",
@@ -93,8 +93,8 @@
           "id": "SR-00-E01",
           "from": "home",
           "to": "workspace",
-          "label": "开始/继续文字问答",
-          "guard": "点击开始文字问答或继续当前问答；无需启动数字人。",
+          "label": "使用/继续文字问答",
+          "guard": "点击次入口使用文字问答或继续当前问答；无需启动数字人。",
           "action": "进入当前会话的workspace；保留资料、草稿和历史，不创建语音session。",
           "points": [
             [
@@ -1138,7 +1138,7 @@
       "id": "home",
       "title": "HOME欢迎页 · 普通入口不启动数字人",
       "file": "test-results/voice/states/home.png",
-      "sha256": "c94724169ff205e7ffe8e8c6e9d77d4f8a12d405aa8ff1d90ef1cd1c437f659e",
+      "sha256": "f3814a28fdf4180ecac1995717b9783326155cb60253f4cf1953f4115fb2986e",
       "url": "http://127.0.0.1:4371/design/?entry-guard=1#/home",
       "viewport": {
         "width": 1440,
@@ -1151,7 +1151,7 @@
       "id": "workspace",
       "title": "工作台入口",
       "file": "test-results/voice/states/workspace.png",
-      "sha256": "bf9586ba1f4a992fd0bd6056428b2c8ed3f33ec9515b905dc3fb6935e0016bf9",
+      "sha256": "c91ea9343fd3759f49efbb2f2099479fb35e58fd38c399ad209fb6c3a9e538dc",
       "url": "http://127.0.0.1:4371/design/?entry-guard=1#/workspace",
       "viewport": {
         "width": 1440,
@@ -1229,7 +1229,7 @@
       "id": "voice-answer",
       "title": "极简字幕 · 示例回答",
       "file": "test-results/voice/states/voice-answer.png",
-      "sha256": "97fc8a403164b0401f271396286792b9df2681c3070b6514bb637154b7c770c2",
+      "sha256": "04fcd369b86938e40c6e2104e745120b5399f56a42cad128f1ab92bc6c64a6ca",
       "url": "http://127.0.0.1:4371/design/?entry-guard=1#/voice",
       "viewport": {
         "width": 1440,
@@ -1333,7 +1333,7 @@
       "id": "bi-answer",
       "title": "BI分析 · 极简字幕",
       "file": "test-results/voice/states/bi-answer.png",
-      "sha256": "0553fb552fa8f042713932b224e9aa41430eb6ce0d517ff94b8280a2c458cb01",
+      "sha256": "9385a31e784e1d78985801567c9227191e710103dc70b0e95e528403a8cd6887",
       "url": "http://127.0.0.1:4371/design/?entry-guard=1#/dashboard",
       "viewport": {
         "width": 1440,
@@ -1359,7 +1359,7 @@
       "id": "voice-after-bi",
       "title": "退出BI · 回到人物并保留上下文",
       "file": "test-results/voice/states/voice-after-bi.png",
-      "sha256": "88c1a604476648f930bafa580ebf61b448b74089f07c598169f69e7b83937458",
+      "sha256": "4e05565101247fa1ffe24f07350f02f1eeaa2af597149c62dcb2c071261587e3",
       "url": "http://127.0.0.1:4371/design/?entry-guard=1#/voice",
       "viewport": {
         "width": 1440,
@@ -1398,7 +1398,7 @@
       "id": "workspace-after-voice",
       "title": "返回文字问答 · 已结束语音",
       "file": "test-results/voice/states/workspace-after-voice.png",
-      "sha256": "14bf8421a83f730b36d5377e62db79f9993dcde35e5ce8380855d738e7a503ea",
+      "sha256": "972878420acfa67cd6f3f4b8537859274472697bf7039805051572ddef3f9327",
       "url": "http://127.0.0.1:4371/design/?entry-guard=1#/workspace",
       "viewport": {
         "width": 1440,
@@ -1411,7 +1411,7 @@
       "id": "home-after-voice",
       "title": "返回HOME · 已结束数字人预览",
       "file": "test-results/voice/states/home-after-voice.png",
-      "sha256": "4befad0209ecc30f65bc898e78a774570ea39692c07ff2cbe11c8b204c37f218",
+      "sha256": "6944c217a87e1ffbc329861525aac450a91c671ca3a48b0e138a3e36c8b2ce2c",
       "url": "http://127.0.0.1:4371/design/?entry-guard=1#/home",
       "viewport": {
         "width": 1440,
@@ -1502,7 +1502,7 @@
       "id": "home-390",
       "title": "HOME欢迎页 · 390px",
       "file": "test-results/voice/states/home-390.png",
-      "sha256": "ffed4318788a5288a29c78b08930b198872c295a0c0a7729a72d2249e531b827",
+      "sha256": "36b9a82d8c68e9b1fea4ed33e0be2f6c55756e141e0419f39ae45c5a2ddf0cc2",
       "url": "http://127.0.0.1:4371/design/?ui-review=2#/home",
       "viewport": {
         "width": 390,
