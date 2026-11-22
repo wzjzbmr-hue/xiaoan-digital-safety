@@ -1,0 +1,6 @@
+stateDiagram-v2
+  [*] --> streaming
+  streaming --> streaming: APPEND_ANSWER
+  streaming --> completed: COMPLETE_ANSWER
+  streaming --> stopped: STOP_ANSWER
+  streaming --> failed: FAIL_ANSWER

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" role="img" aria-labelledby="scene-title scene-desc">
+  <title id="scene-title">现场图片交互示例</title>
+  <desc id="scene-desc">原创矢量示意图：戴安全帽的施工人员、工作台、围挡和脚手架。非真实现场照片，不形成违章结论。</desc>
+  <rect width="720" height="440" fill="#f0f5fb"/>
+  <path fill="#e2eaf3" d="M0 286h720v154H0z"/>
+  <path fill="#d2ddeb" d="M0 341h720v3H0z"/>
+  <g fill="none" stroke="#9baec6" stroke-width="8">
+    <path d="M480 72v264M640 72v264M472 111h176M472 218h176M480 111l160 107m0-107L480 218"/>
+  </g>
+  <path fill="#bdcddd" d="M459 211h204v14H459z"/>
+  <path fill="#94a9c1" d="M463 102h197v12H463z"/>
+  <path fill="#7b91ab" d="M376 261h91v13h-91z"/>
+  <path fill="none" stroke="#7b91ab" stroke-width="7" d="m386 274-9 65m79-65 9 65"/>
+  <path fill="#e4b998" d="M226 189h30v34h-30z"/>
+  <path fill="#f3ceb0" d="M211 137h60l-4 45c-2 14-15 26-27 26-14 0-27-14-28-28z"/>
+  <path fill="#eebd3d" d="M199 146c0-36 17-55 42-55 28 0 45 23 45 55z"/>
+  <path fill="#f5d367" d="M197 142h92v11h-92z"/>
+  <path fill="#d8a521" d="M235 91h12v52h-12z"/>
+  <path fill="#355d97" d="m213 218 28 10 27-10 23 19-7 72h-87l-7-72z"/>
+  <path fill="#f0c549" d="M206 221h14l4 84h-18zM261 221h14l-3 84h-18z"/>
+  <path fill="#d7e5f5" d="M199 269h83v11h-83z"/>
+  <path fill="none" stroke="#355d97" stroke-width="23" stroke-linecap="round" d="m200 239-17 57m98-57 23 41"/>
+  <path fill="none" stroke="#f3ceb0" stroke-width="17" stroke-linecap="round" d="m182 296 5 11m116-26 13 3"/>
+  <path fill="#263d5d" d="M205 308h70l-6 77h-26l-3-57-4 57h-27z"/>
+  <path fill="#263d5d" d="M207 379h31v15h-41v-6zm36 0h28l12 9v6h-40z"/>
+  <path fill="#ec985c" d="m85 334 25-62 25 62zM571 373l25-62 25 62z"/>
+  <path fill="#fff5e9" d="M98 302h24l5 13H93zm486 39h24l5 13h-34z"/>
+  <path fill="#c97a43" d="M76 332h69v10H76zm486 39h69v10h-69z"/>
+  <path fill="none" stroke="#d29d4f" stroke-width="5" d="m110 283 20-19h48m418 59-21-19h-86"/>
+  <rect x="24" y="23" width="264" height="36" rx="7" fill="#fff" stroke="#cbd8e9"/>
+  <text x="40" y="47" fill="#405b7c" font-family="system-ui,Microsoft YaHei,sans-serif" font-size="16">示例场景 · 非真实检测</text>
+  <text x="24" y="420" fill="#647893" font-family="system-ui,Microsoft YaHei,sans-serif" font-size="14">原创交互示意图，不作为现场作业或违章判定依据</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 300" role="img" aria-labelledby="avatar-title avatar-desc">
+  <title id="avatar-title">小安人物插画</title>
+  <desc id="avatar-desc">原创静态头肩插画，仅用于数字人布局预览。</desc>
+  <path fill="#e9f1fd" d="M39 300V160a121 121 0 0 1 242 0v140Z"/>
+  <path fill="#22385a" d="M96 170c-19-24-19-60-11-89 8-32 35-51 72-51 44 0 72 25 75 64 2 23-2 55-14 77l-17 34H111Z"/>
+  <path fill="#f3cfb9" d="M137 170h47l4 46-29 22-27-22Z"/>
+  <path fill="#e8baa2" d="m138 175 45-1 2 17c-18 9-33 5-47-7Z"/>
+  <path fill="#f8dac5" d="M107 100c1-36 23-49 53-49 33 0 53 23 53 56l-4 37c-3 26-27 48-49 48-24 0-45-25-49-48Z"/>
+  <path fill="#22385a" d="M96 120c-2-50 15-80 64-80 43 0 66 29 63 76-24-3-42-28-47-43-10 25-39 39-80 47Z"/>
+  <path fill="none" stroke="#384c67" stroke-width="3" stroke-linecap="round" d="M126 126h10m49 0h10"/>
+  <path fill="none" stroke="#d29f8a" stroke-width="2.5" stroke-linecap="round" d="m159 134-3 14h7"/>
+  <path fill="none" stroke="#ae756f" stroke-width="2.5" stroke-linecap="round" d="M148 162q12 8 24 0"/>
+  <path fill="#3970ce" d="m130 206 30 20 29-20 43 15c25 10 39 39 43 79H46c4-40 18-69 43-79Z"/>
+  <path fill="#fff" d="m132 203 28 23-21 25-19-40Zm56 0-28 23 21 25 19-40Z"/>
+  <path fill="none" stroke="#2757a6" stroke-width="2" d="M160 227v73"/>
+  <circle cx="169" cy="267" r="2.5" fill="#cfe0fa"/>
+  <path fill="none" stroke="#2757a6" stroke-width="2" d="m93 254-8 46m141-46 8 46"/>
+</svg>

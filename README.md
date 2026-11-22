@@ -6,14 +6,14 @@
 npm run ui:preview
 ```
 
-在预览地址查看工作台、引用、BI、图片与语音布局。页面常显“交互设计稿”，其中合成资料和场景只用于设计验收，不是业务能力、规程依据或真实模型回答。
+默认打开[本机交互预览](http://127.0.0.1:4371/design/)，查看工作台、引用、BI、图片与语音布局。页面常显“交互设计稿”，其中合成资料和场景只用于设计验收，不是业务能力、规程依据或真实模型回答。
 
 ```powershell
 npm test
-npm run models:check
+npm run check
 ```
 
-文档：[开发导航](docs/README.md) · [交互设计](docs/interaction.md) · [当前状态与差距](docs/status.md)。
+文档：[开发导航](docs/README.md) · [按钮、跳转与状态模型](docs/interaction.md) · [当前状态与差距](docs/status.md) · [自测记录](docs/verification.json)。
 
 `design/`与未来正式运行入口隔离；不将设计夹具当作失败回退。旧生产服务和此前发布文档保持原样。
 

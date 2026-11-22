@@ -1,0 +1,486 @@
+{
+  "version": "S0-UI-1",
+  "scope": "actual_design_preview_only",
+  "storage": "browser_memory_only",
+  "sourceDigests": {
+    "src/ui/workspace.mjs": "91294c94ebcce803a37ea0e15bc0d81885d6c3541b960b2f246c8538d340efe2",
+    "design/app.mjs": "7a2b7168406d061cff386a49a3ccfc395abd3662c231037605fb495dd11c586b",
+    "design/render.mjs": "24e4417fa08e8f671dc492f138c89a7507a80f15d52c6713972787a6fad36a58",
+    "design/navigation.mjs": "8fea33a5a6628ca023c1e17fc5ba60d1ae56da6c85ebd95f65a7fcc7d1196992"
+  },
+  "views": [
+    {
+      "id": "workspace",
+      "label": "工作台",
+      "effect": "当前会话的输入、资料、消息及来源详情",
+      "requirement": "R01/R03/R05"
+    },
+    {
+      "id": "dashboard",
+      "label": "BI看板",
+      "effect": "当前会话中打开、筛选与分析；语音不结束",
+      "requirement": "R01/R10"
+    }
+  ],
+  "actions": [
+    {
+      "id": "new-chat",
+      "label": "新会话",
+      "effect": "新建明确归属的空会话；活动语音需确认结束",
+      "guard": "ID未存在",
+      "requirement": "R01/R09"
+    },
+    {
+      "id": "select-chat",
+      "label": "选择会话",
+      "effect": "保留旧文字run归属；活动语音跨会话需确认",
+      "guard": "目标会话存在",
+      "requirement": "R01/R03"
+    },
+    {
+      "id": "workspace",
+      "label": "工作台",
+      "effect": "切同会话工作区，不挂断",
+      "guard": "始终",
+      "requirement": "R01"
+    },
+    {
+      "id": "dashboard",
+      "label": "打开看板",
+      "effect": "同会话打开BI并保留语音",
+      "guard": "始终；S0仅交互预览",
+      "requirement": "R01/R10"
+    },
+    {
+      "id": "upload",
+      "label": "添加资料或图片",
+      "effect": "打开选择器并添加元数据，既有资料不被替换",
+      "guard": "选择器完成；S0不解析文件",
+      "requirement": "R02/R03"
+    },
+    {
+      "id": "remove-attachment",
+      "label": "移除资料",
+      "effect": "仅移除后续选用绑定，保留旧问题快照",
+      "guard": "附件存在",
+      "requirement": "R03"
+    },
+    {
+      "id": "send",
+      "label": "发送 / 打断并发送",
+      "effect": "接受非空问题，忙时先停同会话旧run",
+      "guard": "非空且非中文组合输入；只form submit",
+      "requirement": "R04/R09"
+    },
+    {
+      "id": "stop",
+      "label": "停止",
+      "effect": "保留部分文字并隔离旧run后续事件",
+      "guard": "当前会话有活动run",
+      "requirement": "R09"
+    },
+    {
+      "id": "start-voice",
+      "label": "开始语音预览",
+      "effect": "当前会话展开预览，不申请真实麦克风",
+      "guard": "S0仅设计预览",
+      "requirement": "R07/R12/R13"
+    },
+    {
+      "id": "toggle-mic",
+      "label": "静音 / 取消静音",
+      "effect": "仅切输入预览状态，不取消已受理回答",
+      "guard": "语音预览活动",
+      "requirement": "R09"
+    },
+    {
+      "id": "collapse-voice",
+      "label": "收起 / 展开语音",
+      "effect": "只切浮窗尺寸，不结束通话或问答",
+      "guard": "语音预览活动",
+      "requirement": "R01/R09"
+    },
+    {
+      "id": "end-voice",
+      "label": "结束语音",
+      "effect": "关闭预览，停止本语音来源run，保留文字run及历史",
+      "guard": "语音或对应run存在",
+      "requirement": "R09"
+    },
+    {
+      "id": "open-source",
+      "label": "查看原文",
+      "effect": "打开该消息来源预览，不取消run或挂断",
+      "guard": "来源存在；S0内容标为示例",
+      "requirement": "R05"
+    },
+    {
+      "id": "close-overlay",
+      "label": "关闭详情",
+      "effect": "返回原视图，保留草稿/资料/通话",
+      "guard": "详情打开",
+      "requirement": "R01/R03"
+    },
+    {
+      "id": "open-image",
+      "label": "查看图片",
+      "effect": "打开指定图片元数据/预览",
+      "guard": "指定图片存在",
+      "requirement": "R11"
+    },
+    {
+      "id": "suggestion",
+      "label": "继续问建议问题",
+      "effect": "当前会话新轮，可自由改问",
+      "guard": "该建议属于对应消息",
+      "requirement": "R01/R06"
+    },
+    {
+      "id": "starter",
+      "label": "从示例开始",
+      "effect": "仅准备输入/资料，进入同一预览通道",
+      "guard": "S0示例常显标识",
+      "requirement": "R02/R14"
+    },
+    {
+      "id": "filter",
+      "label": "筛选看板",
+      "effect": "更新可见单位，旧问题范围快照不变",
+      "guard": "单位非空",
+      "requirement": "R10"
+    },
+    {
+      "id": "analyze-dashboard",
+      "label": "分析当前看板",
+      "effect": "以当前单位形成同会话问题",
+      "guard": "S0预览，不宣称真实BI计算",
+      "requirement": "R10"
+    },
+    {
+      "id": "copy-answer",
+      "label": "复制回答",
+      "effect": "根侧复制这条可见文本，不重跑问答",
+      "guard": "消息存在",
+      "requirement": "R01"
+    },
+    {
+      "id": "retry",
+      "label": "重试原问题",
+      "effect": "新run沿用原输入快照，不默换当前附件",
+      "guard": "原失败消息有input；根侧传新ID和inputSnapshot",
+      "requirement": "R03/R04"
+    },
+    {
+      "id": "confirm-navigation",
+      "label": "结束语音并切换",
+      "effect": "只停止本语音来源run并完成明确导航",
+      "guard": "有待确认导航",
+      "requirement": "R01/R09"
+    },
+    {
+      "id": "cancel-navigation",
+      "label": "留在当前会话",
+      "effect": "保留语音/草稿/运行，撤销待切换意图",
+      "guard": "有待确认导航",
+      "requirement": "R01"
+    },
+    {
+      "id": "design-help",
+      "label": "预览说明",
+      "effect": "展示S0设计范围与未接真实服务说明",
+      "guard": "始终",
+      "requirement": "R14/R16"
+    },
+    {
+      "id": "scenario",
+      "label": "预览情境",
+      "effect": "根侧选择normal/answer-error/media-error设计替身",
+      "guard": "仅design入口，不能作真实服务回退",
+      "requirement": "R14/R16"
+    }
+  ],
+  "observedNavigation": [
+    {
+      "from": "W",
+      "to": "B",
+      "command": "NAVIGATE",
+      "label": "打开BI"
+    },
+    {
+      "from": "B",
+      "to": "W",
+      "command": "NAVIGATE",
+      "label": "返回工作台"
+    },
+    {
+      "from": "W",
+      "to": "V",
+      "command": "START_VOICE",
+      "label": "开始语音预览"
+    },
+    {
+      "from": "V",
+      "to": "BV",
+      "command": "NAVIGATE",
+      "label": "打开BI 不挂断"
+    },
+    {
+      "from": "BV",
+      "to": "E",
+      "command": "OPEN_EVIDENCE",
+      "label": "点击引用"
+    },
+    {
+      "from": "E",
+      "to": "BV",
+      "command": "CLOSE_OVERLAY",
+      "label": "关闭详情"
+    },
+    {
+      "from": "BV",
+      "to": "C",
+      "command": "COLLAPSE_VOICE",
+      "label": "收起人物"
+    },
+    {
+      "from": "C",
+      "to": "BV",
+      "command": "COLLAPSE_VOICE",
+      "label": "展开人物"
+    },
+    {
+      "from": "BV",
+      "to": "N",
+      "command": "REQUEST_NEW",
+      "label": "请求新会话"
+    },
+    {
+      "from": "N",
+      "to": "BV",
+      "command": "CANCEL_NAVIGATION",
+      "label": "取消切换"
+    },
+    {
+      "from": "N",
+      "to": "W",
+      "command": "CONFIRM_NAVIGATION",
+      "label": "结束语音并新建"
+    },
+    {
+      "from": "BV",
+      "to": "B",
+      "command": "END_VOICE",
+      "label": "结束语音 保留BI"
+    }
+  ],
+  "previewStateShape": {
+    "type": "object",
+    "fields": {
+      "view": {
+        "type": "string"
+      },
+      "currentId": {
+        "type": "string"
+      },
+      "conversations": {
+        "type": "array",
+        "itemExamples": [
+          {
+            "type": "object",
+            "fields": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "draft": {
+                "type": "string"
+              },
+              "attachments": {
+                "type": "array",
+                "itemExamples": []
+              },
+              "messages": {
+                "type": "array",
+                "itemExamples": [
+                  {
+                    "type": "object",
+                    "fields": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "role": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "runId": {
+                        "type": "string"
+                      },
+                      "attachments": {
+                        "type": "array",
+                        "itemExamples": []
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "fields": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "role": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "runId": {
+                        "type": "string"
+                      },
+                      "sources": {
+                        "type": "array",
+                        "itemExamples": []
+                      },
+                      "suggestions": {
+                        "type": "array",
+                        "itemExamples": []
+                      },
+                      "kind": {
+                        "type": "string"
+                      },
+                      "attachmentId": {
+                        "type": "undefined"
+                      },
+                      "input": {
+                        "type": "object",
+                        "fields": {
+                          "question": {
+                            "type": "string"
+                          },
+                          "attachments": {
+                            "type": "array",
+                            "itemExamples": []
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "dashboardUnit": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "active": {
+                "type": "object",
+                "fields": {
+                  "runId": {
+                    "type": "string"
+                  },
+                  "userMessageId": {
+                    "type": "string"
+                  },
+                  "answerMessageId": {
+                    "type": "string"
+                  },
+                  "question": {
+                    "type": "string"
+                  },
+                  "attachments": {
+                    "type": "array",
+                    "itemExamples": []
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "type": "string"
+                  },
+                  "input": {
+                    "type": "object",
+                    "fields": {
+                      "question": {
+                        "type": "string"
+                      },
+                      "attachments": {
+                        "type": "array",
+                        "itemExamples": []
+                      },
+                      "kind": {
+                        "type": "string"
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "dashboardUnit": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "voice": {
+        "type": "object",
+        "fields": {
+          "active": {
+            "type": "boolean"
+          },
+          "collapsed": {
+            "type": "boolean"
+          },
+          "muted": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string"
+          }
+        }
+      },
+      "overlay": {
+        "type": "null"
+      },
+      "pendingNavigation": {
+        "type": "null"
+      },
+      "dashboard": {
+        "type": "object",
+        "fields": {
+          "unit": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "answerStatuses": [
+    "streaming",
+    "completed",
+    "stopped",
+    "failed"
+  ],
+  "trueApisConnected": [],
+  "productionPersistenceTables": [],
+  "userAcceptance": "pending",
+  "limitation": "Executable UI examples and source fingerprints do not prove real API, microphone, avatar, RAG or all-state behavior."
+}
