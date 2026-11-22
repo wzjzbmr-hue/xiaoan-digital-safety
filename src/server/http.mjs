@@ -14,6 +14,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const staticFiles = new Map([
   ['/app/', ['app/index.html', 'text/html; charset=utf-8']],
   ['/app/app.mjs', ['app/app.mjs', 'text/javascript; charset=utf-8']],
+  ['/app/source-reader.mjs', ['app/source-reader.mjs', 'text/javascript; charset=utf-8']],
   ['/app/app.css', ['app/app.css', 'text/css; charset=utf-8']],
   ['/design/styles.css', ['design/styles.css', 'text/css; charset=utf-8']],
 ]);
@@ -101,6 +102,8 @@ export function createApplication(options = {}) {
         const run = store.findSubmission(owner, match[1], match[2]);
         json(res, 200, run ? {state: 'accepted', runId: run.id} : {state: 'not_found'}); return;
       }
+      match = /^\/api\/runs\/([^/]+)\/evidence\/verify$/.exec(pathname);
+      if (match && req.method === 'POST') { await body(req); json(res, 200, {sources: await service.verifyStoredEvidence(owner, match[1])}); return; }
       match = /^\/api\/runs\/([^/]+)(\/cancel)?$/.exec(pathname);
       if (match) {
         if (req.method === 'GET' && !match[2]) {

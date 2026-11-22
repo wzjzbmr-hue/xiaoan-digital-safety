@@ -12,22 +12,27 @@
   },
   "sourceSnapshot": {
     "algorithm": "sha256",
-    "digest": "a71d657d9a4e3db75a4e9a36ffff071276fbd8d80a9ee1fc714dae5c834b0f7b",
+    "digest": "4c1d6c52c239b27f15bbd89f11f4f1e2c2bcded36c18ac08281dd1933d580ca7",
     "files": [
       {
         "path": "app/app.css",
-        "bytes": 4846,
-        "sha256": "603577c9808239f07805f78d17fca8823deebc1bb0333e66539d3da415669729"
+        "bytes": 5367,
+        "sha256": "c62a8a65f31e8261a6527a435caf8269d33aafe9a42857f8b3fe94ae9cebb267"
       },
       {
         "path": "app/app.mjs",
-        "bytes": 43210,
-        "sha256": "9b58fd0d69f16d2e42dad5f1fd0136a16137a88af42e65ce3cdc2c1543259113"
+        "bytes": 43409,
+        "sha256": "42beea696e125b84528a41fbdf8f6315e6c71935572d02367c43f4a44d6c4f89"
       },
       {
         "path": "app/index.html",
         "bytes": 645,
         "sha256": "790ccb20b697808636e396236ebeac13dee73e767aad04f668b91b216ead5225"
+      },
+      {
+        "path": "app/source-reader.mjs",
+        "bytes": 3581,
+        "sha256": "53375db5689b4763e3551601826b65522b08698fe241d99ba89a4a0bd352bca1"
       },
       {
         "path": "design/styles.css",
@@ -46,8 +51,8 @@
       },
       {
         "path": "src/server/conversation-service.mjs",
-        "bytes": 11579,
-        "sha256": "029eb4a74a34b8b5cac591fbe6db06a337990f9d24edfc57cbbb77bcd4b9b146"
+        "bytes": 13156,
+        "sha256": "f3a6acbe56d8ed4c28f991e4348075349283e80008e970187eae06d854d102bd"
       },
       {
         "path": "src/server/diagnostics.mjs",
@@ -56,13 +61,13 @@
       },
       {
         "path": "src/server/documents.mjs",
-        "bytes": 5082,
-        "sha256": "64041041f582b37e2fb709f6c29001e176b1d9decb2c50a01de99e928ea0e1cf"
+        "bytes": 6185,
+        "sha256": "5f77ae9e60883beb669a6c4515ecd0c9d3808864e6b22c55b987fc519351a307"
       },
       {
         "path": "src/server/http.mjs",
-        "bytes": 10616,
-        "sha256": "e6a5f77812e73e0c8bd7ebceffbafa859ba3ab7f1e7d36c8c3e868103c1532a0"
+        "bytes": 10931,
+        "sha256": "356b2663af98bfa179cb3ccb855714ddf7caa242f00282590cdd7d55befdccce"
       },
       {
         "path": "src/server/providers.mjs",
@@ -71,17 +76,21 @@
       },
       {
         "path": "src/server/store.mjs",
-        "bytes": 16043,
-        "sha256": "c64c19bae6f4234254f9811d2c1560fd5e1436dd8af9d5fbe9277b78149c6185"
+        "bytes": 16737,
+        "sha256": "962d5de1b8894d131791c9c11f13a99a80719989d8a6145ba6124bf20aa4a383"
       },
       {
         "path": "tools/backend-models.mjs",
-        "bytes": 27031,
-        "sha256": "6272a2afc7d39256abe9334c60b0d398a6247318d694676fe72fc3cbd72d46a4"
+        "bytes": 27676,
+        "sha256": "e4a59c7fc21b76578768f8d0a5d4afa74e1c540cab3a7d80563a6519b7a0ac57"
       }
     ]
   },
   "modules": [
+    {
+      "file": "app/source-reader.mjs",
+      "responsibility": "安全原文阅读：保留来源字符偏移的表格排版与逐字高亮"
+    },
     {
       "file": "app/app.mjs",
       "responsibility": "正式文字入口：会话/草稿/上传/当前消息、来源阅读、停止与一次恢复核对"
@@ -119,12 +128,12 @@
     "http": {
       "path": "src/server/http.mjs",
       "symbol": "createApplication",
-      "line": 42
+      "line": 43
     },
     "owner": {
       "path": "src/server/http.mjs",
       "symbol": "owner cookie boundary",
-      "line": 73
+      "line": 74
     },
     "service": {
       "path": "src/server/conversation-service.mjs",
@@ -149,7 +158,7 @@
     "evidence": {
       "path": "src/server/documents.mjs",
       "symbol": "verifyEvidence",
-      "line": 52
+      "line": 75
     },
     "filter": {
       "path": "src/server/answer-stream.mjs",
@@ -169,7 +178,7 @@
     "recovery": {
       "path": "app/app.mjs",
       "symbol": "recover",
-      "line": 634
+      "line": 609
     }
   },
   "routes": [
@@ -182,7 +191,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 42
+        "line": 43
       }
     },
     {
@@ -194,7 +203,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 42
+        "line": 43
       }
     },
     {
@@ -206,7 +215,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 42
+        "line": 43
       }
     },
     {
@@ -218,7 +227,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 42
+        "line": 43
       }
     },
     {
@@ -230,7 +239,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 42
+        "line": 43
       }
     },
     {
@@ -242,7 +251,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 42
+        "line": 43
       }
     },
     {
@@ -254,7 +263,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 42
+        "line": 43
       }
     },
     {
@@ -266,7 +275,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 42
+        "line": 43
       }
     },
     {
@@ -278,7 +287,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 42
+        "line": 43
       }
     },
     {
@@ -290,7 +299,19 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 42
+        "line": 43
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/runs/:id/evidence/verify",
+      "request": "{}",
+      "response": "{sources}",
+      "permission": "run所属owner；仅completed；同run并发合并；核验同版本已存原文，不重答",
+      "source": {
+        "path": "src/server/http.mjs",
+        "symbol": "createApplication",
+        "line": 43
       }
     },
     {
@@ -302,7 +323,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 42
+        "line": 43
       }
     }
   ],

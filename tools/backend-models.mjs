@@ -88,9 +88,11 @@ const routes = [
   ['POST','/api/conversations/:id/turns','{question,idempotencyKey,retryRunId?}','SSE事件流','会话owner；文本服务缺失503；容量满429'],
   ['GET','/api/conversations/:id/submissions/:key','无','{state:accepted,runId}或{state:not_found}','会话owner；用于未知受理的一次核对'],
   ['GET','/api/runs/:id','无','{run:{id,conversationId,status,seq,error},messages}','run所属会话owner；不返回Manifest'],
+  ['POST','/api/runs/:id/evidence/verify','{}','{sources}','run所属owner；仅completed；同run并发合并；核验同版本已存原文，不重答'],
   ['POST','/api/runs/:id/cancel','客户端发送{}；服务端不读取正文','{run}','run所属会话owner；仅running可取消'],
 ].map(([method,url,request,response,permission]) => ({method,path:url,request,response,permission,source:refs.http}));
 const modules = [
+  ['app/source-reader.mjs','安全原文阅读：保留来源字符偏移的表格排版与逐字高亮'],
   ['app/app.mjs','正式文字入口：会话/草稿/上传/当前消息、来源阅读、停止与一次恢复核对'],
   ['src/server/http.mjs','本机HTTP传输、静态白名单、cookie/来源检查与能力装配'],
   ['src/server/conversation-service.mjs','受理、检索、生成、取消、引用与建议的当前请求编排'],
@@ -231,7 +233,7 @@ ${diagram(models['S1-S01'].source)}
 
 - HTTP接收TXT/Markdown文本，服务端以UTF-8字节数限制为${LIMITS.uploadBytes}（2MiB），每会话最多20份活动资料；浏览器可将带BOM的UTF-16转成文本再上传，仍受转换后字节限制。PDF、扫描OCR、图片判断未接入。上传绑定发起会话；解绑只影响后续新轮，旧资源版本和引用不改写。
 - 小文档检索由documents模块按真实标题边界和长度分片、中文重叠双字/英文词评分取候选；可加配置的外部检索，未配置时仍可用上传资料。没有向量数据库或无限文档支持承诺；历史/资料实际输入预算按LIMITS处理。
-- 仅正文实际出现的编号才形成采用来源。模型给出的完整引文必须是该候选原文中至少8字符的逐字子串，才标verified；支持同来源多条逐字依据。verified只证明字面包含，不自动证明推理充分、规程有效或已由领域人员复核。未匹配标unverifiable，不臆造红色依据。
+- 仅正文实际出现的编号才形成采用来源。模型给出的完整引文必须是该候选原文中至少8字符的逐字子串（仅允许忽略排版空白后映射回实际原文），才标verified；支持同来源多条逐字依据。verified只证明字面包含，不自动证明推理充分、规程有效或已由领域人员复核。未匹配标unverifiable，不臆造红色依据。历史引用打开时可按原run重新核验，只更改引用依据，不改回答/原文版本/建议；引用编号沿用正文实际ID，不连续重排。原文阅读将标准Markdown与保留边界的折叠表格排成真实行列，保持空单元格、数值及原文高亮偏移；所有外来HTML按文本转义。
 - 本地章节/条款来自实际标题；外部源只透传可靠的locator/versionKnown。上下文或父段不包含实际候选text时，阅读context退回text、父段留空；本地整章父段超过12000字符时也不伪称完整。页面缺页码/章条款/版本时明确未知，不能补索引。证据：${refLink(refs.evidence)}。
 - 本次未联网搜索：来源分上传资料、知识库、混合或模型通识；检索故障与空结果区分。正文末尾给真实来源说明，不因知识库无命中一律拒答，也不把模型知识标成网络搜索。
 - 正文真实流式生成后，附属metadata缺失、建议无效或引用未逐字匹配时，最多在本请求内补取一次附属信息，12秒保护上限；不重新回答、不建立后台任务，页面显示正在核验。原已匹配引文保留，只合并新的逐字有效依据；补验异常保正文。主答案随后completed，建议作为附属状态保存。恰好3条非空、互不重复且不同于当前问题的建议才成功；仍不合格时只标建议失败，不反改主答案。格式校验不证明语义相关性，真实模型样本仍需人工验收。12秒是内部预算，不是测得的SLO。

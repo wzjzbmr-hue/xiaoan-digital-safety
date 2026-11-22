@@ -43,6 +43,21 @@ async function fixture(t, textProvider = fakeProvider(), extra = {}) {
 }
 const events = text => text.split('\n\n').filter(part => part.startsWith('data: ')).map(part => JSON.parse(part.slice(6)));
 
+test('Historical evidence recheck uses original sparse IDs, preserves answer and denies other owners', async t => {
+  const f = await fixture(t,{async *stream(){yield JSON.stringify({evidence:[{source:'4',quote}],suggestions:[]});}});
+  const cid=f.route.split('/').at(-1),owner=f.cookie.split('=')[1];
+  const accepted=f.app.store.acceptRun(owner,cid,{question:'原问题',idempotencyKey:'history-source-test'});
+  f.app.store.appendRun(owner,accepted.run.id,'原回答[4]');
+  f.app.store.completeAnswer(owner,accepted.run.id,{sources:[{id:'4',name:'合成资料',text:quote,context:quote,version:'original-v1',verification:'unverifiable',quotes:[],location:{}}]});
+  const route='/api/runs/'+accepted.run.id+'/evidence/verify';
+  assert.equal((await f.request(route,{}, {ownerCookie:'xiaoan_owner='+'c'.repeat(64)})).status,404);
+  const result=await (await f.request(route,{})).json();
+  assert.equal(result.sources[0].id,'4');assert.equal(result.sources[0].quote,quote);
+  const restored=f.app.store.getRun(owner,accepted.run.id);
+  assert.equal(restored.text,'原回答[4]');assert.equal(restored.status,'completed');
+  assert.equal(restored.sources[0].version,'original-v1');
+});
+
 test('S1 real HTTP contract persists uploaded context over turns, uses source snapshots and returns three suggestions', async t => {
   const seen = [];
   const f = await fixture(t, fakeProvider({seen}));

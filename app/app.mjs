@@ -1,3 +1,4 @@
+import {renderEvidence} from './source-reader.mjs';
 // S1: server-owned conversations and same-origin streaming. No media or example answers.
 const app=document.querySelector('#app'),picker=document.querySelector('#file-input'),toast=document.querySelector('#toast');
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>( {
@@ -319,7 +320,7 @@ function locationText(s) {
 function sourceList(m) {
   return m.sources?.length?`<div class="message-sources">
 <span class="source-label">参考原文</span>${m.sources.map((s,i)=>`<button class="source-chip" type="button" data-action="source" data-message="${e(m.id)}" data-source="${e(s.id)}">
-<span class="source-number">${i+1}</span>
+<span class="source-number">${e(s.id)}</span>
 <span>${e(s.name||'来源文档')}<small>${e(locationText(s))}</small>
 </span>${icons.arrow}</button>`).join('')}</div>`:'';
 }
@@ -416,32 +417,6 @@ function workspace() {
 </main>
 </div>`;
 }
-function highlighted(text,s) {
-  const raw=String(text||'');
-  if(s.verification!=='verified')return e(raw);
-  const original=String(s.text||''),base=original?raw.indexOf(original):-1,spans=[];
-  if(base>=0) {
-    for(const q of s.quotes||[]) {
-      if(Number.isInteger(q.start)&&Number.isInteger(q.end)&&q.start>=0&&q.end<=original.length&&q.end>q.start&&original.slice(q.start,q.end)===q.text)spans.push([base+q.start,base+q.end]);
-    }
-  }
-  if(!spans.length&&!(s.quotes||[]).length&&s.quote) {
-    const at=raw.indexOf(s.quote);
-    if(at>=0)spans.push([at,at+s.quote.length]);
-  }
-  spans.sort((a,b)=>a[0]-b[0]);
-  const merged=[];
-  for(const span of spans) {
-    const last=merged.at(-1);
-    if(last&&span[0]<=last[1])last[1]=Math.max(last[1],span[1]);
-    else merged.push([...span]);
-  }
-  let cursor=0,result='';
-  for(const [start,end] of merged) {
-    result+=e(raw.slice(cursor,start))+'<mark>'+e(raw.slice(start,end))+'</mark>';
-    cursor=end;
-  }return result+e(raw.slice(cursor));
-}
 function overlay() {
   const o=state.overlay;
   if(!o)return '';
@@ -449,7 +424,7 @@ function overlay() {
   if(o.type==='source') {
     const s=o.source;
     title='原文依据';
-    content=`<p class="app-source-verification ${s.verification==='verified'?'':'app-source-unverified'}">${s.verification==='verified'?'原文已匹配，红色标记为完整引用依据。':'当前来源尚无已核验的逐字引用；仅展示检索原文，不标红推测依据。'}</p>
+    content=`<p class="app-source-verification ${s.verification==='verified'?'':'app-source-unverified'}">${s.checking?'正在核验本次回答的完整原文依据…':s.checkError?'依据核验暂未完成，可关闭后重新打开重试。':s.verification==='verified'?'原文已匹配，红色标记为完整引用依据。':'当前来源尚无已核验的逐字引用；仅展示检索原文，不标红推测依据。'}</p>
 <h3 class="source-document-title">${e(s.name||'来源文档')}</h3>
 <dl class="source-metadata">
 <div>
@@ -462,9 +437,9 @@ function overlay() {
 </div>
 </dl>
 <div class="reading-heading">相邻原文</div>
-<div class="evidence-text">${highlighted(s.context||s.text||s.quote,s)}</div>${s.parentText?`<details class="parent-evidence">
+<div class="evidence-text">${renderEvidence(s.context||s.text||s.quote,s)}</div>${s.parentText?`<details class="parent-evidence">
 <summary>展开所在完整父片段</summary>
-<div class="evidence-text">${highlighted(s.parentText,s)}</div>
+<div class="evidence-text">${renderEvidence(s.parentText,s)}</div>
 </details>`:''}`;
   }else {
     title=o.title;
@@ -939,7 +914,7 @@ const actions= {
     });
   },
   'check-run':n=>checkRun(state.currentId,n.dataset.id),
-  source:n=> {
+  source:async n=> {
     const m=current()?.messages.find(x=>x.id===n.dataset.message),s=m?.sources?.find(x=>x.id===n.dataset.source);
     if(s) {
       returnFocus= {
@@ -947,9 +922,20 @@ const actions= {
       };
       state.overlay= {
         type:'source',
+        runId:m.runId,
         source:structuredClone(s)
       };
+      if(s.verification!=='verified' && m.status==='completed') state.overlay.source.checking=true;
       render();
+      if(state.overlay?.source.checking) {
+        const ownerConversation=state.currentId, runId=m.runId;
+        try {
+          const result=await request('/api/runs/'+encodeURIComponent(runId)+'/evidence/verify',json('POST',{}));
+          m.sources=result.sources; syncMessages(ownerConversation);
+          if(state.currentId===ownerConversation && state.overlay?.type==='source' && state.overlay.runId===runId && state.overlay.source.id===s.id) state.overlay.source=structuredClone(result.sources.find(item=>item.id===s.id)||s);
+        } catch { if(state.currentId===ownerConversation && state.overlay?.runId===runId && state.overlay?.source.id===s.id) state.overlay.source={...s,checkError:true}; }
+        if(state.currentId===ownerConversation && state.overlay?.type==='source' && state.overlay.runId===runId && state.overlay.source.id===s.id) render();
+      }
     }
   },
   'close-overlay':closeOverlay,

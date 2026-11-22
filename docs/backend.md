@@ -1,6 +1,6 @@
 # S1｜实际后端、数据与交互模型
 
-由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：a71d657d9a4e3db75a4e9a36ffff071276fbd8d80a9ee1fc714dae5c834b0f7b。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
+由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：4c1d6c52c239b27f15bbd89f11f4f1e2c2bcded36c18ac08281dd1933d580ca7。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
 
 当前是同一Node进程中的模块化实现，SQLite本地持久化。没有独立问答任务队列、轮询ready、确认交付或确认播报流程。S2语音/数字人、S3真实BI、S4图片及网络搜索均未接；首版没有声纹控件或运行依赖。此文件不宣称完整S1或真实供应商效果通过。
 
@@ -8,6 +8,7 @@
 
 | 源码模块 | 实际职责 |
 | --- | --- |
+| app/source-reader.mjs | 安全原文阅读：保留来源字符偏移的表格排版与逐字高亮 |
 | app/app.mjs | 正式文字入口：会话/草稿/上传/当前消息、来源阅读、停止与一次恢复核对 |
 | src/server/http.mjs | 本机HTTP传输、静态白名单、cookie/来源检查与能力装配 |
 | src/server/conversation-service.mjs | 受理、检索、生成、取消、引用与建议的当前请求编排 |
@@ -82,9 +83,10 @@ sequenceDiagram
 | POST | /api/conversations/:id/turns | {question,idempotencyKey,retryRunId?} | SSE事件流 | 会话owner；文本服务缺失503；容量满429 |
 | GET | /api/conversations/:id/submissions/:key | 无 | {state:accepted,runId}或{state:not_found} | 会话owner；用于未知受理的一次核对 |
 | GET | /api/runs/:id | 无 | {run:{id,conversationId,status,seq,error},messages} | run所属会话owner；不返回Manifest |
+| POST | /api/runs/:id/evidence/verify | {} | {sources} | run所属owner；仅completed；同run并发合并；核验同版本已存原文，不重答 |
 | POST | /api/runs/:id/cancel | 客户端发送{}；服务端不读取正文 | {run} | run所属会话owner；仅running可取消 |
 
-当前开发服务只接受本机localhost/127.0.0.1及匹配的Origin；静态资源为显式白名单。JSON写入按Content-Type/大小校验，cancel请求不使用正文。owner来自服务端随机生成、HttpOnly/SameSite=Strict、30天有效的xiaoan_owner cookie，SQLite操作按所属会话校验；跨owner与不存在统一404。它是浏览器持有的隔离凭证，不是登录、账号或企业权限体系；丢失cookie没有账号找回入口。凭据留服务端，公共API不返回Manifest，普通资源列表不含text；已采用引用的片段/相邻/父段可由其owner阅读，小资料可能包含完整原文。证据：[src/server/http.mjs:73](../src/server/http.mjs#L73)。
+当前开发服务只接受本机localhost/127.0.0.1及匹配的Origin；静态资源为显式白名单。JSON写入按Content-Type/大小校验，cancel请求不使用正文。owner来自服务端随机生成、HttpOnly/SameSite=Strict、30天有效的xiaoan_owner cookie，SQLite操作按所属会话校验；跨owner与不存在统一404。它是浏览器持有的隔离凭证，不是登录、账号或企业权限体系；丢失cookie没有账号找回入口。凭据留服务端，公共API不返回Manifest，普通资源列表不含text；已采用引用的片段/相邻/父段可由其owner阅读，小资料可能包含完整原文。证据：[src/server/http.mjs:74](../src/server/http.mjs#L74)。
 
 流为同一次POST的text/event-stream，事件封套type/runId/seq/payload；连接内seq从1递增，与run持久seq分开。15秒心跳是注释，不伪造进度；EOF本身不构成answer_done。提供器须确认其业务完成（当前文本适配以[DONE]收口），截断按协议失败处理。
 
@@ -137,8 +139,8 @@ stateDiagram-v2
 
 - HTTP接收TXT/Markdown文本，服务端以UTF-8字节数限制为2097152（2MiB），每会话最多20份活动资料；浏览器可将带BOM的UTF-16转成文本再上传，仍受转换后字节限制。PDF、扫描OCR、图片判断未接入。上传绑定发起会话；解绑只影响后续新轮，旧资源版本和引用不改写。
 - 小文档检索由documents模块按真实标题边界和长度分片、中文重叠双字/英文词评分取候选；可加配置的外部检索，未配置时仍可用上传资料。没有向量数据库或无限文档支持承诺；历史/资料实际输入预算按LIMITS处理。
-- 仅正文实际出现的编号才形成采用来源。模型给出的完整引文必须是该候选原文中至少8字符的逐字子串，才标verified；支持同来源多条逐字依据。verified只证明字面包含，不自动证明推理充分、规程有效或已由领域人员复核。未匹配标unverifiable，不臆造红色依据。
-- 本地章节/条款来自实际标题；外部源只透传可靠的locator/versionKnown。上下文或父段不包含实际候选text时，阅读context退回text、父段留空；本地整章父段超过12000字符时也不伪称完整。页面缺页码/章条款/版本时明确未知，不能补索引。证据：[src/server/documents.mjs:52](../src/server/documents.mjs#L52)。
+- 仅正文实际出现的编号才形成采用来源。模型给出的完整引文必须是该候选原文中至少8字符的逐字子串（仅允许忽略排版空白后映射回实际原文），才标verified；支持同来源多条逐字依据。verified只证明字面包含，不自动证明推理充分、规程有效或已由领域人员复核。未匹配标unverifiable，不臆造红色依据。历史引用打开时可按原run重新核验，只更改引用依据，不改回答/原文版本/建议；引用编号沿用正文实际ID，不连续重排。原文阅读将标准Markdown与保留边界的折叠表格排成真实行列，保持空单元格、数值及原文高亮偏移；所有外来HTML按文本转义。
+- 本地章节/条款来自实际标题；外部源只透传可靠的locator/versionKnown。上下文或父段不包含实际候选text时，阅读context退回text、父段留空；本地整章父段超过12000字符时也不伪称完整。页面缺页码/章条款/版本时明确未知，不能补索引。证据：[src/server/documents.mjs:75](../src/server/documents.mjs#L75)。
 - 本次未联网搜索：来源分上传资料、知识库、混合或模型通识；检索故障与空结果区分。正文末尾给真实来源说明，不因知识库无命中一律拒答，也不把模型知识标成网络搜索。
 - 正文真实流式生成后，附属metadata缺失、建议无效或引用未逐字匹配时，最多在本请求内补取一次附属信息，12秒保护上限；不重新回答、不建立后台任务，页面显示正在核验。原已匹配引文保留，只合并新的逐字有效依据；补验异常保正文。主答案随后completed，建议作为附属状态保存。恰好3条非空、互不重复且不同于当前问题的建议才成功；仍不合格时只标建议失败，不反改主答案。格式校验不证明语义相关性，真实模型样本仍需人工验收。12秒是内部预算，不是测得的SLO。
 

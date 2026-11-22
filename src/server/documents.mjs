@@ -49,17 +49,41 @@ export function retrieveUploads(resources, question, history = []) {
   return candidates.sort((a, b) => b.score - a.score).slice(0, 6);
 }
 
+export function locateQuote(text, quote) {
+  const exact = text.indexOf(quote);
+  if (exact >= 0) return {text: quote, start: exact, end: exact + quote.length};
+  const normalize = input => {
+    const chars = [], positions = [];
+    for (let index = 0; index < input.length; index++) {
+      if (/\s/.test(input[index])) {
+        let end = index + 1;
+        while (end < input.length && /\s/.test(input[end])) end++;
+        // Whitespace between two numbers can separate distinct values.
+        if (/\d/.test(input[index-1] ?? '') && /\d/.test(input[end] ?? '')) { chars.push(' '); positions.push(index); }
+        index = end - 1;
+      } else { chars.push(input[index]); positions.push(index); }
+    }
+    return {text: chars.join(''), positions};
+  };
+  const compact = normalize(text), target = normalize(quote).text;
+  if (target.length < 8) return null;
+  const at = compact.text.indexOf(target);
+  if (at < 0) return null;
+  const start = compact.positions[at], end = compact.positions[at + target.length - 1] + 1;
+  return {text: text.slice(start, end), start, end};
+}
 export function verifyEvidence(candidates, body, metadata) {
   const cited = new Set([...body.matchAll(/\[(\d+)\]/g)].map(match => match[1]));
   const claims = Array.isArray(metadata?.evidence) ? metadata.evidence : [];
   return candidates.flatMap((source, index) => {
-    const id = String(index + 1);
+    const id = String(source.citationId ?? index + 1);
     if (!cited.has(id)) return [];
-    const matched = [...new Set(claims.filter(claim => String(claim?.source) === id && typeof claim.quote === 'string' && claim.quote.length >= 8 && source.text.includes(claim.quote)).map(claim => claim.quote))].slice(0, 12);
-    const quote = matched[0] ?? '';
+    const matches = claims.filter(claim => String(claim?.source) === id && typeof claim.quote === 'string' && claim.quote.length >= 8).map(claim => locateQuote(source.text, claim.quote)).filter(Boolean);
+    const matched = [...new Map(matches.map(match => [match.start + ':' + match.end, match])).values()].slice(0, 12);
+    const quote = matched[0]?.text ?? '';
     return [{id, name: source.title, sourceId: source.sourceId, version: source.sourceVersion, versionKnown: source.versionKnown,
       location: source.locator ?? {}, text: source.text, context: source.context?.includes(source.text) ? source.context : source.text, parentText: source.parentText?.includes(source.text) ? source.parentText : '',
-      quote, quotes: matched.map(text => ({text, start: source.text.indexOf(text), end: source.text.indexOf(text) + text.length})), verification: quote ? 'verified' : 'unverifiable', origin: source.origin ?? 'knowledge'}];
+      quote, quotes: matched, verification: quote ? 'verified' : 'unverifiable', origin: source.origin ?? 'knowledge'}];
   });
 }
 

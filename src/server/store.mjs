@@ -221,6 +221,16 @@ export function createStore({filename, now = () => new Date().toISOString(), id 
         execute('UPDATE conversations SET active_run_id=NULL,updated_at=? WHERE id=? AND active_run_id=?', stamp(), run.conversationId, run.id);
       });
     },
+    setEvidence(owner, runId, sources) {
+      return transaction(() => {
+        const run = getRun(owner, runId);
+        if (run.status !== 'completed') return {run, changed: false};
+        if (sources.length !== run.sources.length || sources.some((source, index) => source.id !== run.sources[index].id || source.text !== run.sources[index].text || source.version !== run.sources[index].version)) return invalid();
+        execute("UPDATE messages SET sources_json=? WHERE run_id=? AND role='assistant'", json(sources), runId);
+        execute('UPDATE runs SET seq=seq+1,updated_at=? WHERE id=?', stamp(), runId);
+        return {run: getRun(owner, runId), changed: true};
+      });
+    },
     setSuggestions(owner, runId, {suggestions = [], status = 'ready'} = {}) {
       if (!Array.isArray(suggestions) || !['pending','ready','failed','unavailable'].includes(status)) return invalid();
       return transaction(() => {

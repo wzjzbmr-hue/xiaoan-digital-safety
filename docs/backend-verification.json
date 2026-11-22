@@ -1,33 +1,34 @@
 {
   "version": "S1-actual-1",
-  "recordedAt": "2026-11-22T11:22:45.304Z",
+  "recordedAt": "2026-11-22T12:58:13.433Z",
   "branch": "feature/s1-real-conversation",
   "uiBaseline": "93b92b1",
   "stage": "S1 first working increment",
   "fullS1Passed": false,
   "userAcceptance": "pending for real backend",
-  "contractDigest": "a71d657d9a4e3db75a4e9a36ffff071276fbd8d80a9ee1fc714dae5c834b0f7b",
+  "contractDigest": "4c1d6c52c239b27f15bbd89f11f4f1e2c2bcded36c18ac08281dd1933d580ca7",
   "tests": {
     "node": {
       "command": "node --test --test-reporter=tap tests/*.test.mjs",
       "file": "test-results/s1-node.tap",
-      "sha256": "2dee3b3362faa597c8b6b08ee163a623738a1de3be2cbb6cb44d7a7b0d4d50d6",
-      "total": 130,
-      "passed": 130,
+      "sha256": "459ef06222793c7e10d7a1cd76f0a0172ed1c909c6044598495152b1ebc5028f",
+      "total": 134,
+      "passed": 134,
       "failed": 0,
       "kind": "F/L: synthetic provider, real localhost HTTP/SQLite"
     },
     "browser": {
       "file": "test-results/backend-ui/browser-qa.json",
-      "sha256": "fda8e05c4c3677017484c14c4705ca04a498f72ecfa2bf53aa64ab467b4ecbf8",
+      "sha256": "1f5d63175693c61eda3753afc7b49413187c3123a3a60fc4f719e2329c59d4a4",
       "checks": 35,
       "passed": 35,
       "failed": 0,
       "kind": "S1 actual browser + real local HTTP/persistence; isolated test provider only, no cloud validation",
       "clientSourceSnapshot": {
-        "app/app.css": "603577c9808239f07805f78d17fca8823deebc1bb0333e66539d3da415669729",
-        "app/app.mjs": "9b58fd0d69f16d2e42dad5f1fd0136a16137a88af42e65ce3cdc2c1543259113",
+        "app/app.css": "c62a8a65f31e8261a6527a435caf8269d33aafe9a42857f8b3fe94ae9cebb267",
+        "app/app.mjs": "42beea696e125b84528a41fbdf8f6315e6c71935572d02367c43f4a44d6c4f89",
         "app/index.html": "790ccb20b697808636e396236ebeac13dee73e767aad04f668b91b216ead5225",
+        "app/source-reader.mjs": "53375db5689b4763e3551601826b65522b08698fe241d99ba89a4a0bd352bca1",
         "design/styles.css": "f45241f0cc0da469547c42ef4eb2f230acb2b0be2eee8a893506aafcdd39d004"
       },
       "command": "node tests/backend_fixture.mjs; python tests/backend_browser_qa.py (separate terminals, isolated testMode only)"
@@ -80,13 +81,17 @@
           "errorCodes": []
         }
       ],
-      "command": "python tests/live_s1.py --allow-live --base-url http://127.0.0.1:4384"
+      "command": "python tests/live_s1.py --allow-live --base-url http://127.0.0.1:4384",
+      "currentSourceCertified": false,
+      "note": "Historical 15-check sample before citation/table fix; current real-user historical source verified separately below."
     },
     "models": {
       "file": "test-results/backend-models/render-check.json",
       "sha256": "24395ca0ff815e6fca1b73796b710a433a358bfc519700e6594a4d7fe98a6d3f",
       "rendered": 4,
-      "kind": "offline Mermaid rendering; not behavior acceptance"
+      "kind": "offline Mermaid rendering; not behavior acceptance",
+      "currentSourceCertified": false,
+      "note": "Prior render check; models regenerated for new historical evidence route, not rerendered in this increment."
     }
   },
   "candidate": {
@@ -107,7 +112,8 @@
       "src/server/providers.mjs": "ab1dc89cc6e46bf0c0e569f9c58e62760dbccdf6fae9b85ea233248b7e2bd266",
       "src/server/store.mjs": "c64c19bae6f4234254f9811d2c1560fd5e1436dd8af9d5fbe9277b78149c6185"
     },
-    "keyPolicy": "API credentials remain in existing server configuration; never copied to local environment or Git"
+    "keyPolicy": "API credentials remain in existing server configuration; never copied to local environment or Git",
+    "note": "Updated isolated candidate app/server for citation fix; prior candidate runtime hashes are historical."
   },
   "historicalFailure": {
     "file": "test-results/live-s1-before-metadata-recovery.json",
@@ -124,7 +130,8 @@
     "Normal generation uses SSE, no ready polling, replay route, voiceprint or avatar requirement",
     "Real RAG sample still has unverified adopted sources: shown as unverified; current interface lacks reliable parent document/version fields",
     "All 12 isolated runtime files were compared to local source hashes",
-    "Desktop/390px and source-reader synthetic captures visually inspected"
+    "Desktop/390px and source-reader synthetic captures visually inspected",
+    "Historical source recheck validates only original stored content, ignoring layout whitespace; no paraphrase or invented basis is highlighted. Markdown and flattened table rows use safe text-cell rendering."
   ],
   "notVerified": [
     "Domain-expert review of answer/citation sufficiency and suggestion relevance",
@@ -135,20 +142,21 @@
     "Enterprise WeChat compatibility, authentication for public delivery, production deploy/rollback"
   ],
   "sourceSnapshot": {
-    "app/app.css": "603577c9808239f07805f78d17fca8823deebc1bb0333e66539d3da415669729",
-    "app/app.mjs": "9b58fd0d69f16d2e42dad5f1fd0136a16137a88af42e65ce3cdc2c1543259113",
+    "app/app.css": "c62a8a65f31e8261a6527a435caf8269d33aafe9a42857f8b3fe94ae9cebb267",
+    "app/app.mjs": "42beea696e125b84528a41fbdf8f6315e6c71935572d02367c43f4a44d6c4f89",
     "app/index.html": "790ccb20b697808636e396236ebeac13dee73e767aad04f668b91b216ead5225",
+    "app/source-reader.mjs": "53375db5689b4763e3551601826b65522b08698fe241d99ba89a4a0bd352bca1",
     "design/styles.css": "f45241f0cc0da469547c42ef4eb2f230acb2b0be2eee8a893506aafcdd39d004",
     "src/server/answer-stream.mjs": "19ff9cb8153e60181a52fb45b89afe53f7b428d1d57780a77218847a475d054f",
     "src/server/contracts.mjs": "9611c9728f90ab15bb84d96fe60034def24ec1441b03c540f39f1d811eee0988",
-    "src/server/conversation-service.mjs": "029eb4a74a34b8b5cac591fbe6db06a337990f9d24edfc57cbbb77bcd4b9b146",
+    "src/server/conversation-service.mjs": "f3a6acbe56d8ed4c28f991e4348075349283e80008e970187eae06d854d102bd",
     "src/server/diagnostics.mjs": "68ff7d13b04afde33143f8dc5f9b740d1271e53c53728d44e57c51f4da757ec5",
-    "src/server/documents.mjs": "64041041f582b37e2fb709f6c29001e176b1d9decb2c50a01de99e928ea0e1cf",
-    "src/server/http.mjs": "e6a5f77812e73e0c8bd7ebceffbafa859ba3ab7f1e7d36c8c3e868103c1532a0",
+    "src/server/documents.mjs": "5f77ae9e60883beb669a6c4515ecd0c9d3808864e6b22c55b987fc519351a307",
+    "src/server/http.mjs": "356b2663af98bfa179cb3ccb855714ddf7caa242f00282590cdd7d55befdccce",
     "src/server/providers.mjs": "ab1dc89cc6e46bf0c0e569f9c58e62760dbccdf6fae9b85ea233248b7e2bd266",
-    "src/server/store.mjs": "c64c19bae6f4234254f9811d2c1560fd5e1436dd8af9d5fbe9277b78149c6185",
-    "tools/backend-models.mjs": "6272a2afc7d39256abe9334c60b0d398a6247318d694676fe72fc3cbd72d46a4",
-    "tests/backend.test.mjs": "f4695e1dd9f564961be7e286e6cd5e88d5aa0b6bdb856515affcd36615fdfe41",
+    "src/server/store.mjs": "962d5de1b8894d131791c9c11f13a99a80719989d8a6145ba6124bf20aa4a383",
+    "tools/backend-models.mjs": "e4a59c7fc21b76578768f8d0a5d4afa74e1c540cab3a7d80563a6519b7a0ac57",
+    "tests/backend.test.mjs": "597f93a43d9c76db1622ef0618f341da3c0f89945ebe867498066a71100a86a0",
     "tests/backend_browser_qa.py": "c6e27f50a3977275b22ac0eeaff7ef14b5aa7c9c4b4e36b24213caf24448c3ae",
     "tests/backend_fixture.mjs": "c46bc1046cc27237915f84800b08b1c7d66775a92f388274f085f3665e42ffeb",
     "tests/browser_qa.py": "bf186e44f4645fe7e852b9b2453c10c2f1080d18d8166c8b1e5f522296ec67e9",
@@ -158,6 +166,7 @@
     "tests/preview-boundary.test.mjs": "066e659b3f9cbfd6c2aebb8d2b3b4eabf818c4ea47eb0ab2cfa911760da7159d",
     "tests/providers.test.mjs": "8a2ebdcc7d4d0a1d912a40b5d88dc7cf2440219f751992b6bee76d51f0db4414",
     "tests/render.test.mjs": "c8564a8600dd4550197a7b47c443db3576f0eea89e3b1196e20e7f396cabdc18",
+    "tests/source-reader.test.mjs": "5d1dada1231a3f4dfb2a0ccb831efce4a9999ea704e87f04d073037dec756aa4",
     "tests/store.test.mjs": "95c9ec921abee59fa6e5e4556bf06111f86b07dfd30d5d334b3eafb98e9f8ee8",
     "tests/voice-preview.test.mjs": "622504bf8b43fa0bc16610f275df5ca85a55e9bdf1b22da2399b1a527e3be274",
     "tests/voice-state.test.mjs": "9e9a8dc89fa3b8f241fad0afe6f1eb1a16072257fd72710e933c04941452ebfa",
@@ -175,5 +184,19 @@
     "runtimeDependencies": 0,
     "reusedStyle": "design/styles.css",
     "note": "Line count records scope, not a quality target; generated models and tests excluded."
+  },
+  "currentCitationFix": {
+    "kind": "P: observed in user existing browser conversation, not a new generated answer",
+    "tableRendered": true,
+    "columns": 4,
+    "redMarks": 5,
+    "sparseCitationIdsPreserved": [
+      "1",
+      "3",
+      "4"
+    ],
+    "answerRegenerated": false,
+    "originalSourceVersionsPreserved": true,
+    "semanticSafetyCertification": false
   }
 }
