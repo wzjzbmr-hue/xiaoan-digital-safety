@@ -5,7 +5,7 @@
   "branch": "design/s0-workspace",
   "previousUiCommit": "3955783",
   "initialMainCommit": "bd12bde",
-  "userAcceptance": "pending",
+  "userAcceptance": "accepted-current-ui-preview",
   "tests": {
     "node": {
       "command": "npm test",
@@ -124,5 +124,11 @@
     "tools/model-docs.mjs": "3ba339526d3427c3878c97fc35bca31a120c39ca10d4bd7f25df0588340c0abe",
     "tools/preview.mjs": "3f1c3cfc42f0bef310d990b79f9305fb37b6a2f763f7244c9ff9d9c615fd0344",
     "tools/state-review.mjs": "94375c83bc0ba231797573140b3472e48ec9f307255096e9cc132ea3735ca4cd"
+  },
+  "userAcceptanceDetails": {
+    "date": "2026-11-22",
+    "uiCommit": "5a160d2",
+    "scope": "User approved the current UI preview and requested Git save; not acceptance of every interaction scenario or real external service behavior.",
+    "userStatement": "好的 这一版我认为是不错的 git保存一下"
   }
 }
