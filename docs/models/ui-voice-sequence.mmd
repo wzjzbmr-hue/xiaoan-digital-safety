@@ -1,0 +1,19 @@
+sequenceDiagram
+  autonumber
+  participant User as 操作者
+  participant Driver as design预演控制
+  participant State as workspace与voice状态
+  participant Intent as 本地意图分流
+  User->>Driver: 预演自由句子
+  Driver->>State: ASR_START 当前session与新utt
+  Driver->>State: ASR_PARTIAL revision递增
+  State-->>Driver: 字幕整句替换 无业务提交
+  Driver->>State: ASR_FINAL 再CONSUME一次
+  State-->>Driver: 当前final已消费
+  Driver->>Intent: 只解析已消费的final
+  alt 打开或退出BI
+    Intent->>State: SET_DASHBOARD_CONTEXT或CLOSE_DASHBOARD
+  else 普通问题
+    Intent->>State: SUBMIT 新的预览run
+  end
+  State-->>User: 同会话视图与字幕 仍无真实声音

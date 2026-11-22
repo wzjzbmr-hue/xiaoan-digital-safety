@@ -1,19 +1,42 @@
 {
-  "version": "S0-UI-1",
+  "version": "S0-UI-2",
   "scope": "actual_design_preview_only",
   "storage": "browser_memory_only",
   "sourceDigests": {
-    "src/ui/workspace.mjs": "91294c94ebcce803a37ea0e15bc0d81885d6c3541b960b2f246c8538d340efe2",
-    "design/app.mjs": "7a2b7168406d061cff386a49a3ccfc395abd3662c231037605fb495dd11c586b",
-    "design/render.mjs": "24e4417fa08e8f671dc492f138c89a7507a80f15d52c6713972787a6fad36a58",
-    "design/navigation.mjs": "8fea33a5a6628ca023c1e17fc5ba60d1ae56da6c85ebd95f65a7fcc7d1196992"
+    "src/ui/workspace.mjs": "73651e1e1b1a81f69d9c5d87ea3090d343720fabe36d5b8d7b42d0548f136bc3",
+    "src/ui/voice-state.mjs": "c1e2ca0893ecb62ae0f1d27a40d1ea7ba8ce1380d37f681535e01ddbdc8aff6e",
+    "design/app.mjs": "a997e6e12321d59e5ae8e2d410603eb672791ddd5195a292cd69e618d4c92f10",
+    "design/render.mjs": "d490142b8fd261ae008466ec3e2ac5dfc49b7005d52eba6381a78b33b088e77c",
+    "design/navigation.mjs": "90f916d5583eb1cd25da9ca18781b133c4ed1032238b251459d9e9468a5e20d0",
+    "design/voice-preview.mjs": "6a52c3162d39c6a586dd9937f0897d032fe389fde58fe530e95ec0de672b4d8b",
+    "design/voice-render.mjs": "08a62dcb8cd76dbcd67947781522a8e75d32f4aaee2114e03f6ee5dd9749ec3c",
+    "design/voice.css": "1d61cab7f26cdfd77f408c93ccf83ee965cebf9367807cdb9ed91ec9fcbf752f",
+    "design/fixtures.mjs": "5ab48747d1ffd0eb66040ef095ca7faa3be360735c59eb592af14232c79a55f7"
   },
+  "generatedArtifacts": [
+    "docs/interaction.md",
+    "docs/voice-interaction.md",
+    "docs/ui-contract.json",
+    "docs/models/ui-navigation.mmd",
+    "docs/models/ui-answer-state.mmd",
+    "docs/models/ui-voice-history.mmd",
+    "docs/models/ui-voice-activity.mmd",
+    "docs/models/ui-asr-state.mmd",
+    "docs/models/ui-output-state.mmd",
+    "docs/models/ui-voice-sequence.mmd"
+  ],
   "views": [
     {
       "id": "workspace",
       "label": "工作台",
       "effect": "当前会话的输入、资料、消息及来源详情",
       "requirement": "R01/R03/R05"
+    },
+    {
+      "id": "voice",
+      "label": "全屏语音舞台",
+      "effect": "同会话人物/BI舞台、修订字幕与独立历史回放预览",
+      "requirement": "R01/R07/R08/R10"
     },
     {
       "id": "dashboard",
@@ -81,8 +104,8 @@
     },
     {
       "id": "start-voice",
-      "label": "开始语音预览",
-      "effect": "当前会话展开预览，不申请真实麦克风",
+      "label": "进入全屏语音预览",
+      "effect": "当前会话打开语音舞台，不申请真实麦克风",
       "guard": "S0仅设计预览",
       "requirement": "R07/R12/R13"
     },
@@ -192,6 +215,69 @@
       "requirement": "R14/R16"
     },
     {
+      "id": "voice-fullscreen",
+      "label": "返回语音舞台",
+      "effect": "只切回全屏语音呈现，不重建session或重跑问题",
+      "guard": "语音会话活动",
+      "requirement": "R01/R07"
+    },
+    {
+      "id": "close-dashboard",
+      "label": "退出看板",
+      "effect": "返回活动语音舞台或工作台，保留ASR与BI上下文",
+      "guard": "看板打开",
+      "requirement": "R01/R10"
+    },
+    {
+      "id": "voice-history",
+      "label": "字幕与历史",
+      "effect": "打开同会话历史，查看图表与原文后可返回",
+      "guard": "当前会话存在",
+      "requirement": "R01/R05"
+    },
+    {
+      "id": "play-output",
+      "label": "字幕回放预览",
+      "effect": "独立timeline呈现已完成真实消息，不新建问答；S0无声音",
+      "guard": "语音活动且当前会话completed assistant，新的playbackId",
+      "requirement": "R01/R08/R14"
+    },
+    {
+      "id": "pause-output",
+      "label": "暂停字幕",
+      "effect": "保留当前timeline与offset",
+      "guard": "当前输出playing",
+      "requirement": "R08/R09"
+    },
+    {
+      "id": "resume-output",
+      "label": "继续字幕",
+      "effect": "继续同一timeline，不重跑问题",
+      "guard": "当前输出paused",
+      "requirement": "R08"
+    },
+    {
+      "id": "stop-output",
+      "label": "停止字幕",
+      "effect": "中断当前timeline并隔离迟到tick",
+      "guard": "输出playing或paused",
+      "requirement": "R09"
+    },
+    {
+      "id": "interrupt-voice",
+      "label": "插话",
+      "effect": "根侧停止旧回答/字幕，保留新识别语句归属",
+      "guard": "语音会话活动",
+      "requirement": "R07/R09"
+    },
+    {
+      "id": "preview-utterance",
+      "label": "模拟说一句",
+      "effect": "仅design入口驱动partial/final修订，不采麦不联网",
+      "guard": "active未静音；新utteranceId，无待消费终稿",
+      "requirement": "R07/R14/R16"
+    },
+    {
       "id": "scenario",
       "label": "预览情境",
       "effect": "根侧选择normal/answer-error/media-error设计替身",
@@ -204,73 +290,127 @@
       "from": "W",
       "to": "B",
       "command": "NAVIGATE",
-      "label": "打开BI"
+      "label": "点击打开BI",
+      "group": "main"
     },
     {
       "from": "B",
       "to": "W",
-      "command": "NAVIGATE",
-      "label": "返回工作台"
+      "command": "CLOSE_DASHBOARD",
+      "label": "无语音退出BI",
+      "group": "main"
     },
     {
       "from": "W",
       "to": "V",
       "command": "START_VOICE",
-      "label": "开始语音预览"
+      "label": "一键全屏语音预览",
+      "group": "main"
     },
     {
       "from": "V",
       "to": "BV",
       "command": "NAVIGATE",
-      "label": "打开BI 不挂断"
+      "label": "打开BI 保持session",
+      "group": "main"
     },
     {
       "from": "BV",
-      "to": "E",
-      "command": "OPEN_EVIDENCE",
-      "label": "点击引用"
+      "to": "V",
+      "command": "CLOSE_DASHBOARD",
+      "label": "退出BI 底条不断",
+      "group": "main"
     },
     {
-      "from": "E",
-      "to": "BV",
-      "command": "CLOSE_OVERLAY",
-      "label": "关闭详情"
+      "from": "V",
+      "to": "CV",
+      "command": "NAVIGATE",
+      "label": "返回工作台 不挂断",
+      "group": "main"
     },
     {
-      "from": "BV",
-      "to": "C",
-      "command": "COLLAPSE_VOICE",
-      "label": "收起人物"
-    },
-    {
-      "from": "C",
-      "to": "BV",
-      "command": "COLLAPSE_VOICE",
-      "label": "展开人物"
+      "from": "CV",
+      "to": "V",
+      "command": "NAVIGATE",
+      "label": "回人物舞台 不重建session",
+      "group": "main"
     },
     {
       "from": "BV",
       "to": "N",
       "command": "REQUEST_NEW",
-      "label": "请求新会话"
+      "label": "跨会话请求",
+      "group": "main"
     },
     {
       "from": "N",
       "to": "BV",
       "command": "CANCEL_NAVIGATION",
-      "label": "取消切换"
+      "label": "留在当前会话",
+      "group": "main"
     },
     {
       "from": "N",
       "to": "W",
       "command": "CONFIRM_NAVIGATION",
-      "label": "结束语音并新建"
+      "label": "结束语音并新建",
+      "group": "main"
+    },
+    {
+      "from": "V",
+      "to": "W",
+      "command": "END_VOICE",
+      "label": "明确结束语音",
+      "group": "main"
     },
     {
       "from": "BV",
       "to": "B",
       "command": "END_VOICE",
-      "label": "结束语音 保留BI"
+      "label": "结束语音 保留BI",
+      "group": "main"
+    },
+    {
+      "from": "V",
+      "to": "H",
+      "command": "OPEN_HISTORY",
+      "label": "打开完整历史",
+      "group": "history"
+    },
+    {
+      "from": "H",
+      "to": "E",
+      "command": "OPEN_EVIDENCE",
+      "label": "查看本条原文",
+      "group": "history"
+    },
+    {
+      "from": "E",
+      "to": "H",
+      "command": "CLOSE_OVERLAY",
+      "label": "详情返回历史",
+      "group": "history"
+    },
+    {
+      "from": "H",
+      "to": "I",
+      "command": "OPEN_IMAGE",
+      "label": "查看本条图片",
+      "group": "history"
+    },
+    {
+      "from": "I",
+      "to": "H",
+      "command": "CLOSE_OVERLAY",
+      "label": "图片返回历史",
+      "group": "history"
+    },
+    {
+      "from": "H",
+      "to": "V",
+      "command": "CLOSE_OVERLAY",
+      "label": "历史返回语音舞台",
+      "group": "history"
     }
   ],
   "previewStateShape": {
@@ -357,6 +497,9 @@
                         "type": "array",
                         "itemExamples": []
                       },
+                      "chart": {
+                        "type": "null"
+                      },
                       "kind": {
                         "type": "string"
                       },
@@ -381,6 +524,9 @@
                           },
                           "dashboardUnit": {
                             "type": "string"
+                          },
+                          "dashboardSnapshot": {
+                            "type": "null"
                           }
                         }
                       }
@@ -431,10 +577,16 @@
                       },
                       "dashboardUnit": {
                         "type": "string"
+                      },
+                      "dashboardSnapshot": {
+                        "type": "null"
                       }
                     }
                   }
                 }
+              },
+              "dashboardContext": {
+                "type": "null"
               }
             }
           }
@@ -454,6 +606,50 @@
           },
           "mode": {
             "type": "string"
+          },
+          "sessionId": {
+            "type": "null"
+          },
+          "seenUtteranceIds": {
+            "type": "array",
+            "itemExamples": []
+          },
+          "asr": {
+            "type": "object",
+            "fields": {
+              "utteranceId": {
+                "type": "null"
+              },
+              "revision": {
+                "type": "number"
+              },
+              "text": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "consumed": {
+                "type": "boolean"
+              }
+            }
+          },
+          "output": {
+            "type": "object",
+            "fields": {
+              "messageId": {
+                "type": "null"
+              },
+              "playbackId": {
+                "type": "null"
+              },
+              "status": {
+                "type": "string"
+              },
+              "offset": {
+                "type": "number"
+              }
+            }
           }
         }
       },
@@ -479,6 +675,2198 @@
     "stopped",
     "failed"
   ],
+  "voice": {
+    "commands": [
+      "START_VOICE",
+      "END_VOICE",
+      "TOGGLE_MIC",
+      "COLLAPSE_VOICE",
+      "ASR_START",
+      "ASR_PARTIAL",
+      "ASR_FINAL",
+      "ASR_CONSUME",
+      "ASR_CANCEL",
+      "PLAY_OUTPUT",
+      "PAUSE_OUTPUT",
+      "RESUME_OUTPUT",
+      "STOP_OUTPUT",
+      "OUTPUT_TICK"
+    ],
+    "asrStatuses": [
+      "idle",
+      "partial",
+      "final",
+      "cancelled"
+    ],
+    "outputStatuses": [
+      "idle",
+      "playing",
+      "paused",
+      "completed",
+      "interrupted"
+    ],
+    "observedTransitions": [
+      {
+        "id": "ASR-01",
+        "domain": "asr",
+        "command": "ASR_START",
+        "condition": "活动、未静音、当前session、新且未见过的utt；没有待消费终稿",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-1",
+            "revision": 0,
+            "text": "",
+            "status": "partial",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "ASR-02",
+        "domain": "asr",
+        "command": "ASR_PARTIAL",
+        "condition": "当前utt，整数revision严格递增；只修订字幕",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-1",
+            "revision": 0,
+            "text": "",
+            "status": "partial",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-1",
+            "revision": 1,
+            "text": "打开",
+            "status": "partial",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "ASR-03",
+        "domain": "asr",
+        "command": "ASR_PARTIAL",
+        "condition": "整句替换而非追加；partial即使已像指令也不触发BI",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-1",
+            "revision": 1,
+            "text": "打开",
+            "status": "partial",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-1",
+            "revision": 2,
+            "text": "打开BI看板",
+            "status": "partial",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "ASR-04",
+        "domain": "asr",
+        "command": "ASR_PARTIAL",
+        "condition": "较旧revision拒绝",
+        "changed": false,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-1",
+            "revision": 2,
+            "text": "打开BI看板",
+            "status": "partial",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-1",
+            "revision": 2,
+            "text": "打开BI看板",
+            "status": "partial",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "ASR-05",
+        "domain": "asr",
+        "command": "ASR_FINAL",
+        "condition": "当前utt的final revision可等于最新partial；只形成终稿",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-1",
+            "revision": 2,
+            "text": "打开BI看板",
+            "status": "partial",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-1",
+            "revision": 2,
+            "text": "打开BI看板",
+            "status": "final",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "ASR-06",
+        "domain": "asr",
+        "command": "ASR_START",
+        "condition": "前句final未消费，禁止新START静默覆盖",
+        "changed": false,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-1",
+            "revision": 2,
+            "text": "打开BI看板",
+            "status": "final",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-1",
+            "revision": 2,
+            "text": "打开BI看板",
+            "status": "final",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "ASR-07",
+        "domain": "asr",
+        "command": "ASR_CONSUME",
+        "condition": "当前session/utt、final且尚未消费；只成功一次",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-1",
+            "revision": 2,
+            "text": "打开BI看板",
+            "status": "final",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-1",
+            "revision": 2,
+            "text": "打开BI看板",
+            "status": "final",
+            "consumed": true
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "ASR-08",
+        "domain": "asr",
+        "command": "ASR_CONSUME",
+        "condition": "重复消费拒绝",
+        "changed": false,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-1",
+            "revision": 2,
+            "text": "打开BI看板",
+            "status": "final",
+            "consumed": true
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-1",
+            "revision": 2,
+            "text": "打开BI看板",
+            "status": "final",
+            "consumed": true
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "ASR-09",
+        "domain": "asr",
+        "command": "ASR_START",
+        "condition": "前句已消费，新未见过utt覆盖临时槽位；旧utt不再当前",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-1",
+            "revision": 2,
+            "text": "打开BI看板",
+            "status": "final",
+            "consumed": true
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-2",
+            "revision": 0,
+            "text": "",
+            "status": "partial",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "ASR-10",
+        "domain": "asr",
+        "command": "ASR_FINAL",
+        "condition": "旧utt终稿不能改新utt",
+        "changed": false,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-2",
+            "revision": 0,
+            "text": "",
+            "status": "partial",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-2",
+            "revision": 0,
+            "text": "",
+            "status": "partial",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "ASR-11",
+        "domain": "asr",
+        "command": "ASR_START",
+        "condition": "seenUtteranceIds阻止迟到旧START复活",
+        "changed": false,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-2",
+            "revision": 0,
+            "text": "",
+            "status": "partial",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-2",
+            "revision": 0,
+            "text": "",
+            "status": "partial",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "ASR-12",
+        "domain": "asr",
+        "command": "TOGGLE_MIC",
+        "condition": "静音取消当前partial，不取消已受理业务",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-2",
+            "revision": 0,
+            "text": "",
+            "status": "partial",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": true,
+          "asr": {
+            "utteranceId": "utt-2",
+            "revision": 0,
+            "text": "",
+            "status": "cancelled",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "ASR-13",
+        "domain": "asr",
+        "command": "ASR_START",
+        "condition": "静音期间不接新句",
+        "changed": false,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": true,
+          "asr": {
+            "utteranceId": "utt-2",
+            "revision": 0,
+            "text": "",
+            "status": "cancelled",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": true,
+          "asr": {
+            "utteranceId": "utt-2",
+            "revision": 0,
+            "text": "",
+            "status": "cancelled",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "ASR-14",
+        "domain": "asr",
+        "command": "ASR_START",
+        "condition": "重新开麦后仅新utt可开始",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-2",
+            "revision": 0,
+            "text": "",
+            "status": "cancelled",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-3",
+            "revision": 0,
+            "text": "",
+            "status": "partial",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "ASR-15",
+        "domain": "asr",
+        "command": "ASR_CANCEL",
+        "condition": "未消费final可明确取消",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-3",
+            "revision": 1,
+            "text": "请再说明",
+            "status": "final",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-3",
+            "revision": 1,
+            "text": "请再说明",
+            "status": "cancelled",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "ASR-16",
+        "domain": "asr",
+        "command": "END_VOICE",
+        "condition": "结束清session/seen，当前partial取消，后续回调无效",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-1",
+            "revision": 2,
+            "text": "打开BI看板",
+            "status": "partial",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        },
+        "after": {
+          "view": "workspace",
+          "currentId": "c-1",
+          "active": false,
+          "sessionId": null,
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-1",
+            "revision": 2,
+            "text": "打开BI看板",
+            "status": "cancelled",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "ASR-17",
+        "domain": "asr",
+        "command": "ASR_FINAL",
+        "condition": "活动session已无，拒绝旧final",
+        "changed": false,
+        "before": {
+          "view": "workspace",
+          "currentId": "c-1",
+          "active": false,
+          "sessionId": null,
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-1",
+            "revision": 2,
+            "text": "打开BI看板",
+            "status": "cancelled",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        },
+        "after": {
+          "view": "workspace",
+          "currentId": "c-1",
+          "active": false,
+          "sessionId": null,
+          "muted": false,
+          "asr": {
+            "utteranceId": "utt-1",
+            "revision": 2,
+            "text": "打开BI看板",
+            "status": "cancelled",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "ASR-18",
+        "domain": "asr",
+        "command": "ASR_CONSUME",
+        "condition": "静音不撤销此前已有终稿；消费与业务受理仍是不同事实",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": true,
+          "asr": {
+            "utteranceId": "utt-1",
+            "revision": 2,
+            "text": "终稿",
+            "status": "final",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": true,
+          "asr": {
+            "utteranceId": "utt-1",
+            "revision": 2,
+            "text": "终稿",
+            "status": "final",
+            "consumed": true
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 0,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "ASR-19",
+        "domain": "asr",
+        "command": "ASR_START",
+        "condition": "未通过START guard不停止已有voice run",
+        "changed": false,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": "run-voice-owned"
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": "run-voice-owned"
+        }
+      },
+      {
+        "id": "ASR-20",
+        "domain": "asr",
+        "command": "ASR_START",
+        "condition": "有效新句打断本语音来源旧run，保部分且不误杀新句",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": "run-voice-owned"
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "barge",
+            "revision": 0,
+            "text": "",
+            "status": "partial",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "ASR-21",
+        "domain": "asr",
+        "command": "ASR_START",
+        "condition": "独立文字run不被新ASR句连坐取消",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": "run-text-owned"
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "text-barge",
+            "revision": 0,
+            "text": "",
+            "status": "partial",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": "run-text-owned"
+        }
+      },
+      {
+        "id": "OUT-01",
+        "domain": "output",
+        "command": "PLAY_OUTPUT",
+        "condition": "仅活动语音、当前会话completed assistant、新playbackId",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-1",
+            "status": "playing",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "OUT-02",
+        "domain": "output",
+        "command": "OUTPUT_TICK",
+        "condition": "messageId+playbackId匹配、playing、有限非递减offset",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-1",
+            "status": "playing",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-1",
+            "status": "playing",
+            "offset": 2
+          },
+          "messageCount": 2,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "OUT-03",
+        "domain": "output",
+        "command": "PAUSE_OUTPUT",
+        "condition": "playing才能暂停",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-1",
+            "status": "playing",
+            "offset": 2
+          },
+          "messageCount": 2,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-1",
+            "status": "paused",
+            "offset": 2
+          },
+          "messageCount": 2,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "OUT-04",
+        "domain": "output",
+        "command": "OUTPUT_TICK",
+        "condition": "暂停期间tick不能推进",
+        "changed": false,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-1",
+            "status": "paused",
+            "offset": 2
+          },
+          "messageCount": 2,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-1",
+            "status": "paused",
+            "offset": 2
+          },
+          "messageCount": 2,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "OUT-05",
+        "domain": "output",
+        "command": "RESUME_OUTPUT",
+        "condition": "paused恢复同一字幕时间线",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-1",
+            "status": "paused",
+            "offset": 2
+          },
+          "messageCount": 2,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-1",
+            "status": "playing",
+            "offset": 2
+          },
+          "messageCount": 2,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "OUT-06",
+        "domain": "output",
+        "command": "OUTPUT_TICK",
+        "condition": "预演控制器推进到文本末尾；只表示字幕时间线结束",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-1",
+            "status": "playing",
+            "offset": 2
+          },
+          "messageCount": 2,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-1",
+            "status": "completed",
+            "offset": 6
+          },
+          "messageCount": 2,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "OUT-07",
+        "domain": "output",
+        "command": "PLAY_OUTPUT",
+        "condition": "同一完成回答重播也必须新playbackId；不新建QA",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-1",
+            "status": "completed",
+            "offset": 6
+          },
+          "messageCount": 2,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-2",
+            "status": "playing",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "OUT-08",
+        "domain": "output",
+        "command": "OUTPUT_TICK",
+        "condition": "同message的上一次播放旧tick无效",
+        "changed": false,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-2",
+            "status": "playing",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-2",
+            "status": "playing",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "OUT-09",
+        "domain": "output",
+        "command": "STOP_OUTPUT",
+        "condition": "先中断当前字幕时间线，不改回答",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-2",
+            "status": "playing",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-2",
+            "status": "interrupted",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "OUT-10",
+        "domain": "output",
+        "command": "OUTPUT_TICK",
+        "condition": "已中断时间线不复活",
+        "changed": false,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-2",
+            "status": "interrupted",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-2",
+            "status": "interrupted",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "OUT-11",
+        "domain": "output",
+        "command": "PLAY_OUTPUT",
+        "condition": "未活动时PLAY拒绝；工作台根控制器须先START",
+        "changed": false,
+        "before": {
+          "view": "workspace",
+          "currentId": "c-1",
+          "active": false,
+          "sessionId": null,
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": null
+        },
+        "after": {
+          "view": "workspace",
+          "currentId": "c-1",
+          "active": false,
+          "sessionId": null,
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "OUT-12",
+        "domain": "output",
+        "command": "PLAY_OUTPUT",
+        "condition": "用户消息不能当assistant回答播放",
+        "changed": false,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": null,
+            "playbackId": null,
+            "status": "idle",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "OUT-13",
+        "domain": "output",
+        "command": "ASR_START",
+        "condition": "有效新句先中断旧字幕，保留新utt",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-interrupt",
+            "status": "playing",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": "out-barge",
+            "revision": 0,
+            "text": "",
+            "status": "partial",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-interrupt",
+            "status": "interrupted",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": null
+        }
+      },
+      {
+        "id": "OUT-14",
+        "domain": "output",
+        "command": "SUBMIT",
+        "condition": "新的有效问题中断旧字幕；这是显式新轮而非重播副作用",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-interrupt",
+            "status": "playing",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": null
+        },
+        "after": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-interrupt",
+            "status": "interrupted",
+            "offset": 0
+          },
+          "messageCount": 4,
+          "activeRun": "run-next"
+        }
+      },
+      {
+        "id": "OUT-15",
+        "domain": "output",
+        "command": "END_VOICE",
+        "condition": "结束活动语音也释放暂停的输出",
+        "changed": true,
+        "before": {
+          "view": "voice",
+          "currentId": "c-1",
+          "active": true,
+          "sessionId": "model-session",
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-interrupt",
+            "status": "paused",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": null
+        },
+        "after": {
+          "view": "workspace",
+          "currentId": "c-1",
+          "active": false,
+          "sessionId": null,
+          "muted": false,
+          "asr": {
+            "utteranceId": null,
+            "revision": 0,
+            "text": "",
+            "status": "idle",
+            "consumed": false
+          },
+          "output": {
+            "messageId": "answer-output",
+            "playbackId": "pb-interrupt",
+            "status": "interrupted",
+            "offset": 0
+          },
+          "messageCount": 2,
+          "activeRun": null
+        }
+      }
+    ],
+    "snapshotProbes": [
+      {
+        "id": "CTX-01",
+        "command": "SET_DASHBOARD_CONTEXT",
+        "effect": "clone到当前conversation.dashboardContext"
+      },
+      {
+        "id": "CTX-02",
+        "command": "SUBMIT",
+        "effect": "本轮input.dashboardSnapshot深复制当前会话快照"
+      },
+      {
+        "id": "CTX-03",
+        "command": "SUBMIT + inputSnapshot",
+        "effect": "原问题重试沿用A快照，不被当前B覆盖"
+      },
+      {
+        "id": "CTX-04",
+        "command": "COMPLETE_ANSWER",
+        "effect": "message.chart独立clone，与原run/source保留同一历史条目"
+      },
+      {
+        "id": "CTX-05",
+        "command": "PLAY_OUTPUT",
+        "effect": "读历史回答不回滚当前BI上下文，不增加问答run"
+      },
+      {
+        "id": "CTX-06",
+        "command": "CLOSE_DASHBOARD / CONFIRM_NAVIGATION",
+        "effect": "退出BI保当前上下文；新会话的context为null，不串入旧会话"
+      }
+    ],
+    "voiceStateShape": {
+      "type": "object",
+      "fields": {
+        "active": {
+          "type": "boolean"
+        },
+        "collapsed": {
+          "type": "boolean"
+        },
+        "muted": {
+          "type": "boolean"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "seenUtteranceIds": {
+          "type": "array",
+          "itemExamples": []
+        },
+        "asr": {
+          "type": "object",
+          "fields": {
+            "utteranceId": {
+              "type": "null"
+            },
+            "revision": {
+              "type": "number"
+            },
+            "text": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "consumed": {
+              "type": "boolean"
+            }
+          }
+        },
+        "output": {
+          "type": "object",
+          "fields": {
+            "messageId": {
+              "type": "null"
+            },
+            "playbackId": {
+              "type": "null"
+            },
+            "status": {
+              "type": "string"
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "dashboardSnapshotShape": {
+      "type": "object",
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "period": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "array",
+          "itemExamples": [
+            {
+              "type": "object",
+              "fields": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "checks": {
+                  "type": "number"
+                },
+                "findings": {
+                  "type": "number"
+                },
+                "resolved": {
+                  "type": "number"
+                },
+                "pending": {
+                  "type": "number"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "fields": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "checks": {
+                  "type": "number"
+                },
+                "findings": {
+                  "type": "number"
+                },
+                "resolved": {
+                  "type": "number"
+                },
+                "pending": {
+                  "type": "number"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "fields": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "checks": {
+                  "type": "number"
+                },
+                "findings": {
+                  "type": "number"
+                },
+                "resolved": {
+                  "type": "number"
+                },
+                "pending": {
+                  "type": "number"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "fields": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "checks": {
+                  "type": "number"
+                },
+                "findings": {
+                  "type": "number"
+                },
+                "resolved": {
+                  "type": "number"
+                },
+                "pending": {
+                  "type": "number"
+                }
+              }
+            }
+          ]
+        },
+        "metrics": {
+          "type": "object",
+          "fields": {
+            "checks": {
+              "type": "number"
+            },
+            "findings": {
+              "type": "number"
+            },
+            "resolved": {
+              "type": "number"
+            },
+            "pending": {
+              "type": "number"
+            },
+            "completionRate": {
+              "type": "number"
+            }
+          }
+        },
+        "source": {
+          "type": "string"
+        }
+      }
+    },
+    "historyMessageShape": {
+      "type": "object",
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "runId": {
+          "type": "string"
+        },
+        "sources": {
+          "type": "array",
+          "itemExamples": [
+            {
+              "type": "object",
+              "fields": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "quote": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        },
+        "suggestions": {
+          "type": "array",
+          "itemExamples": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "chart": {
+          "type": "null"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "attachmentId": {
+          "type": "undefined"
+        },
+        "input": {
+          "type": "object",
+          "fields": {
+            "question": {
+              "type": "string"
+            },
+            "attachments": {
+              "type": "array",
+              "itemExamples": []
+            },
+            "kind": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "dashboardUnit": {
+              "type": "string"
+            },
+            "dashboardSnapshot": {
+              "type": "null"
+            }
+          }
+        }
+      }
+    },
+    "actualMicrophoneCapture": false,
+    "actualAudiblePlayback": false,
+    "intentBoundary": "partial never dispatches BI; only a final consumed once enters design voiceIntent",
+    "limitation": "These are executed pure UI-state examples; subtitle ticks and synthetic revisions do not prove ASR, audio, avatar or provider acceptance."
+  },
   "trueApisConnected": [],
   "productionPersistenceTables": [],
   "userAcceptance": "pending",

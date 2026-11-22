@@ -2,7 +2,7 @@
 export function installPreviewNavigation({ getState, restore }) {
   const history = window.history;
   let pendingPop = false;
-  const routeView = () => location.hash.startsWith('#/dashboard') ? 'dashboard' : 'workspace';
+  const routeView = () => location.hash.startsWith('#/dashboard') ? 'dashboard' : location.hash.startsWith('#/voice') ? 'voice' : 'workspace';
   function snapshot() {
     const state = getState();
     return { xiaoanUiDesign: true, currentId: state.currentId, view: state.view, overlay: state.overlay };
@@ -17,7 +17,7 @@ export function installPreviewNavigation({ getState, restore }) {
     if (previous?.xiaoanUiDesign && previous.currentId !== next.currentId) {
       history.replaceState(next, '', route(next)); return;
     }
-    if (previous?.xiaoanUiDesign && previous.overlay && !next.overlay && previous.view === next.view) {
+    if (previous?.xiaoanUiDesign && previous.overlay && previous.view === next.view && (!next.overlay || previous.overlay.returnTo === next.overlay.type)) {
       pendingPop = true; history.back(); return;
     }
     if (JSON.stringify(previous) !== JSON.stringify(next)) history.pushState(next, '', route(next));
@@ -28,7 +28,7 @@ export function installPreviewNavigation({ getState, restore }) {
     restore({ view: saved.view, overlay: saved.currentId === getState().currentId ? saved.overlay : null });
     history.replaceState(snapshot(), '', route(snapshot()));
   });
-  restore({ view: routeView(), overlay: null });
+  restore({ view: routeView(), overlay: null, initial: true });
   history.replaceState(snapshot(), '', route(snapshot()));
-  return { sync };
+  return { sync, replace() { history.replaceState(snapshot(), '', route(snapshot())); } };
 }

@@ -1,0 +1,8 @@
+flowchart TD
+  A[模拟输入或自由预演] --> B[ASR_START校验session与新utt]
+  B --> C[PARTIAL整句修订 不导航不提问]
+  C --> D[FINAL固定模拟终稿]
+  D --> E[CONSUME成功一次]
+  E --> F{voiceIntent语义分流}
+  F -->|进或退BI| G[更新BI视图 保session和上下文]
+  F -->|问题| H[同会话SUBMIT预览]

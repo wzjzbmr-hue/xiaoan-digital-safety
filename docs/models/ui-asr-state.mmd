@@ -1,0 +1,14 @@
+stateDiagram-v2
+  [*] --> idle
+  state "等待模拟输入" as idle
+  state "临时修订" as partial
+  state "模拟终稿" as final
+  state "本句已取消" as cancelled
+  idle --> partial: ASR_START
+  partial --> partial: ASR_PARTIAL
+  partial --> final: ASR_FINAL
+  final --> final: ASR_CONSUME
+  final --> partial: ASR_START
+  partial --> cancelled: TOGGLE_MIC / END_VOICE
+  cancelled --> partial: ASR_START
+  final --> cancelled: ASR_CANCEL

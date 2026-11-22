@@ -5,12 +5,12 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-async function files(folder) {
+async function files(folder, all = false) {
   const result = [];
   for (const entry of await readdir(folder, { withFileTypes: true })) {
     const file = path.join(folder, entry.name);
-    if (entry.isDirectory()) result.push(...await files(file));
-    else if (file.endsWith('.mjs')) result.push(file);
+    if (entry.isDirectory()) result.push(...await files(file, all));
+    else if (all || file.endsWith('.mjs')) result.push(file);
   }
   return result;
 }
@@ -41,5 +41,18 @@ for (const [file, expected] of Object.entries(verification?.sourceSnapshot ?? {}
   if (!value || createHash('sha256').update(value).digest('hex') !== expected) {
     console.error(`UI verification no longer matches source: ${file}`); failed = true;
   }
+}
+try {
+  const review = JSON.parse(await readFile(path.join(root, 'docs/state-review-model.json'), 'utf8'));
+  const names = [...await files(path.join(root, 'src'), true), ...await files(path.join(root, 'design'), true)]
+    .map(file => path.relative(root, file).split(path.sep).join('/')).sort();
+  if (JSON.stringify(names) !== JSON.stringify(Object.keys(review.sourceSnapshot).sort())) throw new Error('runtime file set changed');
+  for (const file of names) {
+    if (createHash('sha256').update(await readFile(path.join(root, file))).digest('hex') !== review.sourceSnapshot[file]) throw new Error(`outdated screenshot: ${file}`);
+  }
+  const theme = createHash('sha256').update(await readFile(path.join(root, 'docs/diagram-style.md'))).digest('hex');
+  if (theme !== review.theme.styleGuideHash) throw new Error('diagram style changed');
+} catch (error) {
+  console.error(`Screenshot state review is missing or stale: ${error.message}`); failed = true;
 }
 process.exitCode = failed ? 1 : 0;

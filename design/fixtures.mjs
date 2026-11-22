@@ -42,13 +42,28 @@ export function dashboardFor(unit = '全部单位') {
 
 export const fixtures = { starters, attachments, sources: [sampleSource], dashboardFor };
 
-export function previewAnswer(question, { kind = 'text', unit = '全部单位' } = {}) {
+export function dashboardSnapshot(unit = '全部单位') {
+  const data = dashboardFor(unit);
+  return structuredClone({ id: `sample-UI-1-${unit}`, version: 'UI-1', unit, title: data.title, period: data.period,
+    rows: data.rows, metrics: data.metrics, source: 'design-synthetic' });
+}
+
+export const voiceExamples = {
+  knowledge: { label: '规章问答 · 边说边纠正', frames: ['巡', '巡检', '巡检记路', '巡检记录', '巡检记录应包含', '巡检记录应包含哪些内荣', '巡检记录应包含哪些内容？'] },
+  'open-bi': { label: '打开BI看板', frames: ['打', '打开', '打开逼爱', '打开BI', '打开BI看板'] },
+  'analyze-bi': { label: '分析当前看板', frames: ['分析', '分析当前', '分析当前看板数句', '分析当前看板数据，哪些班组的待复核事项最多？'] },
+  'close-bi': { label: '退出BI看板', frames: ['退', '退出', '退出看板', '退出BI看板'] },
+};
+
+export function previewAnswer(question, { kind = 'text', unit = '全部单位', snapshot } = {}) {
   if (kind === 'bi') {
-    const data = dashboardFor(unit);
+    const data = snapshot ?? dashboardSnapshot(unit);
+    unit = data.unit ?? unit;
     const first = [...data.rows].sort((a, b) => b.findings - a.findings)[0];
     return {
       text: `示例数据分析\n当前范围：${unit}，2026年11月。\n共${data.metrics.checks}条巡检记录、${data.metrics.findings}项发现事项，其中${data.metrics.pending}项待复核。${first ? `${first.label}的发现事项为${first.findings}项。` : '当前范围暂无数据。'}\n以上数值直接根据此页示例数据计算；模型分析能力尚未接入。`,
       sources: [],
+      chart: structuredClone(data),
       suggestions: ['按班组比较待复核事项。', '当前范围的闭环率是多少？', '回到全部单位查看分布。'],
     };
   }

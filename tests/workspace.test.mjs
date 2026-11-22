@@ -12,10 +12,11 @@ const fileA = () => ({id: 'A', name: '资料A.pdf', kind: 'document', metadata: 
 test('fresh workspaces have independent UI-only state and the declared initial view', () => {
   const a = createWorkspace(), b = createWorkspace();
   assert.equal(a.currentId, 'c-1'); assert.equal(currentConversation(a).draft, '');
-  assert.deepEqual(a.voice, {active: false, collapsed: false, muted: false, mode: 'preview'});
+  assert.equal(a.voice.mode, 'preview'); assert.equal(a.voice.active, false);
+  assert.equal(a.voice.sessionId, null); assert.equal(a.voice.asr.status, 'idle'); assert.equal(a.voice.output.status, 'idle');
   a.conversations[0].attachments.push(fileA());
   assert.deepEqual(b.conversations[0].attachments, []);
-  assert.deepEqual(UI_VIEWS.map(v => v.id), ['workspace', 'dashboard']);
+  assert.deepEqual(UI_VIEWS.map(v => v.id), ['workspace', 'voice', 'dashboard']);
 });
 
 test('draft and attachment changes never mutate frozen state or retain command metadata aliases', () => {
@@ -189,7 +190,8 @@ test('completion copies evidence/suggestions; stop and late errors cannot revers
 
 test('same/unknown conversation selections and invalid views cannot implicitly end voice', () => {
   const state = apply(createWorkspace(), 'START_VOICE');
-  assert.equal(apply(state, 'REQUEST_SELECT', {id: 'c-1'}), state);
+  const same = apply(state, 'REQUEST_SELECT', {id: 'c-1'});
+  assert.equal(same.view, 'workspace'); assert.equal(same.voice.active, true);
   assert.equal(apply(state, 'REQUEST_SELECT', {id: 'missing'}), state);
   assert.equal(apply(state, 'NAVIGATE', {view: 'unknown'}), state);
   assert.equal(apply(state, 'APPEND_ANSWER', {conversationId: 'missing', runId: 'late', text: 'x'}), state);

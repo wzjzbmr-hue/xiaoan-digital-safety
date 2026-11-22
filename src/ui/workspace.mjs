@@ -1,10 +1,10 @@
 // S0 UI state only: no persistence, service calls, microphone access or answer fixtures.
+import {createVoiceState, reduceVoiceState, VOICE_EVENTS} from './voice-state.mjs';
 const clone = value => value === undefined ? undefined : structuredClone(value);
-const conversation = id => ({id, title: '新会话', draft: '', attachments: [], messages: [], active: null});
-const voicePreview = () => ({active: false, collapsed: false, muted: false, mode: 'preview'});
+const conversation = id => ({id, title: '新会话', draft: '', attachments: [], messages: [], active: null, dashboardContext: null});
 export function createWorkspace() {
   return {view: 'workspace', currentId: 'c-1', conversations: [conversation('c-1')],
-    voice: voicePreview(), overlay: null, pendingNavigation: null, dashboard: {unit: '全部单位'}};
+    voice: createVoiceState(), overlay: null, pendingNavigation: null, dashboard: {unit: '全部单位'}};
 }
 export function currentConversation(state) {
   return state.conversations.find(item => item.id === state.currentId) ?? null;
@@ -23,7 +23,8 @@ function stop(convo) {
 }
 function endVoice(state) {
   const next = changeConversation(state, state.currentId, convo => convo.active?.source === 'voice' ? stop(convo) : convo);
-  return {...next, voice: voicePreview()};
+  return {...next, voice: reduceVoiceState(next.voice, {type: 'END_VOICE'}),
+    view: next.view === 'voice' ? 'workspace' : next.view};
 }
 function navigateConversation(state, target) {
   if (target.type === 'new' && state.conversations.some(item => item.id === target.id)) return state;
@@ -41,7 +42,8 @@ function submit(state, command) {
       message.id === command.userMessageId || message.id === command.answerMessageId)) return original;
     const source = command.source === 'voice' ? 'voice' : 'text';
     const input = previous ? clone(previous) : {question, attachments: clone(original.attachments),
-      kind: command.kind ?? 'question', source, dashboardUnit: state.dashboard.unit};
+      kind: command.kind ?? 'question', source, dashboardUnit: state.dashboard.unit,
+      dashboardSnapshot: clone(command.dashboardSnapshot ?? original.dashboardContext)};
     input.question = question;
     const attachments = clone(input.attachments ?? []);
     const kind = input.kind ?? command.kind ?? 'question';
@@ -50,7 +52,7 @@ function submit(state, command) {
     const user = {id: command.userMessageId, role: 'user', text: question, status: 'completed',
       runId: command.runId, attachments: clone(attachments), kind};
     const assistant = {id: command.answerMessageId, role: 'assistant', text: '', status: 'streaming',
-      runId: command.runId, sources: [], suggestions: [], kind, attachmentId, input: clone(input)};
+      runId: command.runId, sources: [], suggestions: [], chart: null, kind, attachmentId, input: clone(input)};
     return {...convo, title: convo.messages.length ? convo.title : Array.from(question).slice(0, 24).join(''),
       draft: previous || command.preserveDraft ? convo.draft : '', messages: [...convo.messages, user, assistant],
       active: {runId: command.runId, userMessageId: user.id, answerMessageId: assistant.id,
@@ -65,15 +67,29 @@ function answerEvent(state, command) {
       if (message.id !== id || message.status !== 'streaming') return message;
       if (command.type === 'APPEND_ANSWER') return {...message, text: message.text + String(command.text ?? '')};
       if (command.type === 'COMPLETE_ANSWER') return {...message, status: 'completed',
-        sources: clone(command.sources ?? []), suggestions: clone(command.suggestions ?? [])};
+        sources: clone(command.sources ?? []), suggestions: clone(command.suggestions ?? []), chart: clone(command.chart ?? null)};
       return {...message, status: 'failed', error: String(command.message ?? '本次预览未完成')};
     });
     return {...convo, messages, active: command.type === 'APPEND_ANSWER' ? convo.active : null};
   });
 }
+function detailOverlay(state, type, content) {
+  const history = state.overlay?.type === 'history' || state.overlay?.returnTo === 'history';
+  return {type, ...content, ...(history ? {returnTo: 'history'} : {})};
+}
 export function reduceWorkspace(state, command) {
   if (!command || typeof command.type !== 'string') return state;
   const id = command.conversationId ?? state.currentId;
+  if (VOICE_EVENTS.includes(command.type)) {
+    if (command.type === 'END_VOICE') return endVoice(state);
+    const voice = reduceVoiceState(state.voice, command, {messages: currentConversation(state)?.messages ?? []});
+    if (command.type === 'START_VOICE') return {...state, view: 'voice', voice};
+    if (voice === state.voice) return state;
+    const next = {...state, voice};
+    return command.type === 'ASR_START'
+      ? changeConversation(next, state.currentId, convo => convo.active?.source === 'voice' ? stop(convo) : convo)
+      : next;
+  }
   switch (command.type) {
     case 'SET_DRAFT': return changeConversation(state, id, convo => ({...convo, draft: String(command.text ?? '')}));
     case 'ADD_ATTACHMENT':
@@ -82,19 +98,22 @@ export function reduceWorkspace(state, command) {
         ? convo : {...convo, attachments: [...convo.attachments, clone(command.attachment)]});
     case 'REMOVE_ATTACHMENT': return changeConversation(state, id, convo =>
       ({...convo, attachments: convo.attachments.filter(a => a.id !== command.id)}));
-    case 'SUBMIT': return submit(state, command);
+    case 'SUBMIT': {
+      const next = submit(state, command);
+      return next === state || id !== state.currentId ? next
+        : {...next, voice: reduceVoiceState(next.voice, {type: 'STOP_OUTPUT'})};
+    }
     case 'APPEND_ANSWER': case 'COMPLETE_ANSWER': case 'FAIL_ANSWER': return answerEvent(state, command);
     case 'STOP_ANSWER': return changeConversation(state, id, stop);
-    case 'NAVIGATE': return ['workspace', 'dashboard'].includes(command.view) ? {...state, view: command.view} : state;
-    case 'START_VOICE': return {...state, voice: {...state.voice, active: true, collapsed: false,
-      muted: state.voice.active ? state.voice.muted : false}};
-    case 'TOGGLE_MIC': return state.voice.active ? {...state, voice: {...state.voice, muted: !state.voice.muted}} : state;
-    case 'COLLAPSE_VOICE': return state.voice.active ? {...state, voice: {...state.voice, collapsed: !state.voice.collapsed}} : state;
-    case 'END_VOICE': return endVoice(state);
-    case 'OPEN_EVIDENCE': return command.source ? {...state, overlay: {type: 'evidence', source: clone(command.source)}} : state;
-    case 'OPEN_IMAGE': return command.attachment ? {...state, overlay: {type: 'image', attachment: clone(command.attachment)}} : state;
+    case 'NAVIGATE': return ['workspace', 'voice', 'dashboard'].includes(command.view) && (command.view !== 'voice' || state.voice.active)
+      ? {...state, view: command.view} : state;
+    case 'CLOSE_DASHBOARD': return {...state, view: state.voice.active ? 'voice' : 'workspace'};
+    case 'SET_DASHBOARD_CONTEXT': return changeConversation(state, id, convo => ({...convo, dashboardContext: clone(command.snapshot ?? null)}));
+    case 'OPEN_HISTORY': return {...state, overlay: {type: 'history'}};
+    case 'OPEN_EVIDENCE': return command.source ? {...state, overlay: detailOverlay(state, 'evidence', {source: clone(command.source)})} : state;
+    case 'OPEN_IMAGE': return command.attachment ? {...state, overlay: detailOverlay(state, 'image', {attachment: clone(command.attachment)})} : state;
     case 'OPEN_HELP': return {...state, overlay: {type: 'help'}};
-    case 'CLOSE_OVERLAY': return {...state, overlay: null};
+    case 'CLOSE_OVERLAY': return {...state, overlay: state.overlay?.returnTo === 'history' ? {type: 'history'} : null};
     case 'REQUEST_NEW': case 'REQUEST_SELECT': {
       if (!command.id) return state;
       const type = command.type === 'REQUEST_NEW' ? 'new' : 'select';
@@ -122,7 +141,7 @@ export const UI_ACTIONS = Object.freeze([
   action('remove-attachment', '移除资料', '仅移除后续选用绑定，保留旧问题快照', '附件存在', 'R03'),
   action('send', '发送 / 打断并发送', '接受非空问题，忙时先停同会话旧run', '非空且非中文组合输入；只form submit', 'R04/R09'),
   action('stop', '停止', '保留部分文字并隔离旧run后续事件', '当前会话有活动run', 'R09'),
-  action('start-voice', '开始语音预览', '当前会话展开预览，不申请真实麦克风', 'S0仅设计预览', 'R07/R12/R13'),
+  action('start-voice', '进入全屏语音预览', '当前会话打开语音舞台，不申请真实麦克风', 'S0仅设计预览', 'R07/R12/R13'),
   action('toggle-mic', '静音 / 取消静音', '仅切输入预览状态，不取消已受理回答', '语音预览活动', 'R09'),
   action('collapse-voice', '收起 / 展开语音', '只切浮窗尺寸，不结束通话或问答', '语音预览活动', 'R01/R09'),
   action('end-voice', '结束语音', '关闭预览，停止本语音来源run，保留文字run及历史', '语音或对应run存在', 'R09'),
@@ -138,9 +157,19 @@ export const UI_ACTIONS = Object.freeze([
   action('confirm-navigation', '结束语音并切换', '只停止本语音来源run并完成明确导航', '有待确认导航', 'R01/R09'),
   action('cancel-navigation', '留在当前会话', '保留语音/草稿/运行，撤销待切换意图', '有待确认导航', 'R01'),
   action('design-help', '预览说明', '展示S0设计范围与未接真实服务说明', '始终', 'R14/R16'),
+  action('voice-fullscreen', '返回语音舞台', '只切回全屏语音呈现，不重建session或重跑问题', '语音会话活动', 'R01/R07'),
+  action('close-dashboard', '退出看板', '返回活动语音舞台或工作台，保留ASR与BI上下文', '看板打开', 'R01/R10'),
+  action('voice-history', '字幕与历史', '打开同会话历史，查看图表与原文后可返回', '当前会话存在', 'R01/R05'),
+  action('play-output', '字幕回放预览', '独立timeline呈现已完成真实消息，不新建问答；S0无声音', '语音活动且当前会话completed assistant，新的playbackId', 'R01/R08/R14'),
+  action('pause-output', '暂停字幕', '保留当前timeline与offset', '当前输出playing', 'R08/R09'),
+  action('resume-output', '继续字幕', '继续同一timeline，不重跑问题', '当前输出paused', 'R08'),
+  action('stop-output', '停止字幕', '中断当前timeline并隔离迟到tick', '输出playing或paused', 'R09'),
+  action('interrupt-voice', '插话', '根侧停止旧回答/字幕，保留新识别语句归属', '语音会话活动', 'R07/R09'),
+  action('preview-utterance', '模拟说一句', '仅design入口驱动partial/final修订，不采麦不联网', 'active未静音；新utteranceId，无待消费终稿', 'R07/R14/R16'),
   action('scenario', '预览情境', '根侧选择normal/answer-error/media-error设计替身', '仅design入口，不能作真实服务回退', 'R14/R16'),
 ]);
 export const UI_VIEWS = Object.freeze([
   Object.freeze({id: 'workspace', label: '工作台', effect: '当前会话的输入、资料、消息及来源详情', requirement: 'R01/R03/R05'}),
+  Object.freeze({id: 'voice', label: '全屏语音舞台', effect: '同会话人物/BI舞台、修订字幕与独立历史回放预览', requirement: 'R01/R07/R08/R10'}),
   Object.freeze({id: 'dashboard', label: 'BI看板', effect: '当前会话中打开、筛选与分析；语音不结束', requirement: 'R01/R10'}),
 ]);

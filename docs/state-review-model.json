@@ -1,0 +1,1320 @@
+{
+  "schemaVersion": 1,
+  "scope": "S0 actual UI projection screenshots; synthetic ASR and silent caption playback, not real service acceptance",
+  "semanticPattern": "ordinary state machine with orthogonal presentation axes; no combined domain lifecycle invented",
+  "output": {
+    "format": "self-contained HTML + inline SVG + embedded PNG",
+    "size": "fit",
+    "detail": "balanced",
+    "audience": "engineer/mixed",
+    "maxNodes": 9,
+    "maxEdges": 12
+  },
+  "theme": {
+    "roles": {
+      "paper": "#ffffff",
+      "paper-2": "#f4f7fc",
+      "ink": "#1e3150",
+      "muted": "#4a5c77",
+      "soft": "#51617a",
+      "rule-solid": "#c9d2df",
+      "accent": "#245ed5",
+      "accent-tint": "#eaf1fe",
+      "link": "#245ed5"
+    },
+    "styleGuideHash": "5ffaa64afe22cc383bb384b4b8460e617f390b9dea7a427f6e40cad78c19886c",
+    "fontSource": "system Chinese font stack; user-approved blue/white, no shadows"
+  },
+  "receipt": {
+    "file": "test-results/voice/browser-qa.json",
+    "sha256": "2739462b7c5c803eeefba20767ae9d9f8ffa12c1494ee1d66904700372ece198",
+    "checks": 49,
+    "passed": 49,
+    "failures": []
+  },
+  "sourceSnapshot": {
+    "design/app.mjs": "a997e6e12321d59e5ae8e2d410603eb672791ddd5195a292cd69e618d4c92f10",
+    "design/assets/avatar.svg": "9b7f9ed9425721ad62da81324323c3cc774dcebd2fe6d619914e0ee90f8dd700",
+    "design/assets/scene.svg": "68d1a9be74681c4125a102bed635d66963ce43a2fbf0d5a5a18e4d1d89d6f019",
+    "design/fixtures.mjs": "5ab48747d1ffd0eb66040ef095ca7faa3be360735c59eb592af14232c79a55f7",
+    "design/index.html": "38d3ea7daf1a8d1bfb89888129cf1e1d25f168ccc9ae007e38bc43234ee31072",
+    "design/navigation.mjs": "90f916d5583eb1cd25da9ca18781b133c4ed1032238b251459d9e9468a5e20d0",
+    "design/render.mjs": "d490142b8fd261ae008466ec3e2ac5dfc49b7005d52eba6381a78b33b088e77c",
+    "design/styles.css": "d80116220e72ca35e256032d59a2f6ed4391e2617ccf5067ea1cb41b2fbab9cb",
+    "design/voice-preview.mjs": "6a52c3162d39c6a586dd9937f0897d032fe389fde58fe530e95ec0de672b4d8b",
+    "design/voice-render.mjs": "08a62dcb8cd76dbcd67947781522a8e75d32f4aaee2114e03f6ee5dd9749ec3c",
+    "design/voice.css": "1d61cab7f26cdfd77f408c93ccf83ee965cebf9367807cdb9ed91ec9fcbf752f",
+    "src/ui/voice-state.mjs": "c1e2ca0893ecb62ae0f1d27a40d1ea7ba8ce1380d37f681535e01ddbdc8aff6e",
+    "src/ui/workspace.mjs": "73651e1e1b1a81f69d9c5d87ea3090d343720fabe36d5b8d7b42d0548f136bc3"
+  },
+  "diagrams": [
+    {
+      "id": "SR-01",
+      "title": "同会话进入语音与切换BI",
+      "scope": "页面投影；ASR与回答状态分别见SR-02、SR-05。",
+      "width": 880,
+      "height": 880,
+      "nodes": [
+        {
+          "id": "workspace",
+          "label": "工作台入口",
+          "x": 40,
+          "y": 120,
+          "w": 280,
+          "h": 240
+        },
+        {
+          "id": "voice-idle",
+          "label": "一键进入人物舞台",
+          "x": 560,
+          "y": 120,
+          "w": 280,
+          "h": 240
+        },
+        {
+          "id": "bi-open",
+          "label": "BI主舞台与小人物",
+          "x": 560,
+          "y": 520,
+          "w": 280,
+          "h": 240
+        },
+        {
+          "id": "voice-after-bi",
+          "label": "回到人物并保留数据上下文",
+          "x": 40,
+          "y": 520,
+          "w": 280,
+          "h": 240
+        }
+      ],
+      "edges": [
+        {
+          "id": "SR-01-E01",
+          "from": "workspace",
+          "to": "voice-idle",
+          "label": "开始语音",
+          "guard": "点击开始语音；当前会话存在。",
+          "action": "START_VOICE创建/保持预览session并进入voice；不申请麦克风。",
+          "points": [
+            [
+              320,
+              240
+            ],
+            [
+              560,
+              240
+            ]
+          ],
+          "labelAt": [
+            440,
+            208
+          ]
+        },
+        {
+          "id": "SR-01-E02",
+          "from": "voice-idle",
+          "to": "bi-open",
+          "label": "终稿：打开BI",
+          "guard": "未静音的新语句；final已确认且本utterance尚未consumed。临时结果不导航。",
+          "action": "consume一次后执行打开BI；保持session、会话和ASR底条；不另建问答。",
+          "points": [
+            [
+              700,
+              360
+            ],
+            [
+              700,
+              520
+            ]
+          ],
+          "labelAt": [
+            708,
+            428
+          ],
+          "vertical": true
+        },
+        {
+          "id": "SR-01-E03",
+          "from": "bi-open",
+          "to": "voice-after-bi",
+          "label": "终稿：退出BI",
+          "guard": "BI已打开；退出指令final已确认并且尚未consumed。",
+          "action": "CLOSE_DASHBOARD回人物；语音继续，最近看板快照和确认文字保留。",
+          "points": [
+            [
+              560,
+              640
+            ],
+            [
+              320,
+              640
+            ]
+          ],
+          "labelAt": [
+            440,
+            608
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SR-02",
+      "title": "整句实时识别、修订与单次处理",
+      "scope": "同一utterance的ASR投影；识别终稿与回答生成是独立状态。",
+      "width": 880,
+      "height": 880,
+      "nodes": [
+        {
+          "id": "voice-idle",
+          "label": "等待新的输入语句",
+          "x": 40,
+          "y": 120,
+          "w": 280,
+          "h": 240
+        },
+        {
+          "id": "asr-partial",
+          "label": "临时识别文字",
+          "x": 560,
+          "y": 120,
+          "w": 280,
+          "h": 240
+        },
+        {
+          "id": "asr-revised",
+          "label": "同一句实时纠正",
+          "x": 560,
+          "y": 520,
+          "w": 280,
+          "h": 240
+        },
+        {
+          "id": "asr-final",
+          "label": "整句确认并处理一次",
+          "x": 40,
+          "y": 520,
+          "w": 280,
+          "h": 240
+        }
+      ],
+      "edges": [
+        {
+          "id": "SR-02-E01",
+          "from": "voice-idle",
+          "to": "asr-partial",
+          "label": "新句且未静音",
+          "guard": "voice.active，sessionId匹配，未静音；utteranceId未被使用或撤销。",
+          "action": "ASR_START；后续partial仅替换识别文本，不创建回答或切换BI。",
+          "points": [
+            [
+              320,
+              240
+            ],
+            [
+              560,
+              240
+            ]
+          ],
+          "labelAt": [
+            440,
+            208
+          ]
+        },
+        {
+          "id": "SR-02-E02",
+          "from": "asr-partial",
+          "to": "asr-revised",
+          "label": "同句更高修订",
+          "guard": "sessionId与utteranceId匹配；状态仍partial，revision更新。",
+          "action": "用新整句替换旧partial；不是追加成两句话，也不提前提交。",
+          "points": [
+            [
+              700,
+              360
+            ],
+            [
+              700,
+              520
+            ]
+          ],
+          "labelAt": [
+            708,
+            428
+          ],
+          "vertical": true
+        },
+        {
+          "id": "SR-02-E03",
+          "from": "asr-revised",
+          "to": "asr-final",
+          "label": "确认且仅处理一次",
+          "guard": "同句有效final；未取消且尚未consumed。",
+          "action": "冻结终稿并consume一次；按意图创建本轮问答或仅执行BI控制。重复final、旧revision和迟到事件不再受理。",
+          "points": [
+            [
+              560,
+              640
+            ],
+            [
+              320,
+              640
+            ]
+          ],
+          "labelAt": [
+            440,
+            608
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SR-03",
+      "title": "完整回答与原文依据",
+      "scope": "详情视图投影；截图中的回放状态仅是代表组合，打开详情不改变回放或问答归属。",
+      "width": 1240,
+      "height": 560,
+      "nodes": [
+        {
+          "id": "voice-answer",
+          "label": "人物舞台的极简回答字幕",
+          "x": 40,
+          "y": 160,
+          "w": 280,
+          "h": 240
+        },
+        {
+          "id": "history-source",
+          "label": "同会话完整回答与引用",
+          "x": 480,
+          "y": 160,
+          "w": 280,
+          "h": 240
+        },
+        {
+          "id": "evidence",
+          "label": "章节条款与完整红色依据",
+          "x": 920,
+          "y": 160,
+          "w": 280,
+          "h": 240
+        }
+      ],
+      "edges": [
+        {
+          "id": "SR-03-E01",
+          "from": "voice-answer",
+          "to": "history-source",
+          "label": "完整回答/历史",
+          "guard": "已有当前会话消息；点击历史或完整回答。",
+          "action": "OPEN_HISTORY呈现完整文本、图表、图片、引用；不重问、不挂断、不改变播放位置。",
+          "points": [
+            [
+              320,
+              280
+            ],
+            [
+              480,
+              280
+            ]
+          ],
+          "labelAt": [
+            400,
+            248
+          ]
+        },
+        {
+          "id": "SR-03-E02",
+          "from": "history-source",
+          "to": "evidence",
+          "label": "点击本条引用",
+          "guard": "所点消息具备本条source；来源与消息归属匹配。",
+          "action": "OPEN_EVIDENCE带returnTo=history；展示章节、条款、相邻原文，完整引用句标红，可展开父片段。",
+          "points": [
+            [
+              760,
+              240
+            ],
+            [
+              920,
+              240
+            ]
+          ],
+          "labelAt": [
+            840,
+            208
+          ]
+        },
+        {
+          "id": "SR-03-E03",
+          "from": "evidence",
+          "to": "history-source",
+          "label": "返回历史",
+          "guard": "引用详情returnTo=history；点击返回历史或按Escape。",
+          "action": "CLOSE_OVERLAY回历史，保留原会话、语音和字幕回放状态。",
+          "points": [
+            [
+              920,
+              320
+            ],
+            [
+              760,
+              320
+            ]
+          ],
+          "labelAt": [
+            840,
+            328
+          ],
+          "below": true,
+          "return": true
+        }
+      ]
+    },
+    {
+      "id": "SR-04",
+      "title": "BI可见范围、语音分析与原图表",
+      "scope": "当轮分析绑定已固定的dashboardSnapshot；后续筛选不改写旧回答或旧图。",
+      "width": 880,
+      "height": 880,
+      "nodes": [
+        {
+          "id": "bi-filtered",
+          "label": "筛选到电气三班",
+          "x": 40,
+          "y": 120,
+          "w": 280,
+          "h": 240
+        },
+        {
+          "id": "bi-asr",
+          "label": "在BI中持续识别",
+          "x": 560,
+          "y": 120,
+          "w": 280,
+          "h": 240
+        },
+        {
+          "id": "bi-answer",
+          "label": "当前范围的回答字幕",
+          "x": 560,
+          "y": 520,
+          "w": 280,
+          "h": 240
+        },
+        {
+          "id": "history-chart",
+          "label": "完整回答保留原图表",
+          "x": 40,
+          "y": 520,
+          "w": 280,
+          "h": 240
+        }
+      ],
+      "edges": [
+        {
+          "id": "SR-04-E01",
+          "from": "bi-filtered",
+          "to": "bi-asr",
+          "label": "新句：分析看板",
+          "guard": "可见BI范围已更新；语音未静音，新utterance开始。",
+          "action": "ASR_START/partial修订；partial不提交、不生成图表，仍显示当前看板。",
+          "points": [
+            [
+              320,
+              240
+            ],
+            [
+              560,
+              240
+            ]
+          ],
+          "labelAt": [
+            440,
+            208
+          ]
+        },
+        {
+          "id": "SR-04-E02",
+          "from": "bi-asr",
+          "to": "bi-answer",
+          "label": "终稿固定本轮范围",
+          "guard": "有效final且尚未consumed；使用本次受理时的看板范围。",
+          "action": "创建同会话问题并固定dashboardSnapshot；示例分析与图表取同一数值，不随之后的筛选漂移。",
+          "points": [
+            [
+              700,
+              360
+            ],
+            [
+              700,
+              520
+            ]
+          ],
+          "labelAt": [
+            708,
+            428
+          ],
+          "vertical": true
+        },
+        {
+          "id": "SR-04-E03",
+          "from": "bi-answer",
+          "to": "history-chart",
+          "label": "查看回答与图表",
+          "guard": "已完成回答携带chart；点击完整回答/历史。",
+          "action": "渲染语义SVG和原范围标识；保留输入与语音底条。改变当前筛选不会重写这张历史图。",
+          "points": [
+            [
+              560,
+              640
+            ],
+            [
+              320,
+              640
+            ]
+          ],
+          "labelAt": [
+            440,
+            608
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SR-05",
+      "title": "字幕回放、立即静音与打断",
+      "scope": "上下两带分别展示输出回放和输入取消，二者不合成一个业务状态机。",
+      "width": 1240,
+      "height": 960,
+      "bands": [
+        {
+          "x": 40,
+          "y": 56,
+          "text": "输出回放：只重显已完成回答，不重新生成"
+        },
+        {
+          "x": 40,
+          "y": 520,
+          "text": "输入取消：本句撤销后，迟到事件继续被隔离"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "voice-answer",
+          "label": "已回答内容的字幕回放",
+          "x": 40,
+          "y": 160,
+          "w": 280,
+          "h": 240
+        },
+        {
+          "id": "output-paused",
+          "label": "字幕位置已暂停",
+          "x": 480,
+          "y": 160,
+          "w": 280,
+          "h": 240
+        },
+        {
+          "id": "history-replay",
+          "label": "富历史中的字幕回放",
+          "x": 920,
+          "y": 160,
+          "w": 280,
+          "h": 240
+        },
+        {
+          "id": "asr-partial",
+          "label": "尚未确认的临时语句",
+          "x": 40,
+          "y": 560,
+          "w": 280,
+          "h": 240
+        },
+        {
+          "id": "voice-muted",
+          "label": "静音并撤销当前句子",
+          "x": 480,
+          "y": 560,
+          "w": 280,
+          "h": 240
+        },
+        {
+          "id": "voice-interrupted",
+          "label": "打断并保留已有回答",
+          "x": 920,
+          "y": 560,
+          "w": 280,
+          "h": 240
+        }
+      ],
+      "edges": [
+        {
+          "id": "SR-05-E01",
+          "from": "voice-answer",
+          "to": "output-paused",
+          "label": "暂停字幕",
+          "guard": "已完成回答正在字幕回放；messageId/playbackId匹配。",
+          "action": "PAUSE_OUTPUT冻结offset，不改变回答终态，不生成音频。",
+          "points": [
+            [
+              320,
+              240
+            ],
+            [
+              480,
+              240
+            ]
+          ],
+          "labelAt": [
+            400,
+            208
+          ]
+        },
+        {
+          "id": "SR-05-E02",
+          "from": "output-paused",
+          "to": "voice-answer",
+          "label": "继续字幕",
+          "guard": "同一已选回答处于paused；回放身份仍有效。",
+          "action": "RESUME_OUTPUT从原offset继续；不新建问答、不申请声音。",
+          "points": [
+            [
+              480,
+              320
+            ],
+            [
+              320,
+              320
+            ]
+          ],
+          "labelAt": [
+            400,
+            328
+          ],
+          "below": true,
+          "return": true
+        },
+        {
+          "id": "SR-05-E03",
+          "from": "voice-answer",
+          "to": "history-replay",
+          "label": "查看富历史",
+          "guard": "字幕回放中点击历史；当前回答已完成。",
+          "action": "打开原完整回答及图表/引用；历史内可暂停、继续、结束或显式重播，均不重新生成。",
+          "points": [
+            [
+              180,
+              160
+            ],
+            [
+              180,
+              104
+            ],
+            [
+              1060,
+              104
+            ],
+            [
+              1060,
+              160
+            ]
+          ],
+          "labelAt": [
+            620,
+            72
+          ]
+        },
+        {
+          "id": "SR-05-E04",
+          "from": "history-replay",
+          "to": "voice-answer",
+          "label": "返回舞台",
+          "guard": "历史打开且回放仍属当前会话；点击关闭历史。",
+          "action": "返回极简字幕；保留messageId/playbackId和offset。",
+          "points": [
+            [
+              1060,
+              400
+            ],
+            [
+              1060,
+              456
+            ],
+            [
+              180,
+              456
+            ],
+            [
+              180,
+              400
+            ]
+          ],
+          "labelAt": [
+            620,
+            424
+          ],
+          "return": true
+        },
+        {
+          "id": "SR-05-E05",
+          "from": "asr-partial",
+          "to": "voice-muted",
+          "label": "立即静音",
+          "guard": "当前为未确认语句；用户点击静音。",
+          "action": "立即本地静音并取消本句；迟到partial/final不提交。已受理的独立回答可继续。",
+          "points": [
+            [
+              320,
+              680
+            ],
+            [
+              480,
+              680
+            ]
+          ],
+          "labelAt": [
+            400,
+            648
+          ]
+        },
+        {
+          "id": "SR-05-E06",
+          "from": "asr-partial",
+          "to": "voice-interrupted",
+          "label": "明确打断",
+          "guard": "当前语句、回答或字幕回放有活动；用户点击打断。",
+          "action": "撤销临时语句、停止当前活动回答及回放，保留已有内容；旧session/utterance/run/playback迟到事件无效。",
+          "points": [
+            [
+              180,
+              800
+            ],
+            [
+              180,
+              848
+            ],
+            [
+              1060,
+              848
+            ],
+            [
+              1060,
+              800
+            ]
+          ],
+          "labelAt": [
+            620,
+            816
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SR-06",
+      "title": "返回、结束、人物降级与图片详情",
+      "scope": "三个独立路径带；人物失败为评审控制触发的局部降级，不把它伪装成真实厂商故障。",
+      "width": 1240,
+      "height": 1320,
+      "bands": [
+        {
+          "x": 40,
+          "y": 56,
+          "text": "页面切换保留会话；明确结束才关闭本次语音"
+        },
+        {
+          "x": 40,
+          "y": 520,
+          "text": "人物不可用：局部降级，输入与BI保留"
+        },
+        {
+          "x": 40,
+          "y": 920,
+          "text": "图片路径：指定本条图片，不以预置结论冒充检测"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "voice-after-bi",
+          "label": "全屏人物与最近数据上下文",
+          "x": 40,
+          "y": 160,
+          "w": 280,
+          "h": 240
+        },
+        {
+          "id": "workspace-voice",
+          "label": "回到工作台，语音仍活动",
+          "x": 480,
+          "y": 160,
+          "w": 280,
+          "h": 240
+        },
+        {
+          "id": "voice-ended",
+          "label": "语音结束，历史仍保留",
+          "x": 920,
+          "y": 160,
+          "w": 280,
+          "h": 240
+        },
+        {
+          "id": "avatar-error",
+          "label": "人物不可用的状态预演",
+          "x": 40,
+          "y": 560,
+          "w": 280,
+          "h": 240
+        },
+        {
+          "id": "bi-avatar-error",
+          "label": "人物不可用仍可打开BI",
+          "x": 480,
+          "y": 560,
+          "w": 280,
+          "h": 240
+        },
+        {
+          "id": "image-answer",
+          "label": "同会话图片回答示例",
+          "x": 40,
+          "y": 960,
+          "w": 280,
+          "h": 240
+        },
+        {
+          "id": "image-detail",
+          "label": "点击指定图片查看大图",
+          "x": 480,
+          "y": 960,
+          "w": 280,
+          "h": 240
+        }
+      ],
+      "edges": [
+        {
+          "id": "SR-06-E01",
+          "from": "voice-after-bi",
+          "to": "workspace-voice",
+          "label": "返回工作台",
+          "guard": "活动语音内点击工作台；未要求结束会话。",
+          "action": "仅切view，保留原草稿、资料、session和BI上下文。",
+          "points": [
+            [
+              320,
+              240
+            ],
+            [
+              480,
+              240
+            ]
+          ],
+          "labelAt": [
+            400,
+            208
+          ]
+        },
+        {
+          "id": "SR-06-E02",
+          "from": "workspace-voice",
+          "to": "voice-after-bi",
+          "label": "全屏语音",
+          "guard": "原语音仍active；点击全屏语音。",
+          "action": "回人物主舞台，不重建session，不重置静音或上下文。",
+          "points": [
+            [
+              480,
+              320
+            ],
+            [
+              320,
+              320
+            ]
+          ],
+          "labelAt": [
+            400,
+            328
+          ],
+          "below": true,
+          "return": true
+        },
+        {
+          "id": "SR-06-E03",
+          "from": "workspace-voice",
+          "to": "voice-ended",
+          "label": "明确结束语音",
+          "guard": "用户点击结束语音。",
+          "action": "结束本语音输入/回放及归属它的活动回答；保留会话、历史、草稿与独立文字任务。浏览器返回不自动重启。",
+          "points": [
+            [
+              760,
+              280
+            ],
+            [
+              920,
+              280
+            ]
+          ],
+          "labelAt": [
+            840,
+            248
+          ]
+        },
+        {
+          "id": "SR-06-E04",
+          "from": "voice-ended",
+          "to": "avatar-error",
+          "label": "预演人物不可用",
+          "guard": "打开预览说明，显式选择人物不可用场景；本页仍是S0。",
+          "action": "启动新的语音布局预览并标示人物不可用，不调用厂商或麦克风。",
+          "points": [
+            [
+              1060,
+              400
+            ],
+            [
+              1060,
+              456
+            ],
+            [
+              180,
+              456
+            ],
+            [
+              180,
+              560
+            ]
+          ],
+          "labelAt": [
+            620,
+            424
+          ]
+        },
+        {
+          "id": "SR-06-E05",
+          "from": "avatar-error",
+          "to": "bi-avatar-error",
+          "label": "有效终稿打开BI",
+          "guard": "人物处于不可用预演；同语音输入仍有效且终稿只consume一次。",
+          "action": "打开BI并保留ASR底条；人物故障不阻塞看板或问题受理。",
+          "points": [
+            [
+              320,
+              680
+            ],
+            [
+              480,
+              680
+            ]
+          ],
+          "labelAt": [
+            400,
+            648
+          ]
+        },
+        {
+          "id": "SR-06-E06",
+          "from": "image-answer",
+          "to": "image-detail",
+          "label": "点击本条图片",
+          "guard": "当前消息快照含指定图片；点击该图片。",
+          "action": "OPEN_IMAGE展示所点图片与非真实检测声明；不生成新的违章结论。关闭返回原会话视图。",
+          "points": [
+            [
+              320,
+              1080
+            ],
+            [
+              480,
+              1080
+            ]
+          ],
+          "labelAt": [
+            400,
+            1048
+          ]
+        }
+      ]
+    }
+  ],
+  "responsiveScreens": [
+    "voice-390",
+    "bi-390",
+    "voice-1280",
+    "bi-1280"
+  ],
+  "states": [
+    {
+      "id": "workspace",
+      "title": "工作台入口",
+      "file": "test-results/voice/states/workspace.png",
+      "sha256": "d031eedca79e0abc21af2445f17dc298f81d43b6a7574f5f4d60eb2fd8dabd98",
+      "url": "http://127.0.0.1:4371/design/?ui-review=1#/workspace",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": null,
+      "captionState": null
+    },
+    {
+      "id": "voice-idle",
+      "title": "全屏数字人 · 等待输入",
+      "file": "test-results/voice/states/voice-idle.png",
+      "sha256": "07d11cd84537ac31c9e061986ed5f3ca478fec91d6be12d54d5ea81e87dc512c",
+      "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": "从上方“模拟语音输入”开始预演。当前不会采集麦克风。",
+      "captionState": "从一句话开始"
+    },
+    {
+      "id": "asr-partial",
+      "title": "临时识别 · 巡检记路",
+      "file": "test-results/voice/states/asr-partial.png",
+      "sha256": "42ab5c0fcfc97ded0add2da286725883a8a0c7db2497b2b7f890b50e143330d9",
+      "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": "巡检记路",
+      "captionState": "从一句话开始"
+    },
+    {
+      "id": "asr-revised",
+      "title": "临时修订 · 巡检记录",
+      "file": "test-results/voice/states/asr-revised.png",
+      "sha256": "b6c36f17866b888035b9c633050c7e0762d29d347e22799a99e6295521d1cb56",
+      "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": "巡检记录",
+      "captionState": "从一句话开始"
+    },
+    {
+      "id": "asr-final",
+      "title": "整句确认 · 本轮已受理",
+      "file": "test-results/voice/states/asr-final.png",
+      "sha256": "e131668b6e2ba54eefa181b9bd31ad4362424df1bb002b5f1d525293536983cc",
+      "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": "巡检记录应包含哪些内容？",
+      "captionState": "示例回答展示中"
+    },
+    {
+      "id": "voice-answer",
+      "title": "极简字幕 · 示例回答",
+      "file": "test-results/voice/states/voice-answer.png",
+      "sha256": "96e5ce434a88224e9ccf5ff18d3ef8166bc337db0400357744e53b0b919e5b09",
+      "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": "巡检记录应包含哪些内容？",
+      "captionState": "字幕回放中 · 无声音"
+    },
+    {
+      "id": "output-paused",
+      "title": "字幕回放已暂停",
+      "file": "test-results/voice/states/output-paused.png",
+      "sha256": "6fc5cf1fd6fd0b5f783bcc407288de59712d366ede9af23562662e3c7ed933a8",
+      "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": "巡检记录应包含哪些内容？",
+      "captionState": "字幕回放已暂停 · 无声音"
+    },
+    {
+      "id": "history-source",
+      "title": "历史回答 · 规章引用",
+      "file": "test-results/voice/states/history-source.png",
+      "sha256": "7ca42ca7388f27ad142b1550be72e387bbe22f299cac3227e993b89c1b51b14c",
+      "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice/history",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": "巡检记录应包含哪些内容？",
+      "captionState": "字幕回放已暂停 · 无声音"
+    },
+    {
+      "id": "evidence",
+      "title": "完整原文依据 · 章节条款",
+      "file": "test-results/voice/states/evidence.png",
+      "sha256": "e01d00a50db6726fc5d4de2f5de7aaa80cc7d86dace7e589364b0792e38ce917",
+      "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice/evidence",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": "巡检记录应包含哪些内容？",
+      "captionState": "字幕回放已暂停 · 无声音"
+    },
+    {
+      "id": "history-replay",
+      "title": "历史字幕回放 · 原回答不变",
+      "file": "test-results/voice/states/history-replay.png",
+      "sha256": "94437a189fe118adbce265980cd8e83f9eb33a3186bbafa04fba178f0fe24010",
+      "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice/history",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": "巡检记录应包含哪些内容？",
+      "captionState": "字幕回放中 · 无声音"
+    },
+    {
+      "id": "bi-open",
+      "title": "语音呼出BI · 语音条持续显示",
+      "file": "test-results/voice/states/bi-open.png",
+      "sha256": "b7a0f7224f8c5026f504cd807d279a0f2edfd574760f66e92425dcf2638669b4",
+      "url": "http://127.0.0.1:4371/design/?ui-review=1#/dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": "打开BI看板",
+      "captionState": "字幕回放已中断"
+    },
+    {
+      "id": "bi-filtered",
+      "title": "BI筛选 · 电气三班上下文",
+      "file": "test-results/voice/states/bi-filtered.png",
+      "sha256": "068aa9d7129a7a5ac7c1076b8b0f5bd5bdb2fb511dd349ceb8ad51ff14ad44f1",
+      "url": "http://127.0.0.1:4371/design/?ui-review=1#/dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": "打开BI看板",
+      "captionState": "字幕回放已中断"
+    },
+    {
+      "id": "bi-asr",
+      "title": "BI中边说边识别",
+      "file": "test-results/voice/states/bi-asr.png",
+      "sha256": "f45e9d54fbab22fa82414d33cea3a7eaf454522aa6d2b99a0a73bcf7ae193204",
+      "url": "http://127.0.0.1:4371/design/?ui-review=1#/dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": "分析当前看板数句",
+      "captionState": "字幕回放已中断"
+    },
+    {
+      "id": "bi-answer",
+      "title": "BI分析 · 极简字幕",
+      "file": "test-results/voice/states/bi-answer.png",
+      "sha256": "7d8f3233af68e63020fbda0dc1e01b223f7e73236ba38d285cc9d20daa2dafcd",
+      "url": "http://127.0.0.1:4371/design/?ui-review=1#/dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": "分析当前看板数据，哪些班组的待复核事项最多？",
+      "captionState": "字幕回放中 · 无声音"
+    },
+    {
+      "id": "history-chart",
+      "title": "历史回答 · 图表保持原数据范围",
+      "file": "test-results/voice/states/history-chart.png",
+      "sha256": "c640967dc9b35c04e07f9f90163987c4e54c65290590d6f8d8a12777423e3b92",
+      "url": "http://127.0.0.1:4371/design/?ui-review=1#/dashboard/history",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": "分析当前看板数据，哪些班组的待复核事项最多？",
+      "captionState": "字幕回放中 · 无声音"
+    },
+    {
+      "id": "voice-after-bi",
+      "title": "退出BI · 回到人物并保留上下文",
+      "file": "test-results/voice/states/voice-after-bi.png",
+      "sha256": "d7e980f4f275f47652e9c0064ae79a9375df033340fd0cfa6d9f050cad2d4014",
+      "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": "退出BI看板",
+      "captionState": "字幕回放已中断"
+    },
+    {
+      "id": "voice-muted",
+      "title": "静音 · 取消当前临时语句",
+      "file": "test-results/voice/states/voice-muted.png",
+      "sha256": "8bfeee71b872c106ec850c3affb1fa9c44d1e625798bf6591f5ec884863efe20",
+      "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": "巡检记路",
+      "captionState": "字幕回放已中断"
+    },
+    {
+      "id": "voice-interrupted",
+      "title": "打断 · 保留已有回答",
+      "file": "test-results/voice/states/voice-interrupted.png",
+      "sha256": "0b6fd95bb9dc0b707cc1929240d558d6332f5b68c23990dc51c03ea450774e57",
+      "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": "巡检记路",
+      "captionState": "字幕回放已中断"
+    },
+    {
+      "id": "workspace-voice",
+      "title": "工作台 · 语音仍保持",
+      "file": "test-results/voice/states/workspace-voice.png",
+      "sha256": "ae69ec5a2f13df6f2a5db77abac6ddbaedf7b97ba9628ff1ae8dff829e8ee2c3",
+      "url": "http://127.0.0.1:4371/design/?ui-review=1#/workspace",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": null,
+      "captionState": null
+    },
+    {
+      "id": "voice-ended",
+      "title": "语音结束 · 会话历史仍在",
+      "file": "test-results/voice/states/voice-ended.png",
+      "sha256": "ccc1fe088367737664f4be5ddc544268243ed18763a51ca7edbfd6a8f09ca514",
+      "url": "http://127.0.0.1:4371/design/?ui-review=1#/workspace",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": null,
+      "captionState": null
+    },
+    {
+      "id": "avatar-error",
+      "title": "人物不可用 · 问答与BI仍可用",
+      "file": "test-results/voice/states/avatar-error.png",
+      "sha256": "2bf82a396cf59a18aa9861728547ca9564c604a32dfb16d0f0c7aeee9f21f171",
+      "url": "http://127.0.0.1:4371/design/?ui-review=1#/voice",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": "从上方“模拟语音输入”开始预演。当前不会采集麦克风。",
+      "captionState": "示例回答 · 未实际播报"
+    },
+    {
+      "id": "bi-avatar-error",
+      "title": "人物不可用 · BI与语音条仍可用",
+      "file": "test-results/voice/states/bi-avatar-error.png",
+      "sha256": "5446fdd8db24b8a29eb923e6735f6550a211d254dade0e19adfed59b8e45b9cd",
+      "url": "http://127.0.0.1:4371/design/?ui-review=1#/dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": "打开BI看板",
+      "captionState": "示例回答 · 未实际播报"
+    },
+    {
+      "id": "image-answer",
+      "title": "图片回答 · 同一会话",
+      "file": "test-results/voice/states/image-answer.png",
+      "sha256": "48d91cf0a129b153c4301cf06017adf9d65867c2022cc4328c865880208c8b09",
+      "url": "http://127.0.0.1:4371/design/?ui-review=2#/workspace",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": null,
+      "captionState": null
+    },
+    {
+      "id": "image-detail",
+      "title": "现场图片详情",
+      "file": "test-results/voice/states/image-detail.png",
+      "sha256": "cd38fa501bd853df5a02bc099920d2d65f32be811a97807b30b8195a7d9df593",
+      "url": "http://127.0.0.1:4371/design/?ui-review=2#/workspace/image",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "asr": null,
+      "captionState": null
+    },
+    {
+      "id": "voice-390",
+      "title": "全屏语音 · 390px布局",
+      "file": "test-results/voice/states/voice-390.png",
+      "sha256": "b1bfb997bfb188b912f50e2aff79721ee945ff23c59f27c45339b9dd8c571106",
+      "url": "http://127.0.0.1:4371/design/?ui-review=3#/voice",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "asr": "从上方“模拟语音输入”开始预演。当前不会采集麦克风。",
+      "captionState": "从一句话开始"
+    },
+    {
+      "id": "bi-390",
+      "title": "BI与语音条 · 390px布局",
+      "file": "test-results/voice/states/bi-390.png",
+      "sha256": "179881065105ce29274c9a60e295cc0fc6b25ea39338d97542e37db0cb1cc270",
+      "url": "http://127.0.0.1:4371/design/?ui-review=3#/dashboard",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "asr": "从上方“模拟语音输入”开始预演。当前不会采集麦克风。",
+      "captionState": "从一句话开始"
+    },
+    {
+      "id": "voice-1280",
+      "title": "全屏语音 · 1280px布局",
+      "file": "test-results/voice/states/voice-1280.png",
+      "sha256": "a407d3467f2046c2d656466d5a5228125858c46161036039d7738d54d371444d",
+      "url": "http://127.0.0.1:4371/design/?ui-review=4#/voice",
+      "viewport": {
+        "width": 1280,
+        "height": 640
+      },
+      "asr": "从上方“模拟语音输入”开始预演。当前不会采集麦克风。",
+      "captionState": "从一句话开始"
+    },
+    {
+      "id": "bi-1280",
+      "title": "BI与语音条 · 1280px布局",
+      "file": "test-results/voice/states/bi-1280.png",
+      "sha256": "16249ad95045e55be080fd96add5e9a9084a5a9d48c7239c57bf48f5d8d45fa7",
+      "url": "http://127.0.0.1:4371/design/?ui-review=4#/dashboard",
+      "viewport": {
+        "width": 1280,
+        "height": 640
+      },
+      "asr": "从上方“模拟语音输入”开始预演。当前不会采集麦克风。",
+      "captionState": "从一句话开始"
+    }
+  ],
+  "fidelityLedger": [
+    "All receipt screenshots and exact screenshot hashes are retained; extra captures remain reachable in the full image gallery.",
+    "Short labels are editorial summaries only; every edge keeps full guard and action in the generated table and model.",
+    "Navigation, ASR, output replay, BI snapshot and local avatar degradation are separate projections. Screenshots are representative combinations, not exhaustive state vectors.",
+    "Partial ASR never triggers BI navigation or question submission. Final processing is guarded by session/utterance identity and one consume.",
+    "Images use the captured original PNG, not a redrawn mockup. Viewport changes are not business-state edges."
+  ]
+}

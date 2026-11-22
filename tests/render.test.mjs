@@ -3,11 +3,26 @@ import assert from 'node:assert/strict';
 import { createWorkspace, reduceWorkspace, UI_ACTIONS } from '../src/ui/workspace.mjs';
 import { renderWorkspace, renderMessages, escapeHtml } from '../design/render.mjs';
 import { fixtures } from '../design/fixtures.mjs';
+import { captionWindow, voiceCaption } from '../design/voice-render.mjs';
 
 const step = (state, type, extra = {}) => reduceWorkspace(state, { type, ...extra });
 const source = fixtures.sources[0];
 const submitted = () => step(createWorkspace(), 'SUBMIT', { question: '示例问题', runId: 'run', userMessageId: 'user', answerMessageId: 'assistant' });
 const complete = () => step(step(submitted(), 'APPEND_ANSWER', { runId: 'run', text: '示例回答' }), 'COMPLETE_ANSWER', { runId: 'run', sources: [source], suggestions: ['相关一', '相关二', '相关三'] });
+
+test('minimal subtitles follow the current position and keep the final segment on pause and completion', () => {
+  const text = '开头'.repeat(55) + '\n当前正在显示最后一段依据。';
+  const excerpt = captionWindow(text, text.length);
+  assert.ok(excerpt.endsWith('当前正在显示最后一段依据。'));
+  assert.ok(Array.from(excerpt).length <= 37);
+  assert.ok(!excerpt.includes('\n'));
+  let state = step(complete(), 'START_VOICE', { sessionId: 'voice' });
+  state.conversations[0].messages.at(-1).text = text;
+  for (const status of ['playing', 'paused', 'completed', 'interrupted']) {
+    state.voice.output = { messageId: 'assistant', status, offset: text.length };
+    assert.equal(voiceCaption(state).text, excerpt);
+  }
+});
 
 test('all rendered controls have a declared action contract', () => {
   const initial = createWorkspace(), voice = step(initial, 'START_VOICE');
@@ -20,10 +35,30 @@ test('all rendered controls have a declared action contract', () => {
   for (const state of samples) {
     const html = renderWorkspace(state, fixtures);
     for (const match of html.matchAll(/data-action="([^"]+)"/g)) assert.ok(declared.has(match[1]), match[1]);
-    assert.equal([...html.matchAll(/id="composer-form"/g)].length, 1);
+    const fullVoice = state.view === 'voice' || (state.view === 'dashboard' && state.voice.active);
+    assert.equal([...html.matchAll(/id="composer-form"/g)].length, fullVoice ? 0 : 1);
+    if (fullVoice) {
+      assert.match(html, /data-live-asr/); assert.match(html, /data-output-text/);
+      assert.doesNotMatch(html, /class="sidebar"/);
+    }
     assert.match(html, /交互设计稿 · 未连接真实服务/);
     assert.doesNotMatch(html, /data-action="(?:voiceprint|confirm-speak|queue|replay)"/);
   }
+});
+
+test('full-screen BI keeps the ASR dock and history preserves rich charts and unique SVG labels', () => {
+  let state = step(complete(), 'START_VOICE', { sessionId: 'voice' });
+  state = step(state, 'NAVIGATE', { view: 'dashboard' });
+  const board = renderWorkspace(state, fixtures);
+  assert.match(board, /voice-experience-bi/); assert.match(board, /data-live-asr/);
+  const conversation = structuredClone(state.conversations[0]);
+  conversation.messages.push({ ...conversation.messages.at(-1), id: 'chart-one', sources: [], chart: fixtures.dashboardFor('电气三班') });
+  conversation.messages.push({ ...conversation.messages.at(-1), id: 'chart-two' });
+  const html = renderMessages(conversation, fixtures);
+  assert.equal([...html.matchAll(/class="message-rich-chart"/g)].length, 2);
+  const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.match(html, /data-action="play-output"/);
 });
 
 test('user content and metadata are text, not executable HTML', () => {

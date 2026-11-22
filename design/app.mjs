@@ -2,12 +2,14 @@ import { createWorkspace, currentConversation, reduceWorkspace } from '../src/ui
 import { renderWorkspace, renderMessages } from './render.mjs';
 import { fixtures, previewAnswer } from './fixtures.mjs';
 import { installPreviewNavigation } from './navigation.mjs';
+import { installVoicePreview } from './voice-preview.mjs';
 
 let state = createWorkspace();
 let scenario = 'normal';
 let composing = false;
 let noticeTimer;
 let navigation;
+let voicePreview;
 let hadDialog = false;
 let returnFocus;
 const timers = new Map();
@@ -16,7 +18,7 @@ const app = document.getElementById('app');
 const fileInput = document.getElementById('file-input');
 const toast = document.getElementById('toast');
 const id = prefix => `${prefix}-${crypto.randomUUID()}`;
-const viewFixtures = () => ({ ...fixtures, previewScenario: scenario, currentUnit: state.dashboard.unit });
+const viewFixtures = () => ({ ...fixtures, previewScenario: scenario, currentUnit: state.dashboard.unit, voiceOutput: state.voice.output });
 
 function notify(message) {
   clearTimeout(noticeTimer); toast.textContent = message; toast.hidden = false;
@@ -53,14 +55,19 @@ function render() {
   }
   hadDialog = Boolean(dialog);
   updateComposer();
-  document.title = `${state.view === 'dashboard' ? 'BI看板' : '工作台'} · 小安交互设计稿`;
+  voicePreview?.paint();
+  document.title = `${state.view === 'dashboard' ? 'BI看板' : state.view === 'voice' ? '全屏数字人' : '工作台'} · 小安交互设计稿`;
 }
 
 function dispatch(command, { full = true, route = true } = {}) {
   state = reduceWorkspace(state, command); reconcileTimers();
+  voicePreview?.reconcile();
   if (route) navigation?.sync();
   if (full) render();
-  else updateActivity();
+  else {
+    updateActivity(); voicePreview?.paint();
+    if (command.type === 'ASR_START' || (command.type === 'OUTPUT_TICK' && command.status === 'completed')) patchMessages(state.currentId);
+  }
 }
 
 function updateActivity() {
@@ -99,7 +106,7 @@ function updateComposer() {
 function patchMessages(conversationId) {
   if (state.currentId !== conversationId) return;
   const host = app.querySelector('[data-messages]');
-  if (!host) { if (!composing) render(); return; }
+  if (!host) { voicePreview?.paint(); return; }
   const scroller = app.querySelector('[data-message-scroll]');
   const follows = !scroller || scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 100;
   const template = document.createElement('template');
@@ -123,7 +130,7 @@ function patchMessages(conversationId) {
         oldPart.replaceChildren(...newPart.childNodes);
       }
     }
-    const slots = ['.message-error', '.message-sources', '.message-footer', '.suggestions'];
+    const slots = ['.message-rich-chart', '.message-error', '.message-sources', '.message-footer', '.suggestions'];
     for (const [index, selector] of slots.entries()) {
       if (selector === '.message-footer') continue;
       const oldPart = current.querySelector(selector), newPart = next.querySelector(selector);
@@ -138,23 +145,28 @@ function patchMessages(conversationId) {
   }
   if (follows) scroller?.scrollTo({ top: scroller.scrollHeight });
   updateComposer();
+  voicePreview?.paint();
 }
 
 function submitQuestion(question, { source = 'text', inputSnapshot, preserveDraft = false } = {}) {
   const text = String(inputSnapshot?.question ?? question).trim();
   if (!text) return;
-  if (/^(?:打开|进入|显示|查看).*(?:BI|bi|看板)/.test(text)) dispatch({ type: 'NAVIGATE', view: 'dashboard' });
-  if (/^(?:关闭|退出).*(?:BI|bi|看板)/.test(text)) dispatch({ type: 'NAVIGATE', view: 'workspace' });
+  if (voicePreview?.control(text)) {
+    if (!preserveDraft && source !== 'voice' && !inputSnapshot) dispatch({ type: 'SET_DRAFT', text: '' });
+    return;
+  }
+  if (state.view === 'dashboard') voicePreview.captureDashboard();
   const conversation = currentConversation(state);
   const selected = inputSnapshot?.attachments ?? conversation.attachments;
-  const kind = inputSnapshot?.kind ?? (selected.some(item => item.kind === 'image') && /图片|照片|这张|图中/.test(text) ? 'vision' : /看板|BI|bi|班组|单位|当前范围|闭环率/.test(text) ? 'bi' : 'text');
-  const snapshot = inputSnapshot ?? { question: text, attachments: selected, kind, source, dashboardUnit: state.dashboard.unit };
+  const kind = inputSnapshot?.kind ?? (selected.some(item => item.kind === 'image') && /图片|照片|这张|图中/.test(text) ? 'vision' : /看板|BI|bi|班组|单位|当前范围|闭环率|当前数据|这些数据|刚才.*数据/.test(text) ? 'bi' : 'text');
+  const dashboardData = inputSnapshot ? inputSnapshot.dashboardSnapshot : conversation.dashboardContext;
+  const snapshot = inputSnapshot ?? { question: text, attachments: selected, kind, source, dashboardUnit: dashboardData?.unit ?? state.dashboard.unit, dashboardSnapshot: dashboardData };
   const runId = id('preview-run');
   const conversationId = state.currentId;
-  dispatch({ type: 'SUBMIT', question: text, runId, userMessageId: id('user'), answerMessageId: id('answer'), kind, source, preserveDraft, ...(inputSnapshot && { inputSnapshot }) });
+  dispatch({ type: 'SUBMIT', question: text, runId, userMessageId: id('user'), answerMessageId: id('answer'), kind, source, preserveDraft, dashboardSnapshot: dashboardData, ...(inputSnapshot && { inputSnapshot }) });
   const messageScroll = app.querySelector('[data-message-scroll]');
   messageScroll?.scrollTo({ top: messageScroll.scrollHeight });
-  const plan = previewAnswer(text, { kind, unit: snapshot.dashboardUnit });
+  const plan = previewAnswer(text, { kind, unit: snapshot.dashboardUnit, snapshot: snapshot.dashboardSnapshot });
   const fails = scenario === 'answer-error';
   if (fails) scenario = 'normal';
   let offset = 0;
@@ -165,7 +177,9 @@ function submitQuestion(question, { source = 'text', inputSnapshot, preserveDraf
       const part = plan.text.slice(offset, offset + 8); offset += part.length;
       dispatch({ type: 'APPEND_ANSWER', conversationId, runId, text: part }, { full: false });
     } else {
-      dispatch({ type: 'COMPLETE_ANSWER', conversationId, runId, sources: plan.sources, suggestions: plan.suggestions }, { full: false });
+      dispatch({ type: 'COMPLETE_ANSWER', conversationId, runId, sources: plan.sources, suggestions: plan.suggestions, chart: plan.chart }, { full: false });
+      const completed = state.conversations.find(item => item.id === conversationId)?.messages.find(item => item.runId === runId && item.role === 'assistant');
+      if (source === 'voice' && state.currentId === conversationId && state.voice.active && completed?.status === 'completed') voicePreview.play(completed.id);
     }
     patchMessages(conversationId);
   }, 35);
@@ -178,6 +192,7 @@ function openStarter(starterId) {
   if (!starter) return;
   if (['knowledge', 'document'].includes(starterId)) dispatch({ type: 'ADD_ATTACHMENT', attachment: fixtures.attachments[0] }, { full: false });
   if (starterId === 'image') dispatch({ type: 'ADD_ATTACHMENT', attachment: fixtures.attachments[1] }, { full: false });
+  if (starterId === 'dashboard') voicePreview.captureDashboard();
   dispatch({ type: 'NAVIGATE', view: starterId === 'dashboard' ? 'dashboard' : 'workspace' }, { full: false });
   submitQuestion(starter.question, { preserveDraft: true });
 }
@@ -186,16 +201,25 @@ const actions = {
   'new-chat': () => dispatch({ type: 'REQUEST_NEW', id: id('conversation') }),
   'select-chat': node => dispatch({ type: 'REQUEST_SELECT', id: node.dataset.id }),
   workspace: () => dispatch({ type: 'NAVIGATE', view: 'workspace' }),
-  dashboard: () => dispatch({ type: 'NAVIGATE', view: 'dashboard' }),
+  dashboard: () => voicePreview.openDashboard(),
+  'close-dashboard': () => voicePreview.closeDashboard(),
   upload: () => fileInput.click(),
   stop: () => { dispatch({ type: 'STOP_ANSWER' }, { full: false }); patchMessages(state.currentId); notify('已停止，已生成内容保留。'); },
-  'start-voice': () => dispatch({ type: 'START_VOICE' }),
+  'start-voice': () => voicePreview.startVoice(),
+  'voice-fullscreen': () => voicePreview.startVoice(),
+  'voice-history': () => dispatch({ type: 'OPEN_HISTORY' }),
+  'preview-utterance': node => voicePreview.rehearse(node.dataset.id),
+  'play-output': node => voicePreview.play(node.dataset.message),
+  'pause-output': () => { dispatch({ type: 'PAUSE_OUTPUT' }, { full: false }); patchMessages(state.currentId); },
+  'resume-output': () => { dispatch({ type: 'RESUME_OUTPUT' }, { full: false }); patchMessages(state.currentId); },
+  'stop-output': () => { dispatch({ type: 'STOP_OUTPUT' }, { full: false }); patchMessages(state.currentId); },
+  'interrupt-voice': () => voicePreview.interrupt(),
   'toggle-mic': () => dispatch({ type: 'TOGGLE_MIC' }),
   'collapse-voice': () => dispatch({ type: 'COLLAPSE_VOICE' }),
   'end-voice': () => dispatch({ type: 'END_VOICE' }),
   starter: node => openStarter(node.dataset.id),
   suggestion: node => submitQuestion(node.dataset.question, { preserveDraft: true }),
-  filter: node => dispatch({ type: 'SET_FILTER', unit: node.dataset.unit ?? node.value }),
+  filter: node => { dispatch({ type: 'SET_FILTER', unit: node.dataset.unit ?? node.value }, { full: false }); voicePreview.captureDashboard(); render(); },
   'analyze-dashboard': () => submitQuestion('分析当前看板范围内的发现事项和待复核情况。', { preserveDraft: true }),
   'remove-attachment': node => dispatch({ type: 'REMOVE_ATTACHMENT', id: node.dataset.id }),
   'close-overlay': () => dispatch({ type: 'CLOSE_OVERLAY' }),
@@ -224,8 +248,9 @@ const actions = {
   },
   scenario: node => {
     scenario = ['normal', 'answer-error', 'media-error'].includes(node.dataset.scenario) ? node.dataset.scenario : 'normal';
-    dispatch({ type: 'CLOSE_OVERLAY' }, { full: false });
-    if (scenario === 'media-error') dispatch({ type: 'START_VOICE' }, { full: false });
+    dispatch({ type: 'CLOSE_OVERLAY' }, { full: false, route: false });
+    if (scenario === 'media-error') dispatch({ type: 'START_VOICE', sessionId: id('voice-session') }, { full: false, route: false });
+    navigation?.replace();
     render(); notify(scenario === 'answer-error' ? '下一问展示一次失败状态，随后可以重试。' : '已切换设计预览状态。');
   },
 };
@@ -233,7 +258,7 @@ const actions = {
 app.addEventListener('click', event => {
   const node = event.target.closest('[data-action]');
   if (!node || node.disabled || node.dataset.action === 'send' || node.tagName === 'SELECT') return;
-  if (['open-source', 'open-image', 'design-help', 'new-chat', 'select-chat'].includes(node.dataset.action)) returnFocus = { ...node.dataset };
+  if (['open-source', 'open-image', 'design-help', 'new-chat', 'select-chat', 'voice-history'].includes(node.dataset.action)) returnFocus = { ...node.dataset };
   actions[node.dataset.action]?.(node);
 });
 app.addEventListener('change', event => {
@@ -247,6 +272,10 @@ app.addEventListener('input', event => {
 app.addEventListener('compositionstart', () => { composing = true; });
 app.addEventListener('compositionend', () => { composing = false; });
 app.addEventListener('submit', event => {
+  if (event.target.id === 'voice-preview-form') {
+    event.preventDefault(); if (!composing) voicePreview.rehearse(document.getElementById('voice-preview-input').value, { freeText: true });
+    return;
+  }
   if (event.target.id !== 'composer-form') return;
   event.preventDefault(); if (!composing) submitQuestion(document.getElementById('composer').value);
 });
@@ -280,13 +309,18 @@ document.addEventListener('keydown', event => {
   if (event.shiftKey && document.activeElement === items[0]) { event.preventDefault(); items.at(-1).focus(); }
   else if (!event.shiftKey && document.activeElement === items.at(-1)) { event.preventDefault(); items[0].focus(); }
 });
-window.addEventListener('beforeunload', () => { for (const url of objectUrls) URL.revokeObjectURL(url); });
+window.addEventListener('beforeunload', () => { voicePreview?.dispose(); for (const url of objectUrls) URL.revokeObjectURL(url); });
+voicePreview = installVoicePreview({ getState: () => state, dispatch, submit: submitQuestion, notify, id });
 navigation = installPreviewNavigation({
   getState: () => state,
   restore: saved => {
     dispatch({ type: 'CANCEL_NAVIGATION' }, { full: false, route: false });
     dispatch({ type: 'CLOSE_OVERLAY' }, { full: false, route: false });
-    dispatch({ type: 'NAVIGATE', view: saved.view }, { full: false, route: false });
+    if (state.overlay) dispatch({ type: 'CLOSE_OVERLAY' }, { full: false, route: false });
+    if (saved.view === 'voice' && !state.voice.active && saved.initial) dispatch({ type: 'START_VOICE', sessionId: id('voice-session') }, { full: false, route: false });
+    dispatch({ type: 'NAVIGATE', view: saved.view === 'voice' && !state.voice.active ? 'workspace' : saved.view }, { full: false, route: false });
+    if (saved.overlay?.returnTo === 'history') dispatch({ type: 'OPEN_HISTORY' }, { full: false, route: false });
+    if (saved.overlay?.type === 'history') dispatch({ type: 'OPEN_HISTORY' }, { full: false, route: false });
     if (saved.overlay?.type === 'evidence') dispatch({ type: 'OPEN_EVIDENCE', source: saved.overlay.source }, { full: false, route: false });
     if (saved.overlay?.type === 'image') dispatch({ type: 'OPEN_IMAGE', attachment: saved.overlay.attachment }, { full: false, route: false });
     if (saved.overlay?.type === 'help') dispatch({ type: 'OPEN_HELP' }, { full: false, route: false });

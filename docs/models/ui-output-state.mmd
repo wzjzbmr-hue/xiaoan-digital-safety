@@ -1,0 +1,15 @@
+stateDiagram-v2
+  [*] --> idle
+  state "未开始字幕" as idle
+  state "字幕时间线推进" as playing
+  state "字幕时间线暂停" as paused
+  state "字幕时间线结束" as completed
+  state "字幕时间线中断" as interrupted
+  idle --> playing: PLAY_OUTPUT
+  playing --> playing: OUTPUT_TICK
+  playing --> paused: PAUSE_OUTPUT
+  paused --> playing: RESUME_OUTPUT
+  playing --> completed: OUTPUT_TICK
+  completed --> playing: PLAY_OUTPUT
+  playing --> interrupted: STOP_OUTPUT / ASR_START / SUBMIT
+  paused --> interrupted: END_VOICE
