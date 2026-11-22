@@ -1,0 +1,179 @@
+{
+  "version": "S1-actual-1",
+  "recordedAt": "2026-11-22T11:22:45.304Z",
+  "branch": "feature/s1-real-conversation",
+  "uiBaseline": "93b92b1",
+  "stage": "S1 first working increment",
+  "fullS1Passed": false,
+  "userAcceptance": "pending for real backend",
+  "contractDigest": "a71d657d9a4e3db75a4e9a36ffff071276fbd8d80a9ee1fc714dae5c834b0f7b",
+  "tests": {
+    "node": {
+      "command": "node --test --test-reporter=tap tests/*.test.mjs",
+      "file": "test-results/s1-node.tap",
+      "sha256": "2dee3b3362faa597c8b6b08ee163a623738a1de3be2cbb6cb44d7a7b0d4d50d6",
+      "total": 130,
+      "passed": 130,
+      "failed": 0,
+      "kind": "F/L: synthetic provider, real localhost HTTP/SQLite"
+    },
+    "browser": {
+      "file": "test-results/backend-ui/browser-qa.json",
+      "sha256": "fda8e05c4c3677017484c14c4705ca04a498f72ecfa2bf53aa64ab467b4ecbf8",
+      "checks": 35,
+      "passed": 35,
+      "failed": 0,
+      "kind": "S1 actual browser + real local HTTP/persistence; isolated test provider only, no cloud validation",
+      "clientSourceSnapshot": {
+        "app/app.css": "603577c9808239f07805f78d17fca8823deebc1bb0333e66539d3da415669729",
+        "app/app.mjs": "9b58fd0d69f16d2e42dad5f1fd0136a16137a88af42e65ce3cdc2c1543259113",
+        "app/index.html": "790ccb20b697808636e396236ebeac13dee73e767aad04f668b91b216ead5225",
+        "design/styles.css": "f45241f0cc0da469547c42ef4eb2f230acb2b0be2eee8a893506aafcdd39d004"
+      },
+      "command": "node tests/backend_fixture.mjs; python tests/backend_browser_qa.py (separate terminals, isolated testMode only)"
+    },
+    "live": {
+      "file": "test-results/live-s1.json",
+      "sha256": "b6c2afcdc2d89897ea8b0113e8aebd1013fbb33eeca6f54aaf2e3b1f7ddb0326",
+      "checks": 15,
+      "passed": 15,
+      "failed": 0,
+      "kind": "P: three actual text/retrieval calls, no semantic/user/accuracy certification",
+      "samples": [
+        {
+          "id": "rag-1795346298118998400",
+          "status": "completed",
+          "eventCount": 50,
+          "deltaCount": 45,
+          "sourceCount": 3,
+          "verifiedSourceCount": 1,
+          "hasParent": false,
+          "hasLocator": true,
+          "suggestionCount": 3,
+          "elapsedSeconds": 12.14,
+          "errorCodes": []
+        },
+        {
+          "id": "doc-first-1795346298118998400",
+          "status": "completed",
+          "eventCount": 18,
+          "deltaCount": 14,
+          "sourceCount": 1,
+          "verifiedSourceCount": 1,
+          "hasParent": true,
+          "hasLocator": true,
+          "suggestionCount": 3,
+          "elapsedSeconds": 3.97,
+          "errorCodes": []
+        },
+        {
+          "id": "doc-second-1795346298118998400",
+          "status": "completed",
+          "eventCount": 16,
+          "deltaCount": 12,
+          "sourceCount": 1,
+          "verifiedSourceCount": 1,
+          "hasParent": true,
+          "hasLocator": true,
+          "suggestionCount": 3,
+          "elapsedSeconds": 3.94,
+          "errorCodes": []
+        }
+      ],
+      "command": "python tests/live_s1.py --allow-live --base-url http://127.0.0.1:4384"
+    },
+    "models": {
+      "file": "test-results/backend-models/render-check.json",
+      "sha256": "24395ca0ff815e6fca1b73796b710a433a358bfc519700e6594a4d7fe98a6d3f",
+      "rendered": 4,
+      "kind": "offline Mermaid rendering; not behavior acceptance"
+    }
+  },
+  "candidate": {
+    "scope": "isolated server process 127.0.0.1:4384, private SSH tunnel, old production unchanged",
+    "sourceReceipt": "test-results/remote-source.json",
+    "sourceReceiptSha256": "0c66c490edeb9443f2301c3e16824ab9ddd425cd7f2104a8c756bd3a22ce3be3",
+    "runtimeSourceSnapshot": {
+      "app/app.css": "603577c9808239f07805f78d17fca8823deebc1bb0333e66539d3da415669729",
+      "app/app.mjs": "9b58fd0d69f16d2e42dad5f1fd0136a16137a88af42e65ce3cdc2c1543259113",
+      "app/index.html": "790ccb20b697808636e396236ebeac13dee73e767aad04f668b91b216ead5225",
+      "design/styles.css": "f45241f0cc0da469547c42ef4eb2f230acb2b0be2eee8a893506aafcdd39d004",
+      "src/server/answer-stream.mjs": "19ff9cb8153e60181a52fb45b89afe53f7b428d1d57780a77218847a475d054f",
+      "src/server/contracts.mjs": "9611c9728f90ab15bb84d96fe60034def24ec1441b03c540f39f1d811eee0988",
+      "src/server/conversation-service.mjs": "029eb4a74a34b8b5cac591fbe6db06a337990f9d24edfc57cbbb77bcd4b9b146",
+      "src/server/diagnostics.mjs": "68ff7d13b04afde33143f8dc5f9b740d1271e53c53728d44e57c51f4da757ec5",
+      "src/server/documents.mjs": "64041041f582b37e2fb709f6c29001e176b1d9decb2c50a01de99e928ea0e1cf",
+      "src/server/http.mjs": "e6a5f77812e73e0c8bd7ebceffbafa859ba3ab7f1e7d36c8c3e868103c1532a0",
+      "src/server/providers.mjs": "ab1dc89cc6e46bf0c0e569f9c58e62760dbccdf6fae9b85ea233248b7e2bd266",
+      "src/server/store.mjs": "c64c19bae6f4234254f9811d2c1560fd5e1436dd8af9d5fbe9277b78149c6185"
+    },
+    "keyPolicy": "API credentials remain in existing server configuration; never copied to local environment or Git"
+  },
+  "historicalFailure": {
+    "file": "test-results/live-s1-before-metadata-recovery.json",
+    "sha256": "bd7344fa3828a0bcd25a76eecc173cc77f6c50222494e32800f1a927b22b0f13",
+    "checks": 15,
+    "passed": 13,
+    "reason": "Real model omitted auxiliary metadata in a follow-up; added at most one bounded same-request metadata recovery, preserving main answer on failure. Previous failure retained."
+  },
+  "observations": [
+    "Public API does not return manifests or private config; adopted sources only to the owning browser",
+    "TXT/Markdown materials persist in the same conversation, retry uses immutable original snapshot",
+    "Source literal verification never invents quotes, locations or missing parent passages",
+    "A same-request auxiliary recovery is bounded to one call and 12 seconds, not a background answer task",
+    "Normal generation uses SSE, no ready polling, replay route, voiceprint or avatar requirement",
+    "Real RAG sample still has unverified adopted sources: shown as unverified; current interface lacks reliable parent document/version fields",
+    "All 12 isolated runtime files were compared to local source hashes",
+    "Desktop/390px and source-reader synthetic captures visually inspected"
+  ],
+  "notVerified": [
+    "Domain-expert review of answer/citation sufficiency and suggestion relevance",
+    "Broad-query accuracy, capacity, performance SLO or perfect-demo readiness",
+    "PDF/OCR and other formats",
+    "Real ASR, TTS/audio/lip sync/avatar session teardown or billing",
+    "Actual BI controls/data analysis and vision assessment",
+    "Enterprise WeChat compatibility, authentication for public delivery, production deploy/rollback"
+  ],
+  "sourceSnapshot": {
+    "app/app.css": "603577c9808239f07805f78d17fca8823deebc1bb0333e66539d3da415669729",
+    "app/app.mjs": "9b58fd0d69f16d2e42dad5f1fd0136a16137a88af42e65ce3cdc2c1543259113",
+    "app/index.html": "790ccb20b697808636e396236ebeac13dee73e767aad04f668b91b216ead5225",
+    "design/styles.css": "f45241f0cc0da469547c42ef4eb2f230acb2b0be2eee8a893506aafcdd39d004",
+    "src/server/answer-stream.mjs": "19ff9cb8153e60181a52fb45b89afe53f7b428d1d57780a77218847a475d054f",
+    "src/server/contracts.mjs": "9611c9728f90ab15bb84d96fe60034def24ec1441b03c540f39f1d811eee0988",
+    "src/server/conversation-service.mjs": "029eb4a74a34b8b5cac591fbe6db06a337990f9d24edfc57cbbb77bcd4b9b146",
+    "src/server/diagnostics.mjs": "68ff7d13b04afde33143f8dc5f9b740d1271e53c53728d44e57c51f4da757ec5",
+    "src/server/documents.mjs": "64041041f582b37e2fb709f6c29001e176b1d9decb2c50a01de99e928ea0e1cf",
+    "src/server/http.mjs": "e6a5f77812e73e0c8bd7ebceffbafa859ba3ab7f1e7d36c8c3e868103c1532a0",
+    "src/server/providers.mjs": "ab1dc89cc6e46bf0c0e569f9c58e62760dbccdf6fae9b85ea233248b7e2bd266",
+    "src/server/store.mjs": "c64c19bae6f4234254f9811d2c1560fd5e1436dd8af9d5fbe9277b78149c6185",
+    "tools/backend-models.mjs": "6272a2afc7d39256abe9334c60b0d398a6247318d694676fe72fc3cbd72d46a4",
+    "tests/backend.test.mjs": "f4695e1dd9f564961be7e286e6cd5e88d5aa0b6bdb856515affcd36615fdfe41",
+    "tests/backend_browser_qa.py": "c6e27f50a3977275b22ac0eeaff7ef14b5aa7c9c4b4e36b24213caf24448c3ae",
+    "tests/backend_fixture.mjs": "c46bc1046cc27237915f84800b08b1c7d66775a92f388274f085f3665e42ffeb",
+    "tests/browser_qa.py": "bf186e44f4645fe7e852b9b2453c10c2f1080d18d8166c8b1e5f522296ec67e9",
+    "tests/live_s1.py": "352c4d36cdc259cc41553ecff24193e9eae93e01d4b53bde42f8e8bbe8051533",
+    "tests/model-projection.test.mjs": "d2a444c6c4b880933405cb8d57564a1cddded8da242d35e41e007a8f8269dadb",
+    "tests/navigation.test.mjs": "b2dfe1c9aa328a0f61015c942f27fda1f640d9d1cac7e69945f023039ddf70e0",
+    "tests/preview-boundary.test.mjs": "066e659b3f9cbfd6c2aebb8d2b3b4eabf818c4ea47eb0ab2cfa911760da7159d",
+    "tests/providers.test.mjs": "8a2ebdcc7d4d0a1d912a40b5d88dc7cf2440219f751992b6bee76d51f0db4414",
+    "tests/render.test.mjs": "c8564a8600dd4550197a7b47c443db3576f0eea89e3b1196e20e7f396cabdc18",
+    "tests/store.test.mjs": "95c9ec921abee59fa6e5e4556bf06111f86b07dfd30d5d334b3eafb98e9f8ee8",
+    "tests/voice-preview.test.mjs": "622504bf8b43fa0bc16610f275df5ca85a55e9bdf1b22da2399b1a527e3be274",
+    "tests/voice-state.test.mjs": "9e9a8dc89fa3b8f241fad0afe6f1eb1a16072257fd72710e933c04941452ebfa",
+    "tests/voice_browser_qa.py": "3a825b9c4ac7589d10be03c3517dfdc3d40723654a7be28e314bef5b6e83546b",
+    "tests/workspace.test.mjs": "f1b129c3a9132dda9831c542c9e155895fcc0e80247726445c6be5af1ca3ccd0",
+    "tools/check-source.mjs": "ab0163b0fa2363aff3791470ea9b0ec82234a4ebb054f50f5e0a81a637cfb040",
+    "tools/model-docs.mjs": "3ba339526d3427c3878c97fc35bca31a120c39ca10d4bd7f25df0588340c0abe",
+    "tools/preview.mjs": "3f1c3cfc42f0bef310d990b79f9305fb37b6a2f763f7244c9ff9d9c615fd0344",
+    "tools/state-review.mjs": "92f99d3bcf885f38111e0b5b38bf5d3f91a8bff14b5fdb66be4d3ce5f9a9ffbf",
+    "package.json": "3affce8855fc37345d5419bf3f4552962da00eb3b1497f026b143e7244303783"
+  },
+  "codeScale": {
+    "newRuntimeFiles": 11,
+    "newRuntimeLines": 2195,
+    "runtimeDependencies": 0,
+    "reusedStyle": "design/styles.css",
+    "note": "Line count records scope, not a quality target; generated models and tests excluded."
+  }
+}

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fc">
+  <title>小安工作台</title>
+  <link rel="stylesheet" href="/design/styles.css">
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body>
+  <div id="app"><p class="boot-message" role="status">正在连接小安工作台…</p></div>
+  <input id="file-input" type="file" accept=".txt,.md" multiple hidden>
+  <div id="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,1083 @@
+// S1: server-owned conversations and same-origin streaming. No media or example answers.
+const app=document.querySelector('#app'),picker=document.querySelector('#file-input'),toast=document.querySelector('#toast');
+const e=v=>String(v??'').replace(/[&<>"']/g,c=>( {
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+}[c]));
+const shape=b=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const icons= {
+  home:shape('<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3Z"/>'),
+  chat:shape('<path d="M21 11a9 9 0 0 1-9 9H5l-3 2V11a9 9 0 1 1 19 0Z"/><path d="M7 9h10m-10 4h6"/>'),
+  mic:shape('<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>'),
+  plus:shape('<path d="M12 5v14M5 12h14"/>'),
+  arrow:shape('<path d="M5 12h14m-5-5 5 5-5 5"/>'),
+  send:shape('<path d="m5 11 7-7 7 7m-7-7v16"/>'),
+  stop:shape('<rect x="6" y="6" width="12" height="12" rx="2"/>'),
+  file:shape('<path d="M14 3H5v18h14V8Zm0 0v5h5M8 12h8m-8 4h8"/>'),
+  close:shape('<path d="m6 6 12 12M6 18 18 6"/>'),
+  copy:shape('<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V3H3v12h5"/>'),
+  book:shape('<path d="M12 5C9 3 6 3 3 4v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15"/>'),
+  chart:shape('<path d="M4 3v17h17M8 15v-4m5 4V6m5 9V9"/>'),
+  image:shape('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m3 17 6-6 4 4 3-3 5 5"/>'),
+  layers:shape('<path d="m12 3 10 5-10 5L2 8Zm-9 9 9 5 9-5m-18 5 9 5 9-5"/>'),
+  retry:shape('<path d="M4 9a8 8 0 1 1 0 6M4 4v5h5"/>')
+};
+const state= {
+  view:location.hash==='#/workspace'?'workspace':'home',
+  status:null,
+  statusError:'',
+  summaries:[],
+  currentId:null,
+  conversations:new Map(),
+  attempts:new Map(),
+  uploads:new Map(),
+  overlay:null,
+  loading:false
+};
+const drafts=new Map(),draftTimers=new Map(),draftChains=new Map();
+const scrollPositions=new Map();
+let composing=false,uploadTarget=null,noticeTimer,returnFocus=null,loadEpoch=0;
+const current=()=>state.conversations.get(state.currentId);
+const terminal=s=>['completed','cancelled','failed'].includes(s);
+const uid=()=>crypto.randomUUID();
+const json=(method,body)=>( {
+  method,
+  body:JSON.stringify(body)
+});
+function notify(text) {
+  clearTimeout(noticeTimer);
+  toast.textContent=text;
+  toast.hidden=false;
+  noticeTimer=setTimeout(()=> {
+    toast.hidden=true;
+  },4500);
+}
+function showError(error) {
+  notify(error.message||'请求失败。');
+}
+async function request(url,options= {}) {
+  const response=await fetch(url, {
+    credentials:'same-origin',
+    cache:'no-store',
+    ...options,
+    headers: {
+      ...(options.body? {
+        'Content-Type':'application/json'
+      }: {}),
+      ...options.headers
+    }
+  });
+  const data=await response.json().catch(()=>null);
+  if(!response.ok) {
+    const error=new Error(data?.error?.userMessage||'请求未完成，请稍后重试。');
+    error.code=data?.error?.code;
+    error.httpStatus=response.status;
+    throw error;
+  }
+  return data;
+}
+function updateSummary(c) {
+  const row= {
+    id:c.id,
+    title:c.title,
+    draft:c.draft,
+    createdAt:c.createdAt,
+    updatedAt:c.updatedAt
+  };
+  const at=state.summaries.findIndex(x=>x.id===c.id);
+  if(at<0)state.summaries.unshift(row);
+  else state.summaries[at]= {
+    ...state.summaries[at],
+    ...row
+  };
+}
+function markDraft(id,text) {
+  const c=state.conversations.get(id);
+  if(!c)return;
+  c.draft=text;
+  const old=drafts.get(id)|| {
+    revision:0
+  };
+  drafts.set(id, {
+    revision:old.revision+1,
+    error:'',
+    dirty:true
+  });
+  clearTimeout(draftTimers.get(id));
+  draftTimers.set(id,setTimeout(()=>persistDraft(id),500));
+}
+function persistDraft(id) {
+  clearTimeout(draftTimers.get(id));
+  const meta=drafts.get(id),c=state.conversations.get(id);
+  if(!meta?.dirty||!c)return draftChains.get(id)||Promise.resolve();
+  const revision=meta.revision,text=c.draft;
+  meta.dirty=false;
+  const task=(draftChains.get(id)||Promise.resolve()).catch(()=> {}).then(()=>request('/api/conversations/'+encodeURIComponent(id),json('PATCH', {
+    draft:text
+  }))).then(()=> {
+    if(drafts.get(id)?.revision===revision)drafts.get(id).error='';
+    paintDraft();
+  }).catch(()=> {
+    if(drafts.get(id)?.revision===revision) {
+      drafts.get(id).error='草稿尚未保存';
+      drafts.get(id).dirty=true;
+    }paintDraft();
+  });
+  draftChains.set(id,task);
+  return task;
+}
+function paintDraft() {
+  const node=app.querySelector('[data-draft-state]');
+  if(node) {
+    const m=drafts.get(state.currentId);
+    node.textContent=m?.error||(m?.dirty?'草稿待保存':'草稿自动保存');
+    node.classList.toggle('app-draft-error',Boolean(m?.error));
+  }
+}
+async function loadConversation(id) {
+  if(state.conversations.has(id))return state.conversations.get(id);
+  const data=await request('/api/conversations/'+encodeURIComponent(id));
+  const c=data.conversation;
+  c.messages??=[];
+  c.resources=(c.resources||[]).filter(r=>r.active!==false);
+  c.draft??='';
+  state.conversations.set(id,c);
+  updateSummary(c);
+  if(c.activeRunId&&!state.attempts.has(id)) {
+    state.attempts.set(id, {
+      runId:c.activeRunId,
+      phase:'unconfirmed',
+      accepted:true,
+      recovered:true
+    });
+    await checkRun(id,c.activeRunId);
+  }
+  return c;
+}
+let creating=null;
+async function ensureConversation() {
+  if(state.currentId)return loadConversation(state.currentId);
+  if(state.summaries.length) {
+    state.currentId=state.summaries[0].id;
+    return loadConversation(state.currentId);
+  }
+  if(!creating)creating=request('/api/conversations',json('POST', {})).then(data=> {
+    const c= {
+      ...data.conversation,
+      messages:[],
+      resources:[],
+      draft:data.conversation.draft||''
+    };
+    state.currentId=c.id;
+    sessionStorage.setItem('xiaoan.currentConversation',c.id);
+    state.conversations.set(c.id,c);
+    updateSummary(c);
+    return c;
+  }).finally(()=> {
+    creating=null;
+  });
+  return creating;
+}
+function navigate(view) {
+  if(!['home','workspace'].includes(view))return;
+  if(state.currentId)persistDraft(state.currentId);
+  state.view=view;
+  state.overlay=null;
+  location.hash='#/'+view;
+  if(view==='workspace')ensureConversation().then(render).catch(showError);
+  else render();
+}
+async function selectConversation(id) {
+  const epoch=++loadEpoch;
+  if(state.currentId)persistDraft(state.currentId);
+  state.currentId=id;
+  sessionStorage.setItem('xiaoan.currentConversation',id);
+  state.view='workspace';
+  state.overlay=null;
+  state.loading=true;
+  location.hash='#/workspace';
+  render();
+  try {
+    await loadConversation(id);
+  }catch(error) {
+    if(epoch===loadEpoch)notify(error.message);
+  }finally {
+    if(epoch===loadEpoch) {
+      state.loading=false;
+      render();
+    }
+  }
+}
+async function newConversation() {
+  if(state.currentId)persistDraft(state.currentId);
+  const data=await request('/api/conversations',json('POST', {}));
+  const c= {
+    ...data.conversation,
+    messages:[],
+    resources:[],
+    draft:''
+  };
+  state.conversations.set(c.id,c);
+  updateSummary(c);
+  await selectConversation(c.id);
+}
+function brand() {
+  return `<button type="button" class="brand" data-action="home" aria-label="小安工作台，返回HOME">
+<span class="brand-mark">${icons.layers}</span>
+<span>小安工作台</span>
+</button>`;
+}
+function nav(cls='view-navigation') {
+  return `<nav class="${cls}" aria-label="主导航">${[['home','HOME','home'],['workspace','文字问答','chat'],['future-bi','BI看板','chart'],['voice','全屏语音','mic']].map(([action,label,glyph])=>`<button class="nav-item ${state.view===action?'selected':''}" type="button" data-action="${action}" ${state.view===action?'aria-current="page"':''}>${icons[glyph]}<span>${label}</span>
+</button>`).join('')}</nav>`;
+}
+function statusBar() {
+  return `<div class="app-status-bar ${state.statusError?'app-status-error':''}">
+<strong>文字问答与资料溯源</strong>
+<span>${state.statusError?'服务连接失败':!state.status?'正在连接服务':state.status.capabilities?.text?'文字服务已配置':'文字服务尚未配置'}</span>
+</div>`;
+}
+function home() {
+  return `<main class="home-page" data-home-page>
+<header class="home-topbar">${brand()}${nav('home-navigation')}</header>
+<div class="home-content">
+<section class="home-introduction">
+<span class="home-eyebrow">电力安全监察 · 数字人语音交互</span>
+<h1>与小安对话，<br>让回答有据可查。</h1>
+<p class="home-description">当前可用：文字问答、资料连续上下文与原文溯源。数字人语音功能尚未接入；普通页面不启动人物或媒体连接。</p>
+<div class="home-entry-actions">
+<div class="app-voice-entry-group"><button class="home-voice-entry" type="button" data-action="voice">${icons.mic}进入全屏语音交互${icons.arrow}</button><span class="app-voice-development">开发中</span></div>
+<button class="home-text-entry" type="button" data-action="workspace">${icons.chat}${current()?.messages.length?'继续当前问答':'使用文字问答'}</button>
+</div>
+<div class="home-voice-cost">
+<p>正式数字人服务按使用时长计费，只在主动进入语音后连接，退出即结束。</p>
+<span>本页尚未接入数字人，不申请麦克风，不产生数字人连接费用。</span>
+</div>
+</section>
+<section class="home-capabilities">
+<header>
+<div>
+<span class="section-kicker">同一会话 · 连续上下文</span>
+<h2>从你的任务开始</h2>
+</div>
+<span>当前功能</span>
+</header>
+<div class="starter-grid app-home-cards">${[
+ ['workspace','book','规程提问与溯源','自由提问，核对回答所附原文','文字问答'],
+ ['document','file','围绕文档持续提问','添加TXT或Markdown资料，继续同一会话','当前可用'],
+ ['future-image','image','现场图片判定','图片判定尚未接入，可先使用文字问答','后续阶段'],
+ ['future-bi','chart','BI控制与分析','BI看板尚未接入，后续可在同会话分析','后续阶段']
+ ].map(([action,glyph,title,description,tag])=>`<button class="starter-card ${action.startsWith('future')?'future':''}" type="button" data-action="${action}">
+<span class="starter-icon">${icons[glyph]}</span>
+<span class="starter-title">${title}</span>
+<span class="starter-description">${description}</span>
+<small>${tag}</small>
+</button>`).join('')}</div>
+</section>
+<footer class="home-footer">
+<span>小安工作台 · 电力安全监察RAG</span>
+<span>普通页面不启动数字人</span>
+</footer>
+</div>
+</main>`;
+}
+function sidebar() {
+  return `<aside class="sidebar" aria-label="会话与导航">${brand()}<button class="new-chat-button" type="button" data-action="new-chat" title="新建会话" aria-label="新建会话">${icons.plus}<span>新会话</span>
+</button>${nav()}<div class="conversation-list">
+<h2>会话</h2>
+<nav aria-label="选择会话">${state.summaries.map(c=>`<button type="button" class="conversation-link ${c.id===state.currentId?'selected':''}" data-action="select-chat" data-id="${e(c.id)}" title="${e(c.title||'新会话')}">
+<span>${e(c.title||'新会话')}</span>${state.attempts.has(c.id)?'<span class="conversation-activity" aria-label="本轮尚未结束"></span>':''}</button>`).join('')}</nav>
+</div>
+<div class="sidebar-footer">
+<p>资料与历史保存在服务器<span>普通页面不启动数字人</span>
+</p>
+</div>
+</aside>`;
+}
+function empty() {
+  return `<div class="app-empty">
+<span class="section-kicker">当前会话 · 自由提问</span>
+<h1>你想了解什么？</h1>
+<p>直接输入问题，或添加资料后围绕原文继续问。资料会持续留在当前会话中。</p>
+<div class="app-empty-hint">${icons.file}<span>支持TXT、Markdown；每份最多${Math.round((state.status?.uploads?.maxBytes||2097152)/1048576)}MB。引用会展示可核验的原文依据。</span>
+</div>
+</div>`;
+}
+function locationText(s) {
+  const loc=s.location;
+  if(typeof loc==='string')return loc;
+  const parts=[];
+  for(const key of ['chapter','article','clause','section'])if(loc?.[key]&&!parts.includes(String(loc[key])))parts.push(String(loc[key]));
+  if(loc?.pages) {
+    const pages=Array.isArray(loc.pages)?loc.pages.join('、'):String(loc.pages);
+    if(pages)parts.push(/页/.test(pages)?pages:'第'+pages+'页');
+  }return parts.join(' · ')||'未提供章节/条款定位';
+}
+function sourceList(m) {
+  return m.sources?.length?`<div class="message-sources">
+<span class="source-label">参考原文</span>${m.sources.map((s,i)=>`<button class="source-chip" type="button" data-action="source" data-message="${e(m.id)}" data-source="${e(s.id)}">
+<span class="source-number">${i+1}</span>
+<span>${e(s.name||'来源文档')}<small>${e(locationText(s))}</small>
+</span>${icons.arrow}</button>`).join('')}</div>`:'';
+}
+function messageStatus(m) {
+  if(m.status==='failed')return '回答失败 · '+(m.error?.userMessage||m.error||'本轮未完成');
+  if(['cancelled','stopped'].includes(m.status))return '已停止 · 保留已有内容';
+  if(m.suggestionsStatus==='pending')return '回答已完成 · 正在生成建议问题';
+  if(['completed','success'].includes(m.status))return '本轮回答已完成';
+  return '正在回答…';
+}
+function messageParts(m) {
+  const failed=['failed','cancelled','stopped'].includes(m.status);
+  return {
+    sources:sourceList(m),
+    footer:`<span class="app-message-status status-${e(m.status)}">${e(messageStatus(m))}</span>
+<span class="message-tools">${failed&&m.runId?`<button class="text-button" type="button" data-action="retry" data-run="${e(m.runId)}" data-message="${e(m.id)}">${icons.retry}重试原问题</button>`:''}${m.text?`<button class="icon-button" type="button" data-action="copy" data-message="${e(m.id)}" title="复制回答" aria-label="复制回答">${icons.copy}</button>`:''}</span>`,
+    suggestions:m.suggestions?.length?`<div class="suggestions">
+<p>继续提问</p>
+<div>${m.suggestions.slice(0,3).map(q=>`<button type="button" data-action="suggestion" data-question="${e(q)}">
+<span>${e(q)}</span>${icons.arrow}</button>`).join('')}</div>
+</div>`:m.suggestionsStatus==='failed'?'<p class="app-suggestion-note failed">相关问题暂时不可用，已完成的回答保留。</p>':''
+  };
+}
+function renderMessage(m) {
+  const mine=m.role==='user',p=mine? {}:messageParts(m);
+  return `<article class="message ${mine?'message-user':'message-assistant'}" data-message-id="${e(m.id)}">
+<div class="message-heading">${mine?'我':`<span class="assistant-mark">${icons.layers}</span>小安`}</div>
+<div class="message-content">${mine&&m.attachments?.length?`<div class="message-attachments">${m.attachments.map(a=>`<span class="message-file">${icons.file}<span>${e(a.name)}</span>
+</span>`).join('')}</div>`:''}<div class="message-body" data-message-body>${e(m.text||'')}</div>${mine?'':`<div data-sources>${p.sources}</div>
+<div class="message-footer" data-footer>${p.footer}</div>
+<div data-suggestions>${p.suggestions}</div>`}</div>
+</article>`;
+}
+function resources(c) {
+  const locked=Boolean(state.attempts.get(c.id)&&!state.attempts.get(c.id).accepted);
+  return `<div class="attachment-tray" aria-label="持续使用的会话资料">${c.resources.map(r=>`<div class="attachment-chip app-resource-chip">
+<span class="attachment-document">${icons.file}<span>${e(r.name)}</span>
+</span>
+<span class="app-resource-state">${e(r.state==='ready'?'已就绪':r.state||'已添加')}</span>
+<button class="attachment-remove" type="button" data-action="remove-resource" data-conversation="${e(c.id)}" data-id="${e(r.id)}" title="不再用于后续提问；历史依据保留" aria-label="移除资料${e(r.name)}" ${locked?'disabled':''}>${icons.close}</button>
+</div>`).join('')}${(state.uploads.get(c.id)||[]).map(f=>`<div class="attachment-chip">
+<span>${e(f.name)}</span>
+<span class="app-resource-state ${f.error?'app-resource-error':''}">${e(f.error||'正在上传…')}</span>
+</div>`).join('')}</div>`;
+}
+function submission(c) {
+  const a=state.attempts.get(c.id);
+  if(!a)return '';
+  if(a.phase==='unconfirmed')return `<div class="submission-notice is-uncertain">
+<p>${e(a.notice||'本轮状态尚未确认。已保留原问题和资料，不会自动重复提交。')}</p>${a.runId?`<button type="button" data-action="check-run" data-id="${e(a.runId)}">核对本轮状态</button>`:'<button type="button" data-action="retry-submission">按原提交重试</button>'}</div>`;
+  if(a.progressNotice)return `<div class="submission-notice" data-progress-notice data-progress-code="${e(a.progressCode)}">
+<p>${e(a.progressNotice)}</p>
+</div>`;
+  if(a.accepted)return '';
+  return `<div class="submission-notice">
+<p>${a.cancelRequested?'已请求停止，正在确认本轮是否受理…':'正在提交本轮问题…'}</p>
+</div>`;
+}
+function workspace() {
+  const c=current();
+  return `<div class="workspace-shell app-workspace">${sidebar()}<main class="main-workspace">
+<header class="workspace-header">
+<div>
+<span class="workspace-eyebrow">当前会话 / 文字问答</span>
+<p>${e(c?.title||'新会话')}</p>
+</div>
+<span class="app-session-state" data-draft-state>草稿自动保存</span>
+</header>${state.status&&!state.status.capabilities.text?'<p class="app-warning">文字服务尚未配置。你仍可添加并保留资料和草稿；当前不会生成答案。</p>':''}<div class="work-area chat-layout">
+<section class="conversation-panel" data-conversation-surface="${e(c?.id||'')}" aria-label="当前会话问答">${state.loading||!c?'<p class="app-loading">正在读取会话…</p>':`<div class="message-scroll" data-message-scroll>
+<div class="messages" data-messages>${c.messages.length?c.messages.map(renderMessage).join(''):empty()}</div>
+<button class="app-read-notice" type="button" data-action="latest" hidden>有新内容 · 回到底部</button>
+</div>
+<div class="app-resources" data-resources>${resources(c)}</div>
+<div class="composer-wrap">
+<div data-submission role="status" aria-live="polite" aria-atomic="true">${submission(c)}</div>
+<form id="composer-form" class="composer">
+<label class="sr-only" for="composer">输入问题</label>
+<textarea id="composer" rows="2" placeholder="输入问题，或添加资料后继续问…" maxlength="8000">${e(c.draft)}</textarea>
+<div class="composer-toolbar">
+<button class="composer-action" type="button" data-action="upload" title="添加TXT或Markdown文档">${icons.plus}<span>添加资料</span>
+</button>
+<button class="send-button" id="send-button" type="submit">
+<span data-send-icon>${icons.send}</span>
+<span data-send-label>发送</span>
+</button>
+</div>
+</form>
+<p class="composer-note app-composer-note">
+<span>TXT / MD · 每份最多2MB · 资料持续用于当前会话</span>
+<span>Enter发送 · Shift+Enter换行</span>
+</p>
+</div>`}</section>
+</div>
+</main>
+</div>`;
+}
+function highlighted(text,s) {
+  const raw=String(text||'');
+  if(s.verification!=='verified')return e(raw);
+  const original=String(s.text||''),base=original?raw.indexOf(original):-1,spans=[];
+  if(base>=0) {
+    for(const q of s.quotes||[]) {
+      if(Number.isInteger(q.start)&&Number.isInteger(q.end)&&q.start>=0&&q.end<=original.length&&q.end>q.start&&original.slice(q.start,q.end)===q.text)spans.push([base+q.start,base+q.end]);
+    }
+  }
+  if(!spans.length&&!(s.quotes||[]).length&&s.quote) {
+    const at=raw.indexOf(s.quote);
+    if(at>=0)spans.push([at,at+s.quote.length]);
+  }
+  spans.sort((a,b)=>a[0]-b[0]);
+  const merged=[];
+  for(const span of spans) {
+    const last=merged.at(-1);
+    if(last&&span[0]<=last[1])last[1]=Math.max(last[1],span[1]);
+    else merged.push([...span]);
+  }
+  let cursor=0,result='';
+  for(const [start,end] of merged) {
+    result+=e(raw.slice(cursor,start))+'<mark>'+e(raw.slice(start,end))+'</mark>';
+    cursor=end;
+  }return result+e(raw.slice(cursor));
+}
+function overlay() {
+  const o=state.overlay;
+  if(!o)return '';
+  let content,title;
+  if(o.type==='source') {
+    const s=o.source;
+    title='原文依据';
+    content=`<p class="app-source-verification ${s.verification==='verified'?'':'app-source-unverified'}">${s.verification==='verified'?'原文已匹配，红色标记为完整引用依据。':'当前来源尚无已核验的逐字引用；仅展示检索原文，不标红推测依据。'}</p>
+<h3 class="source-document-title">${e(s.name||'来源文档')}</h3>
+<dl class="source-metadata">
+<div>
+<dt>章节位置</dt>
+<dd>${e(locationText(s))}</dd>
+</div>
+<div>
+<dt>${s.origin==='upload'?'上传快照':'资料版本'}</dt>
+<dd>${s.origin==='upload'?'内容指纹 '+e(String(s.version||'').slice(0,12)):s.versionKnown?e(s.version):'当前检索快照（原文版本未知）'}</dd>
+</div>
+</dl>
+<div class="reading-heading">相邻原文</div>
+<div class="evidence-text">${highlighted(s.context||s.text||s.quote,s)}</div>${s.parentText?`<details class="parent-evidence">
+<summary>展开所在完整父片段</summary>
+<div class="evidence-text">${highlighted(s.parentText,s)}</div>
+</details>`:''}`;
+  }else {
+    title=o.title;
+    content=`<div class="help-intro">${e(o.title)}</div>
+<p class="drawer-footnote">${e(o.text)}</p>`;
+  }
+  return `<div class="overlay-layer">
+<button type="button" class="overlay-scrim" data-action="close-overlay" aria-label="关闭详情">
+</button>
+<aside class="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+<header>
+<div>
+<span class="section-kicker">小安工作台 · 详情</span>
+<h2 id="drawer-title">${e(title)}</h2>
+</div>
+<button type="button" class="icon-button" data-action="close-overlay" aria-label="关闭详情" title="关闭详情">${icons.close}</button>
+</header>
+<div class="drawer-content">${content}</div>
+</aside>
+</div>`;
+}
+function render() {
+  const focused=document.activeElement,caret=focused?.id==='composer'?[focused.selectionStart,focused.selectionEnd]:null;
+  const previousId=app.querySelector('[data-conversation-surface]')?.dataset.conversationSurface;
+  const previousScroll=app.querySelector('[data-message-scroll]');
+  if(previousId&&previousScroll) {
+    scrollPositions.set(previousId,{
+      top:previousScroll.scrollTop,
+      atBottom:previousScroll.scrollHeight-previousScroll.scrollTop-previousScroll.clientHeight<100
+    });
+  }
+  app.innerHTML=statusBar()+`<div class="app-surface" ${state.overlay?'inert':''}>${state.view==='home'?home():workspace()}</div>${overlay()}`;
+  for(const node of app.querySelectorAll('[data-message-id]')) {
+    const m=current()?.messages.find(x=>x.id===node.dataset.messageId);
+    if(m?.role==='assistant') {
+      const p=messageParts(m);
+      for(const key of ['sources','footer','suggestions'])node.querySelector('[data-'+key+']').dataset.signature=p[key];
+    }
+  }
+  const input=document.getElementById('composer');
+  if(caret&&input&&!state.overlay&&previousId===state.currentId) {
+    input.focus( {
+      preventScroll:true
+    });
+    input.setSelectionRange(...caret);
+  }
+  const scroller=app.querySelector('[data-message-scroll]');
+  const saved=scrollPositions.get(state.currentId);
+  if(scroller)scroller.scrollTo({top:saved&&!saved.atBottom?saved.top:scroller.scrollHeight});
+  if(state.overlay)app.querySelector('[role="dialog"] button')?.focus( {
+    preventScroll:true
+  });
+  updateComposer();
+  paintDraft();
+  document.title=(state.view==='home'?'HOME':'文字问答')+' · 小安工作台';
+}
+function updateComposer() {
+  const c=current(),input=document.getElementById('composer'),button=document.getElementById('send-button');
+  if(!c||!input||!button)return;
+  const a=state.attempts.get(c.id),busy=Boolean(a||c.activeRunId),hasText=Boolean(c.draft.trim()),uncertain=a?.phase==='unconfirmed',submitting=a&&!a.accepted&&!uncertain;
+  const uploading=(state.uploads.get(c.id)||[]).some(x=>!x.error);
+  const stop=busy&&!hasText&&!uncertain,label=submitting?'提交中':uncertain?'待核对':stop?'停止':busy?'打断并发送':'发送';
+  button.type=stop?'button':'submit';
+  button.dataset.action=stop?'stop':'send';
+  button.disabled=Boolean(submitting||uncertain||uploading||!state.status?.capabilities?.text||(!busy&&!hasText));
+  button.setAttribute('aria-label',label);
+  button.querySelector('[data-send-label]').textContent=label;
+  button.querySelector('[data-send-icon]').innerHTML=stop?icons.stop:icons.send;
+  const upload=app.querySelector('[data-action="upload"]');
+  if(upload)upload.disabled=Boolean(a&&!a.accepted);
+  input.style.height='auto';
+  input.style.height=Math.min(input.scrollHeight,160)+'px';
+}
+function syncMessages(id) {
+  if(id!==state.currentId||state.view!=='workspace')return;
+  const c=current(),host=app.querySelector('[data-messages]'),scroller=app.querySelector('[data-message-scroll]');
+  if(!host)return;
+  const follows=scroller.scrollHeight-scroller.scrollTop-scroller.clientHeight<100;
+  if(c.messages.length) {
+    if(!host.querySelector('[data-message-id]'))host.innerHTML='';
+    const nodes=new Map([...host.children].filter(n=>n.dataset.messageId).map(n=>[n.dataset.messageId,n]));
+    for(const m of c.messages) {
+      let node=nodes.get(m.id);
+      if(!node) {
+        host.insertAdjacentHTML('beforeend',renderMessage(m));
+        node=host.lastElementChild;
+        nodes.set(m.id,node);
+      }
+      const body=node.querySelector('[data-message-body]'),text=String(m.text||'');
+      if(body) {
+        if(body.childNodes.length!==1||body.firstChild.nodeType!==Node.TEXT_NODE)body.replaceChildren(document.createTextNode(text));
+        else if(body.firstChild.data!==text) {
+          if(text.startsWith(body.firstChild.data))body.firstChild.appendData(text.slice(body.firstChild.data.length));
+          else body.firstChild.replaceData(0,body.firstChild.length,text);
+        }
+      }
+      if(m.role!=='user') {
+        const p=messageParts(m);
+        for(const key of ['sources','footer','suggestions']) {
+          const part=node.querySelector('[data-'+key+']');
+          if(part.dataset.signature!==p[key]) {
+            part.innerHTML=p[key];
+            part.dataset.signature=p[key];
+          }
+        }
+      }
+    }
+  }else if(!host.querySelector('.app-empty'))host.innerHTML=empty();
+  if(follows)scroller.scrollTo( {
+    top:scroller.scrollHeight
+  });
+  else app.querySelector('.app-read-notice').hidden=false;
+  const notice=app.querySelector('[data-submission]');
+  if(notice) {
+    const content=submission(c);
+    if(notice.dataset.signature!==content) {
+      notice.innerHTML=content;
+      notice.dataset.signature=content;
+    }
+  }
+  const tray=app.querySelector('[data-resources]');
+  if(tray)tray.innerHTML=resources(c);
+  const title=app.querySelector('.workspace-header p');
+  if(title)title.textContent=c.title||'新会话';
+  updateComposer();
+  paintActivities();
+}
+function paintActivities() {
+  for(const n of app.querySelectorAll('.conversation-link')) {
+    const c=state.conversations.get(n.dataset.id);
+    if(c)n.querySelector('span').textContent=c.title||'新会话';
+    const active=state.attempts.has(n.dataset.id),dot=n.querySelector('.conversation-activity');
+    if(!active)dot?.remove();
+    else if(!dot)n.insertAdjacentHTML('beforeend','<span class="conversation-activity" aria-label="本轮尚未结束"></span>');
+  }
+}
+function mergeRun(id,data) {
+  const c=state.conversations.get(id);
+  if(!c)return;
+  for(const m of data.messages||[]) {
+    const index=c.messages.findIndex(x=>x.id===m.id);
+    if(index>=0)c.messages[index]=m;
+    else c.messages.push(m);
+  }
+  if(terminal(data.run?.status)) {
+    const a=state.attempts.get(id);
+    if(a)a.done=true;
+    c.activeRunId=null;
+    state.attempts.delete(id);
+  }else {
+    c.activeRunId=data.run?.id||c.activeRunId;
+    state.attempts.set(id, {
+      ...state.attempts.get(id),
+      accepted:true,
+      runId:c.activeRunId,
+      phase:'unconfirmed',
+      notice:'服务器仍在处理，本页没有恢复实时连接。可核对状态或停止；不会后台轮询。'
+    });
+  }
+  syncMessages(id);
+}
+async function checkRun(id,runId) {
+  const data=await request('/api/runs/'+encodeURIComponent(runId));
+  mergeRun(id,data);
+  return data;
+}
+async function recover(id,a) {
+  if(!state.conversations.has(id)||a.recovering||a.done)return;
+  a.recovering=true;
+  try {
+    if(!a.runId) {
+      const found=await request('/api/conversations/'+encodeURIComponent(id)+'/submissions/'+encodeURIComponent(a.key));
+      if(found.state==='accepted')a.runId=found.runId;
+      else {
+        a.phase='unconfirmed';
+        a.notice='未找到本次受理记录，原问题和资料已保留。可以按原提交键显式重试。';
+        syncMessages(id);
+        return;
+      }
+    }
+    await checkRun(id,a.runId);
+  }catch {
+    a.phase='unconfirmed';
+    a.notice='连接中断，本轮结果尚未确认。不会自动重问；请核对本轮状态。';
+    syncMessages(id);
+  }
+  finally {
+    a.recovering=false;
+  }
+}
+async function cancel(id) {
+  const a=state.attempts.get(id),c=state.conversations.get(id),runId=a?.runId||c?.activeRunId;
+  if(!runId) {
+    if(a) {
+      a.cancelRequested=true;
+      syncMessages(id);
+    }return false;
+  }
+  const result=await request('/api/runs/'+encodeURIComponent(runId)+'/cancel',json('POST', {}));
+  if(terminal(result.run?.status)) {
+    await checkRun(id,runId);
+    return true;
+  }if(a)a.cancelRequested=true;
+  syncMessages(id);
+  return false;
+}
+function applyEvent(id,a,event) {
+  if(state.attempts.get(id)!==a||event.runId&&a.runId&&event.runId!==a.runId)return;
+  if(Number.isInteger(event.seq)) {
+    if(event.seq<=a.seq)return;
+    a.seq=event.seq;
+  }
+  const c=state.conversations.get(id),p=event.payload|| {};
+  if(!c)return;
+  if(event.type==='notice') {
+    a.progressNotice=typeof p.userMessage==='string'?p.userMessage:'';
+    a.progressCode=typeof p.code==='string'?p.code:'';
+    syncMessages(id);
+    return;
+  }
+  if(event.type==='accepted') {
+    a.runId=event.runId;
+    a.accepted=true;
+    a.phase='streaming';
+    c.activeRunId=a.runId;
+    for(const m of [p.userMessage,p.assistantMessage])if(m&&!c.messages.some(x=>x.id===m.id))c.messages.push(m);
+    a.answerId=p.assistantMessage?.id;
+    if(!c.title||c.title==='新会话')c.title=a.question.slice(0,24);
+    if(a.clearDraft&&c.draft===a.originalDraft&&(drafts.get(id)?.revision||0)===a.draftRevision) {
+      markDraft(id,'');
+      if(state.currentId===id) {
+        const input=document.getElementById('composer');
+        if(input&&!composing)input.value='';
+      }persistDraft(id);
+    }
+    updateSummary(c);
+    if(a.cancelRequested)cancel(id).catch(showError);
+  }else {
+    const m=c.messages.find(x=>x.id===a.answerId)||c.messages.find(x=>x.runId===a.runId&&x.role==='assistant');
+    if(!m)return;
+    if(event.type==='delta')m.text=String(m.text||'')+String(p.text||'');
+    if(event.type==='answer_done') {
+      a.progressNotice='';
+      a.progressCode='';
+      m.text=p.text??m.text;
+      m.sources=p.sources||[];
+      m.provenance=p.provenance;
+      m.status='completed';
+      m.suggestionsStatus='pending';
+      a.answerDone=true;
+    }
+    if(event.type==='suggestions') {
+      m.suggestions=p.suggestions||[];
+      m.suggestionsStatus=m.suggestions.length===3?'completed':'failed';
+    }
+    if(event.type==='suggestions_failed')m.suggestionsStatus='failed';
+    if(event.type==='error') {
+      a.progressNotice='';
+      a.progressCode='';
+      m.error= {
+        code:p.code,
+        userMessage:p.userMessage||'本轮回答未完成'
+      };
+      if(!a.answerDone)m.status='failed';
+      else m.suggestionsStatus='failed';
+    }
+    if(event.type==='done') {
+      a.progressNotice='';
+      a.progressCode='';
+      a.done=true;
+      c.activeRunId=null;
+      if(!a.answerDone)m.status=p.status||m.status;
+      if(a.answerDone&&m.suggestionsStatus==='pending')m.suggestionsStatus='failed';
+      state.attempts.delete(id);
+    }
+  }
+  syncMessages(id);
+}
+async function readEvents(response,id,a) {
+  if(!response.body)throw new Error('流式连接不可用');
+  const reader=response.body.getReader(),decoder=new TextDecoder();
+  let buffer='';
+  function blocks(final=false) {
+    buffer=buffer.replace(/\r\n/g,'\n');
+    let end;
+    while((end=buffer.indexOf('\n\n'))>=0) {
+      const block=buffer.slice(0,end);
+      buffer=buffer.slice(end+2);
+      const text=block.split('\n').filter(l=>l.startsWith('data:')).map(l=>l.slice(5).trimStart()).join('\n');
+      if(text)applyEvent(id,a,JSON.parse(text));
+    }if(final&&buffer.trim()) {
+      buffer+='\n\n';
+      blocks();
+    }
+  }
+  while(true) {
+    const {
+      done,value
+    }=await reader.read();
+    if(done)break;
+    buffer+=decoder.decode(value, {
+      stream:true
+    });
+    blocks();
+  }buffer+=decoder.decode();
+  blocks(true);
+}
+async function startTurn(question, {
+  retryRunId=null,
+  attempt=null,
+  clearDraft=false
+}= {}) {
+  if(!String(question).trim())return;
+  if(String(question).length>8000) {
+    notify('请输入不超过8000字的问题，草稿已保留。');
+    return;
+  }const c=await ensureConversation(),id=c.id;
+  if(!state.status?.capabilities?.text) {
+    notify('文字服务尚未配置，问题与资料已保留。');
+    return;
+  }
+  if((state.uploads.get(id)||[]).some(x=>!x.error)) {
+    notify('资料仍在上传，请完成后发送。');
+    return;
+  }
+  const existing=state.attempts.get(id);
+  if(existing&&!attempt) {
+    if(!existing.runId) {
+      notify('上一轮提交尚未确认，请先核对。');
+      return;
+    }if(!await cancel(id)) {
+      notify('正在确认上一轮停止，请稍后发送。');
+      return;
+    }
+  }
+  const a=attempt|| {
+    key:uid(),question:String(question).trim(),originalDraft:String(question),retryRunId,clearDraft,draftRevision:drafts.get(id)?.revision||0,seq:-1,accepted:false,phase:'submitting',controller:new AbortController()
+  };
+  a.phase='submitting';
+  a.recovering=false;
+  state.attempts.set(id,a);
+  syncMessages(id);
+  paintActivities();
+  try {
+    const response=await fetch('/api/conversations/'+encodeURIComponent(id)+'/turns', {
+      method:'POST',
+      credentials:'same-origin',
+      headers: {
+        'Content-Type':'application/json',
+        'Accept':'text/event-stream'
+      },
+      body:JSON.stringify( {
+        question:a.question,
+        idempotencyKey:a.key,
+        ...(a.retryRunId? {
+          retryRunId:a.retryRunId
+        }: {})
+      }),
+      signal:a.controller.signal
+    });
+    if(!response.ok) {
+      const p=await response.json().catch(()=>null);
+      const error=new Error(p?.error?.userMessage||'本轮未受理，问题与资料已保留。');
+      error.confirmedRejected=true;
+      throw error;
+    }
+    await readEvents(response,id,a);
+    if(!a.done)await recover(id,a);
+  }catch(error) {
+    if(error.confirmedRejected) {
+      state.attempts.delete(id);
+      notify(error.message);
+      syncMessages(id);
+    }else if(!a.done)await recover(id,a);
+  }
+}
+async function uploadFiles(files,id) {
+  const c=state.conversations.get(id);
+  if(!c)return;
+  const entries=state.uploads.get(id)||[];
+  state.uploads.set(id,entries);
+  for(const file of files) {
+    const entry= {
+      id:uid(),
+      name:file.name,
+      error:''
+    };
+    entries.push(entry);
+    syncMessages(id);
+    try {
+      const max=state.status?.uploads?.maxBytes||2097152;
+      if(!/\.(txt|md)$/i.test(file.name))throw new Error('仅支持TXT或Markdown文件');
+      if(file.size>max)throw new Error('文件超过2MB限制');
+      const bytes=new Uint8Array(await file.arrayBuffer()),encoding=bytes[0]===255&&bytes[1]===254?'utf-16le':bytes[0]===254&&bytes[1]===255?'utf-16be':'utf-8';
+      let text;
+      try {
+        text=new TextDecoder(encoding, {
+          fatal:true
+        }).decode(bytes).replace(/^\uFEFF/,'');
+      }catch {
+        throw new Error('文本编码无法读取，请保存为UTF-8后上传');
+      }
+      if(!text.trim())throw new Error('文件内容为空');
+      const data=await request('/api/conversations/'+encodeURIComponent(id)+'/resources',json('POST', {
+        name:file.name,
+        text
+      }));
+      c.resources.push(data.resource);
+      entries.splice(entries.indexOf(entry),1);
+    }catch(error) {
+      entry.error=error.message;
+    }syncMessages(id);
+  }
+  if(id!==state.currentId)notify('资料已处理至原发起会话：'+(c.title||'新会话'));
+}
+async function removeResource(id,rid) {
+  await request('/api/conversations/'+encodeURIComponent(id)+'/resources/'+encodeURIComponent(rid), {
+    method:'DELETE'
+  });
+  const c=state.conversations.get(id);
+  if(c)c.resources=c.resources.filter(r=>r.id!==rid);
+  syncMessages(id);
+}
+function info(title,text) {
+  state.overlay= {
+    type:'info',
+    title,
+    text
+  };
+  render();
+}
+function closeOverlay() {
+  state.overlay=null;
+  render();
+  if(returnFocus)[...app.querySelectorAll('[data-action]')].find(n=>Object.entries(returnFocus).every(([key,value])=>n.dataset[key]===value))?.focus( {
+    preventScroll:true
+  });
+}
+const actions= {
+  home:()=>navigate('home'),
+  workspace:()=>navigate('workspace'),
+  'new-chat':newConversation,
+  'select-chat':n=>selectConversation(n.dataset.id),
+  voice:()=>info('语音功能尚未接入','你现在可以使用文字问答与资料溯源。语音入口暂不可用，不会启动数字人或麦克风，也不产生数字人时长费用。'),
+  'future-bi':()=>info('BI看板尚未接入','看板暂不可用。你仍可继续文字问答与文档分析，资料和当前问答会保留。'),
+  'future-image':()=>info('图片判定尚未接入','当前支持TXT与Markdown资料。图片判定暂不可用，你仍可继续文字问答与文档分析。'),
+  document:async()=> {
+    navigate('workspace');
+    const target=await ensureConversation();
+    render();
+    uploadTarget=target.id;
+    picker.click();
+  },
+  upload:async()=> {
+    const target=await ensureConversation();
+    uploadTarget=target.id;
+    picker.click();
+  },
+  'remove-resource':n=>removeResource(n.dataset.conversation,n.dataset.id),
+  stop:()=>cancel(state.currentId),
+  suggestion:n=>startTurn(n.dataset.question),
+  retry:n=> {
+    const c=current(),m=c.messages.find(x=>x.id===n.dataset.message),u=c.messages.find(x=>x.runId===n.dataset.run&&x.role==='user');
+    return startTurn(m?.input?.question||u?.text||'', {
+      retryRunId:n.dataset.run
+    });
+  },
+  'retry-submission':()=> {
+    const a=state.attempts.get(state.currentId);
+    if(a&&!a.runId)return startTurn(a.question, {
+      attempt:a
+    });
+  },
+  'check-run':n=>checkRun(state.currentId,n.dataset.id),
+  source:n=> {
+    const m=current()?.messages.find(x=>x.id===n.dataset.message),s=m?.sources?.find(x=>x.id===n.dataset.source);
+    if(s) {
+      returnFocus= {
+        ...n.dataset
+      };
+      state.overlay= {
+        type:'source',
+        source:structuredClone(s)
+      };
+      render();
+    }
+  },
+  'close-overlay':closeOverlay,
+  copy:async n=> {
+    const m=current()?.messages.find(x=>x.id===n.dataset.message);
+    if(m?.text) {
+      try {
+        await navigator.clipboard.writeText(m.text);
+        notify('已复制回答。');
+      }catch {
+        notify('浏览器未允许复制，可以选择文字复制。');
+      }
+    }
+  },
+  latest:()=> {
+    const scroller=app.querySelector('[data-message-scroll]');
+    scroller?.scrollTo( {
+      top:scroller.scrollHeight
+    });
+    app.querySelector('.app-read-notice').hidden=true;
+  }
+};
+app.addEventListener('click',event=> {
+  const node=event.target.closest('[data-action]');
+  if(!node||node.disabled||node.dataset.action==='send')return;
+  Promise.resolve(actions[node.dataset.action]?.(node)).catch(showError);
+});
+app.addEventListener('input',event=> {
+  if(event.target.id==='composer') {
+    markDraft(state.currentId,event.target.value);
+    updateComposer();
+    paintDraft();
+  }
+});
+app.addEventListener('compositionstart',event=> {
+  composing=true;
+  if(event.target.id==='composer') {
+    const m=drafts.get(state.currentId)|| {
+      revision:0
+    };
+    drafts.set(state.currentId, {
+      ...m,
+      revision:m.revision+1
+    });
+  }
+});
+app.addEventListener('compositionend',()=> {
+  composing=false;
+});
+app.addEventListener('submit',event=> {
+  if(event.target.id!=='composer-form')return;
+  event.preventDefault();
+  if(!composing)startTurn(current()?.draft||'', {
+    clearDraft:true
+  }).catch(showError);
+});
+app.addEventListener('keydown',event=> {
+  if(event.target.id==='composer'&&event.key==='Enter'&&!event.shiftKey&&!event.isComposing&&!composing&&event.keyCode!==229) {
+    event.preventDefault();
+    const b=document.getElementById('send-button');
+    if(b.disabled)return;
+    if(b.dataset.action==='stop')cancel(state.currentId).catch(showError);
+    else event.target.form.requestSubmit();
+  }
+});
+picker.addEventListener('change',()=> {
+  const files=[...picker.files],id=uploadTarget;
+  picker.value='';
+  if(id)uploadFiles(files,id).catch(showError);
+});
+app.addEventListener('scroll',event=> {
+  const s=event.target;
+  if(s.matches?.('[data-message-scroll]')&&s.scrollHeight-s.scrollTop-s.clientHeight<40) {
+    const b=app.querySelector('.app-read-notice');
+    if(b)b.hidden=true;
+  }
+},true);
+document.addEventListener('keydown',event=> {
+  if(event.key==='Escape'&&state.overlay) {
+    event.preventDefault();
+    closeOverlay();
+  }
+  if(event.key!=='Tab'||!state.overlay)return;
+  const dialog=app.querySelector('[role="dialog"]'),nodes=[...dialog.querySelectorAll('button,a[href],summary,input,[tabindex="0"]')].filter(n=>n.getClientRects().length);
+  if(event.shiftKey&&document.activeElement===nodes[0]) {
+    event.preventDefault();
+    nodes.at(-1)?.focus();
+  }else if(!event.shiftKey&&document.activeElement===nodes.at(-1)) {
+    event.preventDefault();
+    nodes[0]?.focus();
+  }
+});
+window.addEventListener('hashchange',()=> {
+  const view=location.hash==='#/workspace'?'workspace':'home';
+  if(view!==state.view) {
+    state.view=view;
+    state.overlay=null;
+    if(view==='workspace')ensureConversation().then(render).catch(showError);
+    else render();
+  }
+});
+document.addEventListener('visibilitychange',()=> {
+  if(document.visibilityState==='hidden')for(const id of drafts.keys())persistDraft(id);
+});
+async function boot() {
+  render();
+  const results=await Promise.allSettled([request('/api/status'),request('/api/conversations')]);
+  if(results[0].status==='fulfilled')state.status=results[0].value;
+  else state.statusError=results[0].reason.message;
+  if(results[1].status==='fulfilled') {
+    state.summaries=results[1].value.conversations||[];
+    if(state.summaries.length) {
+      const saved=sessionStorage.getItem('xiaoan.currentConversation');
+      state.currentId=state.summaries.some(c=>c.id===saved)?saved:state.summaries[0].id;
+    }
+  }else state.statusError=results[1].reason.message;
+  if(state.currentId) {
+    try {
+      await loadConversation(state.currentId);
+    }catch(error) {
+      state.statusError=error.message;
+    }
+  }
+  if(state.view==='workspace'&&!state.statusError)await ensureConversation().catch(showError);
+  render();
+  window.XIAOAN_APP_READY=true;
+}
+boot().catch(error=> {
+  state.statusError=error.message;
+  render();
+});

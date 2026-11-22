@@ -1,7 +1,7 @@
 {
   "version": "S0-UI-3",
   "recordedAt": "2026-11-22T10:29:10.727Z",
-  "scope": "HOME and ordinary RAG/BI are media-free. Explicit full-screen voice and its BI are design previews only; no real media, provider release or billing acceptance.",
+  "scope": "Historical approved S0 UI preview evidence. Runtime UI unchanged by S1; backend validation is separate in backend-verification.json.",
   "branch": "design/s0-workspace",
   "previousUiCommit": "3955783",
   "initialMainCommit": "bd12bde",
@@ -13,7 +13,7 @@
       "passed": 64,
       "failed": 0,
       "exitCode": 0,
-      "observation": "64 tests passed against the voice-first HOME update and regenerated model artifacts."
+      "observation": "Historical 64-test S0 result; current complete 130-test execution is recorded separately in backend-verification.json."
     },
     "browser": {
       "workbench": {
@@ -108,7 +108,7 @@
     "docs/diagram-style.md": "5ffaa64afe22cc383bb384b4b8460e617f390b9dea7a427f6e40cad78c19886c",
     "docs/state-review-model.json": "b05ebd6630efbc2df3332476b7cb047917fcdad3dcaab29ace141b0731ba1bd8",
     "docs/state-review.html": "dc63fe1e555b265cf221e38f8014423bc2234681d48792d2948784ec49c2563a",
-    "package.json": "409186cc4da4e22f6da8ddac54bc9009ad6334656d654be379c4f6170c34c60f",
+    "package.json": "3affce8855fc37345d5419bf3f4552962da00eb3b1497f026b143e7244303783",
     "src/ui/voice-state.mjs": "372007cf608ac46dedd89bae256100d90996a1c55acf409d0170812e47d04bb7",
     "src/ui/workspace.mjs": "798697319cb1b46fd8e3b6742a912e6e379ecb63e7ae083dcd6955dae4230c2b",
     "tests/browser_qa.py": "bf186e44f4645fe7e852b9b2453c10c2f1080d18d8166c8b1e5f522296ec67e9",
@@ -118,12 +118,12 @@
     "tests/render.test.mjs": "c8564a8600dd4550197a7b47c443db3576f0eea89e3b1196e20e7f396cabdc18",
     "tests/voice-preview.test.mjs": "622504bf8b43fa0bc16610f275df5ca85a55e9bdf1b22da2399b1a527e3be274",
     "tests/voice-state.test.mjs": "9e9a8dc89fa3b8f241fad0afe6f1eb1a16072257fd72710e933c04941452ebfa",
-    "tests/voice_browser_qa.py": "ee4c0000f73318eeed7470bece83235641f379e870c7f0c3b4140a5227ed898c",
+    "tests/voice_browser_qa.py": "3a825b9c4ac7589d10be03c3517dfdc3d40723654a7be28e314bef5b6e83546b",
     "tests/workspace.test.mjs": "f1b129c3a9132dda9831c542c9e155895fcc0e80247726445c6be5af1ca3ccd0",
-    "tools/check-source.mjs": "d2f62354df05297b4856baf89caa60d52ea1269b57df028ba604c18fde318e77",
+    "tools/check-source.mjs": "ab0163b0fa2363aff3791470ea9b0ec82234a4ebb054f50f5e0a81a637cfb040",
     "tools/model-docs.mjs": "3ba339526d3427c3878c97fc35bca31a120c39ca10d4bd7f25df0588340c0abe",
     "tools/preview.mjs": "3f1c3cfc42f0bef310d990b79f9305fb37b6a2f763f7244c9ff9d9c615fd0344",
-    "tools/state-review.mjs": "94375c83bc0ba231797573140b3472e48ec9f307255096e9cc132ea3735ca4cd"
+    "tools/state-review.mjs": "92f99d3bcf885f38111e0b5b38bf5d3f91a8bff14b5fdb66be4d3ce5f9a9ffbf"
   },
   "userAcceptanceDetails": {
     "date": "2026-11-22",

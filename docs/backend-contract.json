@@ -1,0 +1,1153 @@
+{
+  "version": "S1-actual-1",
+  "kind": "actual_implementation_projection",
+  "stage": "S1",
+  "verification": {
+    "generator": "schema/constants/snapshot consistency only",
+    "tests": "linked, not executed by this generator",
+    "realProviders": "not certified here",
+    "userAcceptance": "not claimed",
+    "fullS1Passed": false,
+    "evidenceLocation": "status.md / verification.json；各自记录版本及真实或替身边界"
+  },
+  "sourceSnapshot": {
+    "algorithm": "sha256",
+    "digest": "a71d657d9a4e3db75a4e9a36ffff071276fbd8d80a9ee1fc714dae5c834b0f7b",
+    "files": [
+      {
+        "path": "app/app.css",
+        "bytes": 4846,
+        "sha256": "603577c9808239f07805f78d17fca8823deebc1bb0333e66539d3da415669729"
+      },
+      {
+        "path": "app/app.mjs",
+        "bytes": 43210,
+        "sha256": "9b58fd0d69f16d2e42dad5f1fd0136a16137a88af42e65ce3cdc2c1543259113"
+      },
+      {
+        "path": "app/index.html",
+        "bytes": 645,
+        "sha256": "790ccb20b697808636e396236ebeac13dee73e767aad04f668b91b216ead5225"
+      },
+      {
+        "path": "design/styles.css",
+        "bytes": 36718,
+        "sha256": "f45241f0cc0da469547c42ef4eb2f230acb2b0be2eee8a893506aafcdd39d004"
+      },
+      {
+        "path": "src/server/answer-stream.mjs",
+        "bytes": 3776,
+        "sha256": "19ff9cb8153e60181a52fb45b89afe53f7b428d1d57780a77218847a475d054f"
+      },
+      {
+        "path": "src/server/contracts.mjs",
+        "bytes": 828,
+        "sha256": "9611c9728f90ab15bb84d96fe60034def24ec1441b03c540f39f1d811eee0988"
+      },
+      {
+        "path": "src/server/conversation-service.mjs",
+        "bytes": 11579,
+        "sha256": "029eb4a74a34b8b5cac591fbe6db06a337990f9d24edfc57cbbb77bcd4b9b146"
+      },
+      {
+        "path": "src/server/diagnostics.mjs",
+        "bytes": 2479,
+        "sha256": "68ff7d13b04afde33143f8dc5f9b740d1271e53c53728d44e57c51f4da757ec5"
+      },
+      {
+        "path": "src/server/documents.mjs",
+        "bytes": 5082,
+        "sha256": "64041041f582b37e2fb709f6c29001e176b1d9decb2c50a01de99e928ea0e1cf"
+      },
+      {
+        "path": "src/server/http.mjs",
+        "bytes": 10616,
+        "sha256": "e6a5f77812e73e0c8bd7ebceffbafa859ba3ab7f1e7d36c8c3e868103c1532a0"
+      },
+      {
+        "path": "src/server/providers.mjs",
+        "bytes": 15814,
+        "sha256": "ab1dc89cc6e46bf0c0e569f9c58e62760dbccdf6fae9b85ea233248b7e2bd266"
+      },
+      {
+        "path": "src/server/store.mjs",
+        "bytes": 16043,
+        "sha256": "c64c19bae6f4234254f9811d2c1560fd5e1436dd8af9d5fbe9277b78149c6185"
+      },
+      {
+        "path": "tools/backend-models.mjs",
+        "bytes": 27031,
+        "sha256": "6272a2afc7d39256abe9334c60b0d398a6247318d694676fe72fc3cbd72d46a4"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "file": "app/app.mjs",
+      "responsibility": "正式文字入口：会话/草稿/上传/当前消息、来源阅读、停止与一次恢复核对"
+    },
+    {
+      "file": "src/server/http.mjs",
+      "responsibility": "本机HTTP传输、静态白名单、cookie/来源检查与能力装配"
+    },
+    {
+      "file": "src/server/conversation-service.mjs",
+      "responsibility": "受理、检索、生成、取消、引用与建议的当前请求编排"
+    },
+    {
+      "file": "src/server/documents.mjs",
+      "responsibility": "TXT/MD校验、本地分片检索、字面依据核验及建议格式校验"
+    },
+    {
+      "file": "src/server/answer-stream.mjs",
+      "responsibility": "构造模型上下文、隐藏附属metadata并分离正文"
+    },
+    {
+      "file": "src/server/providers.mjs",
+      "responsibility": "文本流与知识库检索适配、取消/超时和上游协议边界"
+    },
+    {
+      "file": "src/server/store.mjs",
+      "responsibility": "SQLite事务、owner归属、Manifest、幂等、生成终态与重启恢复"
+    },
+    {
+      "file": "src/server/diagnostics.mjs",
+      "responsibility": "受限私有诊断文本日志，失败旁路"
+    }
+  ],
+  "references": {
+    "http": {
+      "path": "src/server/http.mjs",
+      "symbol": "createApplication",
+      "line": 42
+    },
+    "owner": {
+      "path": "src/server/http.mjs",
+      "symbol": "owner cookie boundary",
+      "line": 73
+    },
+    "service": {
+      "path": "src/server/conversation-service.mjs",
+      "symbol": "createConversationService",
+      "line": 18
+    },
+    "store": {
+      "path": "src/server/store.mjs",
+      "symbol": "createStore",
+      "line": 57
+    },
+    "accept": {
+      "path": "src/server/store.mjs",
+      "symbol": "acceptRun",
+      "line": 125
+    },
+    "documents": {
+      "path": "src/server/documents.mjs",
+      "symbol": "validateDocument",
+      "line": 4
+    },
+    "evidence": {
+      "path": "src/server/documents.mjs",
+      "symbol": "verifyEvidence",
+      "line": 52
+    },
+    "filter": {
+      "path": "src/server/answer-stream.mjs",
+      "symbol": "createAnswerFilter",
+      "line": 5
+    },
+    "providers": {
+      "path": "src/server/providers.mjs",
+      "symbol": "createTextProvider",
+      "line": 117
+    },
+    "diagnostics": {
+      "path": "src/server/diagnostics.mjs",
+      "symbol": "createDiagnostics",
+      "line": 4
+    },
+    "recovery": {
+      "path": "app/app.mjs",
+      "symbol": "recover",
+      "line": 634
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/status",
+      "request": "无",
+      "response": "stage/capabilities/uploads/diagnostics/storage",
+      "permission": "公共能力信息；缺cookie会创建owner",
+      "source": {
+        "path": "src/server/http.mjs",
+        "symbol": "createApplication",
+        "line": 42
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations",
+      "request": "无",
+      "response": "conversations摘要列表",
+      "permission": "仅当前owner",
+      "source": {
+        "path": "src/server/http.mjs",
+        "symbol": "createApplication",
+        "line": 42
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/conversations",
+      "request": "JSON对象",
+      "response": "conversation",
+      "permission": "创建归当前owner的会话",
+      "source": {
+        "path": "src/server/http.mjs",
+        "symbol": "createApplication",
+        "line": 42
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/:id",
+      "request": "无",
+      "response": "conversation含资源元数据与消息",
+      "permission": "会话owner；无权与不存在均404",
+      "source": {
+        "path": "src/server/http.mjs",
+        "symbol": "createApplication",
+        "line": 42
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/conversations/:id",
+      "request": "{draft:string}",
+      "response": "{ok:true}",
+      "permission": "会话owner",
+      "source": {
+        "path": "src/server/http.mjs",
+        "symbol": "createApplication",
+        "line": 42
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/conversations/:id/resources",
+      "request": "{name,text}",
+      "response": "resource元数据",
+      "permission": "会话owner；只TXT/MD；最多20份活动资料",
+      "source": {
+        "path": "src/server/http.mjs",
+        "symbol": "createApplication",
+        "line": 42
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/conversations/:id/resources/:rid",
+      "request": "无",
+      "response": "{ok:true}",
+      "permission": "会话owner；解绑后历史版本仍保留",
+      "source": {
+        "path": "src/server/http.mjs",
+        "symbol": "createApplication",
+        "line": 42
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/conversations/:id/turns",
+      "request": "{question,idempotencyKey,retryRunId?}",
+      "response": "SSE事件流",
+      "permission": "会话owner；文本服务缺失503；容量满429",
+      "source": {
+        "path": "src/server/http.mjs",
+        "symbol": "createApplication",
+        "line": 42
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/:id/submissions/:key",
+      "request": "无",
+      "response": "{state:accepted,runId}或{state:not_found}",
+      "permission": "会话owner；用于未知受理的一次核对",
+      "source": {
+        "path": "src/server/http.mjs",
+        "symbol": "createApplication",
+        "line": 42
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/runs/:id",
+      "request": "无",
+      "response": "{run:{id,conversationId,status,seq,error},messages}",
+      "permission": "run所属会话owner；不返回Manifest",
+      "source": {
+        "path": "src/server/http.mjs",
+        "symbol": "createApplication",
+        "line": 42
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/runs/:id/cancel",
+      "request": "客户端发送{}；服务端不读取正文",
+      "response": "{run}",
+      "permission": "run所属会话owner；仅running可取消",
+      "source": {
+        "path": "src/server/http.mjs",
+        "symbol": "createApplication",
+        "line": 42
+      }
+    }
+  ],
+  "limits": {
+    "uploadBytes": 2097152,
+    "questionChars": 8000,
+    "answerChars": 32000,
+    "contextChars": 24000,
+    "metadataChars": 16000,
+    "historyChars": 16000
+  },
+  "runStatuses": [
+    "running",
+    "completed",
+    "failed",
+    "cancelled"
+  ],
+  "stream": {
+    "transport": "POST response SSE",
+    "envelope": [
+      "type",
+      "runId",
+      "seq",
+      "payload"
+    ],
+    "events": {
+      "accepted": [
+        "userMessage",
+        "assistantMessage"
+      ],
+      "delta": [
+        "text"
+      ],
+      "notice": [
+        "code",
+        "userMessage"
+      ],
+      "answer_done": [
+        "text",
+        "sources",
+        "provenance"
+      ],
+      "suggestions": [
+        "suggestions"
+      ],
+      "suggestions_failed": [
+        "message"
+      ],
+      "done": [
+        "status"
+      ],
+      "error": [
+        "code",
+        "userMessage"
+      ]
+    },
+    "sequenceScope": "Each HTTP connection starts from 1; store run.seq is independent"
+  },
+  "actualSchema": {
+    "source": "STORE_SCHEMA executed in an isolated in-memory SQLite; PRAGMA table_info/foreign_key_list/index_list/index_info",
+    "sqlSha256": "62105782f8287487905b8f833072a27dcc34daf1b4746d0c2802a1e9401bb1f5",
+    "tables": [
+      {
+        "name": "conversations",
+        "sql": "CREATE TABLE conversations (\n  id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, title TEXT NOT NULL, draft TEXT NOT NULL DEFAULT '',\n  active_run_id TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL\n)",
+        "columns": [
+          {
+            "position": 0,
+            "name": "id",
+            "type": "TEXT",
+            "notNull": false,
+            "primaryKeyOrder": 1,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "会话ID"
+          },
+          {
+            "position": 1,
+            "name": "owner_id",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "浏览器持有的owner cookie身份；不是账号"
+          },
+          {
+            "position": 2,
+            "name": "title",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "首个问题形成的会话标题"
+          },
+          {
+            "position": 3,
+            "name": "draft",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": "''",
+            "databaseEnum": null,
+            "description": "服务端保存的文字草稿"
+          },
+          {
+            "position": 4,
+            "name": "active_run_id",
+            "type": "TEXT",
+            "notNull": false,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "应用维护的当前活动run逻辑引用；未声明数据库外键"
+          },
+          {
+            "position": 5,
+            "name": "created_at",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "创建时间"
+          },
+          {
+            "position": 6,
+            "name": "updated_at",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "最近存储更新时间"
+          }
+        ],
+        "foreignKeys": [],
+        "indexes": [
+          {
+            "name": "conversation_owner",
+            "unique": false,
+            "origin": "c",
+            "columns": [
+              "owner_id"
+            ]
+          },
+          {
+            "name": "sqlite_autoindex_conversations_1",
+            "unique": true,
+            "origin": "pk",
+            "columns": [
+              "id"
+            ]
+          }
+        ],
+        "checks": []
+      },
+      {
+        "name": "messages",
+        "sql": "CREATE TABLE messages (\n  id TEXT PRIMARY KEY, conversation_id TEXT NOT NULL REFERENCES conversations(id),\n  run_id TEXT NOT NULL REFERENCES runs(id), role TEXT NOT NULL CHECK(role IN ('user','assistant')),\n  text TEXT NOT NULL, status TEXT NOT NULL, sources_json TEXT NOT NULL DEFAULT '[]',\n  suggestions_json TEXT NOT NULL DEFAULT '[]', suggestions_status TEXT NOT NULL DEFAULT 'pending',\n  provenance_json TEXT NOT NULL DEFAULT 'null', attachments_json TEXT NOT NULL DEFAULT '[]', error_json TEXT,\n  created_at TEXT NOT NULL, UNIQUE(run_id,role)\n)",
+        "columns": [
+          {
+            "position": 0,
+            "name": "id",
+            "type": "TEXT",
+            "notNull": false,
+            "primaryKeyOrder": 1,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "消息ID"
+          },
+          {
+            "position": 1,
+            "name": "conversation_id",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "所属会话"
+          },
+          {
+            "position": 2,
+            "name": "run_id",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "关联run"
+          },
+          {
+            "position": 3,
+            "name": "role",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": [
+              "user",
+              "assistant"
+            ],
+            "description": "user或assistant"
+          },
+          {
+            "position": 4,
+            "name": "text",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "问题或当前有效回答正文"
+          },
+          {
+            "position": 5,
+            "name": "status",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "消息呈现状态；与run状态分开，取消呈现为stopped"
+          },
+          {
+            "position": 6,
+            "name": "sources_json",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": "'[]'",
+            "databaseEnum": null,
+            "description": "本轮实际采用来源和原文核验信息"
+          },
+          {
+            "position": 7,
+            "name": "suggestions_json",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": "'[]'",
+            "databaseEnum": null,
+            "description": "本轮建议问题数组"
+          },
+          {
+            "position": 8,
+            "name": "suggestions_status",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": "'pending'",
+            "databaseEnum": null,
+            "description": "建议独立状态，不反写生成终态"
+          },
+          {
+            "position": 9,
+            "name": "provenance_json",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": "'null'",
+            "databaseEnum": null,
+            "description": "上传/知识库/模型来源、检索状态与未联网声明"
+          },
+          {
+            "position": 10,
+            "name": "attachments_json",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": "'[]'",
+            "databaseEnum": null,
+            "description": "本轮资料元数据快照，不含资料全文"
+          },
+          {
+            "position": 11,
+            "name": "error_json",
+            "type": "TEXT",
+            "notNull": false,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "消息的安全失败信息"
+          },
+          {
+            "position": 12,
+            "name": "created_at",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "创建时间"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "id": 0,
+            "sequence": 0,
+            "column": "run_id",
+            "targetTable": "runs",
+            "targetColumn": "id",
+            "onUpdate": "NO ACTION",
+            "onDelete": "NO ACTION"
+          },
+          {
+            "id": 1,
+            "sequence": 0,
+            "column": "conversation_id",
+            "targetTable": "conversations",
+            "targetColumn": "id",
+            "onUpdate": "NO ACTION",
+            "onDelete": "NO ACTION"
+          }
+        ],
+        "indexes": [
+          {
+            "name": "message_conversation",
+            "unique": false,
+            "origin": "c",
+            "columns": [
+              "conversation_id"
+            ]
+          },
+          {
+            "name": "sqlite_autoindex_messages_1",
+            "unique": true,
+            "origin": "pk",
+            "columns": [
+              "id"
+            ]
+          },
+          {
+            "name": "sqlite_autoindex_messages_2",
+            "unique": true,
+            "origin": "u",
+            "columns": [
+              "run_id",
+              "role"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "column": "role",
+            "values": [
+              "user",
+              "assistant"
+            ],
+            "enforcement": "database CHECK"
+          }
+        ]
+      },
+      {
+        "name": "resources",
+        "sql": "CREATE TABLE resources (\n  id TEXT NOT NULL, version TEXT NOT NULL, conversation_id TEXT NOT NULL REFERENCES conversations(id),\n  name TEXT NOT NULL, text TEXT NOT NULL, hash TEXT NOT NULL, state TEXT NOT NULL,\n  active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)), created_at TEXT NOT NULL,\n  PRIMARY KEY(id,version)\n)",
+        "columns": [
+          {
+            "position": 0,
+            "name": "id",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 1,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "资源ID"
+          },
+          {
+            "position": 1,
+            "name": "version",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 2,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "不可变资料版本；HTTP上传使用正文SHA-256"
+          },
+          {
+            "position": 2,
+            "name": "conversation_id",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "资料发起会话"
+          },
+          {
+            "position": 3,
+            "name": "name",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "资料显示名"
+          },
+          {
+            "position": 4,
+            "name": "text",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "持久化文本正文；不随普通会话API全量返回"
+          },
+          {
+            "position": 5,
+            "name": "hash",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "正文SHA-256"
+          },
+          {
+            "position": 6,
+            "name": "state",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "资料可用状态，受store校验而非数据库CHECK约束"
+          },
+          {
+            "position": 7,
+            "name": "active",
+            "type": "INTEGER",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": "1",
+            "databaseEnum": [
+              0,
+              1
+            ],
+            "description": "后续新轮是否选用；解绑不删除历史正文"
+          },
+          {
+            "position": 8,
+            "name": "created_at",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "创建时间"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "id": 0,
+            "sequence": 0,
+            "column": "conversation_id",
+            "targetTable": "conversations",
+            "targetColumn": "id",
+            "onUpdate": "NO ACTION",
+            "onDelete": "NO ACTION"
+          }
+        ],
+        "indexes": [
+          {
+            "name": "sqlite_autoindex_resources_1",
+            "unique": true,
+            "origin": "pk",
+            "columns": [
+              "id",
+              "version"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "column": "active",
+            "values": [
+              0,
+              1
+            ],
+            "enforcement": "database CHECK"
+          }
+        ]
+      },
+      {
+        "name": "runs",
+        "sql": "CREATE TABLE runs (\n  id TEXT PRIMARY KEY, conversation_id TEXT NOT NULL REFERENCES conversations(id),\n  idempotency_key TEXT NOT NULL, request_digest TEXT NOT NULL, retry_run_id TEXT,\n  manifest_json TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('running','completed','failed','cancelled')),\n  seq INTEGER NOT NULL DEFAULT 0, error_json TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,\n  UNIQUE(conversation_id,idempotency_key)\n)",
+        "columns": [
+          {
+            "position": 0,
+            "name": "id",
+            "type": "TEXT",
+            "notNull": false,
+            "primaryKeyOrder": 1,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "全局run ID"
+          },
+          {
+            "position": 1,
+            "name": "conversation_id",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "所属会话"
+          },
+          {
+            "position": 2,
+            "name": "idempotency_key",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "同会话请求幂等键"
+          },
+          {
+            "position": 3,
+            "name": "request_digest",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "question与retryRunId请求意图摘要，不是完整Manifest摘要"
+          },
+          {
+            "position": 4,
+            "name": "retry_run_id",
+            "type": "TEXT",
+            "notNull": false,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "显式重试的原run逻辑引用；未声明数据库外键"
+          },
+          {
+            "position": 5,
+            "name": "manifest_json",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "受理时冻结的问题、资料正文及版本、历史消息"
+          },
+          {
+            "position": 6,
+            "name": "status",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": [
+              "running",
+              "completed",
+              "failed",
+              "cancelled"
+            ],
+            "description": "生成权威状态；accepted是事件，当前未独立持久为状态"
+          },
+          {
+            "position": 7,
+            "name": "seq",
+            "type": "INTEGER",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": "0",
+            "databaseEnum": null,
+            "description": "该run持久化变更序号；不同于每HTTP连接的SSE序号"
+          },
+          {
+            "position": 8,
+            "name": "error_json",
+            "type": "TEXT",
+            "notNull": false,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "失败的安全错误码和用户信息"
+          },
+          {
+            "position": 9,
+            "name": "created_at",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "受理时间"
+          },
+          {
+            "position": 10,
+            "name": "updated_at",
+            "type": "TEXT",
+            "notNull": true,
+            "primaryKeyOrder": 0,
+            "defaultSql": null,
+            "databaseEnum": null,
+            "description": "最近run变更时间"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "id": 0,
+            "sequence": 0,
+            "column": "conversation_id",
+            "targetTable": "conversations",
+            "targetColumn": "id",
+            "onUpdate": "NO ACTION",
+            "onDelete": "NO ACTION"
+          }
+        ],
+        "indexes": [
+          {
+            "name": "sqlite_autoindex_runs_1",
+            "unique": true,
+            "origin": "pk",
+            "columns": [
+              "id"
+            ]
+          },
+          {
+            "name": "sqlite_autoindex_runs_2",
+            "unique": true,
+            "origin": "u",
+            "columns": [
+              "conversation_id",
+              "idempotency_key"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "column": "status",
+            "values": [
+              "running",
+              "completed",
+              "failed",
+              "cancelled"
+            ],
+            "enforcement": "database CHECK"
+          }
+        ]
+      }
+    ]
+  },
+  "models": {
+    "S1-C01": {
+      "title": "实际组件依赖",
+      "kind": "flowchart",
+      "source": "flowchart LR\n  APP[\"app 正式文字UI\"] --> HTTP[\"HTTP校验与装配\"]\n  HTTP --> SERVICE[\"当前请求编排\"]\n  HTTP --> STORE[\"Store与SQLite\"]\n  HTTP --> DOC[\"资料与依据\"]\n  HTTP --> PROVIDER[\"能力适配器\"]\n  HTTP --> LOG[\"诊断日志\"]\n  SERVICE --> STORE\n  SERVICE --> DOC\n  SERVICE --> FILTER[\"上下文与正文过滤\"]\n  SERVICE --> PROVIDER\n  SERVICE --> LOG\n  PROVIDER --> REMOTE[\"配置的文本与检索服务\"]"
+    },
+    "S1-Q01": {
+      "title": "实际当前轮交互及取消",
+      "kind": "sequenceDiagram",
+      "source": "sequenceDiagram\n  participant UI as 正式文字UI\n  participant HTTP as HTTP\n  participant SVC as 编排\n  participant DB as Store与SQLite\n  participant P as 文本或检索适配器\n  UI->>HTTP: POST turns(question,key,retryRunId?)\n  HTTP->>SVC: answer(owner,conversation,input)\n  SVC->>DB: acceptRun冻结输入或复用已有受理\n  DB-->>SVC: run与消息及cancelledRunId\n  SVC-->>HTTP: accepted\n  HTTP-->>UI: SSE accepted\n  opt 本次新受理且未取消\n    SVC->>P: 可选检索及当前轮生成\n    P-->>SVC: 真实文本增量与协议完成\n    opt 附属信息缺失或引用未匹配\n      SVC->>P: 最多一次同轮附属核验补取\n      Note over SVC,P: 12秒保护上限，失败保留有效正文\n    end\n    SVC->>DB: 匹配running才追加或完成\n    SVC-->>HTTP: delta及answer_done\n    HTTP-->>UI: 当前消息增量与来源\n    SVC->>DB: 独立保存建议或建议失败\n  end\n  SVC-->>HTTP: done(权威status)\n  HTTP-->>UI: 结束本次请求\n  Note over UI,DB: 停止或断流由应用取消；新受理撤销旧run有效性，不等上游清理\n  Note over UI,HTTP: 未确认时查原键和run一次；不循环轮询ready或确认播报"
+    },
+    "S1-S01": {
+      "title": "实际生成状态",
+      "kind": "stateDiagram-v2",
+      "source": "stateDiagram-v2\n  direction LR\n  [*] --> running: acceptRun新受理\n  running: running 生成中\n  running --> completed: completeAnswer保存正文与来源\n  running --> failed: 明确失败或启动恢复server_restarted\n  running --> cancelled: 停止或新run取代或传输断开\n  completed: completed 已完成\n  completed --> [*]\n  failed --> [*]\n  cancelled --> [*]"
+    },
+    "S1-E01": {
+      "title": "实际四表ER（只画DDL外键）",
+      "kind": "erDiagram",
+      "source": "erDiagram\n  conversations {\n    TEXT id PK\n    TEXT owner_id\n    TEXT title\n    TEXT draft\n    TEXT active_run_id\n    TEXT created_at\n    TEXT updated_at\n  }\n  messages {\n    TEXT id PK\n    TEXT conversation_id FK\n    TEXT run_id FK\n    TEXT role\n    TEXT text\n    TEXT status\n    TEXT sources_json\n    TEXT suggestions_json\n    TEXT suggestions_status\n    TEXT provenance_json\n    TEXT attachments_json\n    TEXT error_json\n    TEXT created_at\n  }\n  resources {\n    TEXT id PK\n    TEXT version PK\n    TEXT conversation_id FK\n    TEXT name\n    TEXT text\n    TEXT hash\n    TEXT state\n    INTEGER active\n    TEXT created_at\n  }\n  runs {\n    TEXT id PK\n    TEXT conversation_id FK\n    TEXT idempotency_key\n    TEXT request_digest\n    TEXT retry_run_id\n    TEXT manifest_json\n    TEXT status\n    INTEGER seq\n    TEXT error_json\n    TEXT created_at\n    TEXT updated_at\n  }\n  runs ||--o{ messages : \"run_id FK\"\n  conversations ||--o{ messages : \"conversation_id FK\"\n  conversations ||--o{ resources : \"conversation_id FK\"\n  conversations ||--o{ runs : \"conversation_id FK\""
+    }
+  },
+  "traceability": [
+    {
+      "requirements": [
+        "R01",
+        "R02",
+        "R04",
+        "R14"
+      ],
+      "tests": [
+        "T04",
+        "T07",
+        "T12"
+      ],
+      "acceptance": [
+        "A02",
+        "A06"
+      ],
+      "code": [
+        "app/app.mjs",
+        "src/server/conversation-service.mjs"
+      ],
+      "testFiles": [
+        "tests/backend.test.mjs"
+      ],
+      "stage": "S1",
+      "meaning": "相关范围映射，非整项已通过；T22完整运维与其他阶段变体仍另行验收"
+    },
+    {
+      "requirements": [
+        "R03"
+      ],
+      "tests": [
+        "T05",
+        "T06",
+        "T22"
+      ],
+      "acceptance": [
+        "A03",
+        "A11"
+      ],
+      "code": [
+        "src/server/store.mjs",
+        "src/server/documents.mjs"
+      ],
+      "testFiles": [
+        "tests/store.test.mjs",
+        "tests/backend.test.mjs"
+      ],
+      "stage": "S1",
+      "meaning": "相关范围映射，非整项已通过；T22完整运维与其他阶段变体仍另行验收"
+    },
+    {
+      "requirements": [
+        "R05"
+      ],
+      "tests": [
+        "T08",
+        "T09"
+      ],
+      "acceptance": [
+        "A04"
+      ],
+      "code": [
+        "src/server/documents.mjs",
+        "src/server/providers.mjs"
+      ],
+      "testFiles": [
+        "tests/backend.test.mjs",
+        "tests/providers.test.mjs"
+      ],
+      "stage": "S1",
+      "meaning": "相关范围映射，非整项已通过；T22完整运维与其他阶段变体仍另行验收"
+    },
+    {
+      "requirements": [
+        "R06"
+      ],
+      "tests": [
+        "T10",
+        "T11"
+      ],
+      "acceptance": [
+        "A05"
+      ],
+      "code": [
+        "src/server/conversation-service.mjs",
+        "src/server/answer-stream.mjs"
+      ],
+      "testFiles": [
+        "tests/backend.test.mjs"
+      ],
+      "stage": "S1",
+      "meaning": "相关范围映射，非整项已通过；T22完整运维与其他阶段变体仍另行验收"
+    },
+    {
+      "requirements": [
+        "R09"
+      ],
+      "tests": [
+        "T07"
+      ],
+      "acceptance": [
+        "A06"
+      ],
+      "code": [
+        "src/server/store.mjs",
+        "src/server/conversation-service.mjs"
+      ],
+      "testFiles": [
+        "tests/store.test.mjs",
+        "tests/backend.test.mjs"
+      ],
+      "stage": "S1",
+      "meaning": "相关范围映射，非整项已通过；T22完整运维与其他阶段变体仍另行验收"
+    },
+    {
+      "requirements": [
+        "R15"
+      ],
+      "tests": [
+        "T23"
+      ],
+      "acceptance": [
+        "A11"
+      ],
+      "code": [
+        "src/server/diagnostics.mjs"
+      ],
+      "testFiles": [
+        "tests/backend.test.mjs"
+      ],
+      "stage": "S1",
+      "meaning": "相关范围映射，非整项已通过；T22完整运维与其他阶段变体仍另行验收"
+    },
+    {
+      "requirements": [
+        "R16"
+      ],
+      "tests": [
+        "T01",
+        "T22"
+      ],
+      "acceptance": [
+        "A01",
+        "A11"
+      ],
+      "code": [
+        "tools/backend-models.mjs"
+      ],
+      "testFiles": [],
+      "stage": "S1",
+      "meaning": "相关范围映射，非整项已通过；T22完整运维与其他阶段变体仍另行验收"
+    }
+  ],
+  "boundaries": {
+    "identity": "owner cookie capability; no account/enterprise identity",
+    "input": "Manifest freezes question/resources including original text and versions/history",
+    "retry": "new runId from original Manifest; new healthy compatible provider may be used",
+    "cancel": "application authority invalidates run before async provider cleanup; remote cost termination not guaranteed",
+    "recovery": "single explicit submission-key/run lookup, never normal ready polling",
+    "uploads": "txt/md normalized text up to LIMITS.uploadBytes; HTTP maximum 20 active resources",
+    "citations": "literal substring verified; not automatic semantic or legal validation; absent locator/version/parent are not fabricated",
+    "suggestions": "exactly three valid distinct strings or independent failed state; malformed/oversized metadata does not fail valid text",
+    "knowledge": "local uploads/retrieval/model provenance; searchedWeb=false",
+    "unconnected": [
+      "ASR",
+      "avatar",
+      "TTS",
+      "BI",
+      "vision",
+      "web search",
+      "voiceprint"
+    ],
+    "noFallback": "formal app never imports design fixtures and never falls back to prerecorded answers"
+  }
+}

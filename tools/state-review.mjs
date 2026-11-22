@@ -39,7 +39,7 @@ async function filesUnder(directory) {
   return result;
 }
 async function runtimeSnapshot() {
-  const names = [...await filesUnder('src'), ...await filesUnder('design')].sort();
+  const names = [...await filesUnder('src/ui'), ...await filesUnder('design')].sort();
   return Object.fromEntries(await Promise.all(names.map(async name => [name, hash(await readFile(projectPath(name)))])));
 }
 async function verifySnapshot(expected) {

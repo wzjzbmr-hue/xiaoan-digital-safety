@@ -19,7 +19,7 @@ checks, states, errors, network, avatar_requests = [], [], [], [], []
 visit = 0
 def source_hashes():
     return {str(path).replace('\\', '/'): hashlib.sha256(path.read_bytes()).hexdigest()
-        for base in ('src', 'design') for path in sorted(Path(base).rglob('*')) if path.is_file()}
+        for base in ('src/ui', 'design') for path in sorted(Path(base).rglob('*')) if path.is_file()}
 source_snapshot = source_hashes()
 
 def check(ok, name, details=None):

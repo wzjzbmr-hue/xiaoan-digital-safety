@@ -1,0 +1,150 @@
+import http from 'node:http';
+import {randomBytes, randomUUID} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createStore} from './store.mjs';
+import {createTextProvider, createRetrievalProvider} from './providers.mjs';
+import {createDiagnostics} from './diagnostics.mjs';
+import {createConversationService} from './conversation-service.mjs';
+import {validateDocument} from './documents.mjs';
+import {AppError, LIMITS} from './contracts.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const staticFiles = new Map([
+  ['/app/', ['app/index.html', 'text/html; charset=utf-8']],
+  ['/app/app.mjs', ['app/app.mjs', 'text/javascript; charset=utf-8']],
+  ['/app/app.css', ['app/app.css', 'text/css; charset=utf-8']],
+  ['/design/styles.css', ['design/styles.css', 'text/css; charset=utf-8']],
+]);
+function json(res, status, value) {
+  if (res.destroyed || res.writableEnded) return;
+  res.writeHead(status, {'Content-Type': 'application/json; charset=utf-8'}); res.end(JSON.stringify(value));
+}
+async function body(req) {
+  if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] ?? '')) throw new AppError('JSON_REQUIRED', '请求必须使用JSON格式。', 415);
+  const parts = []; let size = 0;
+  for await (const part of req) {
+    size += part.length;
+    if (size > LIMITS.uploadBytes * 6 + 4096) throw new AppError('BODY_TOO_LARGE', '请求过大，请缩小资料内容。', 413);
+    parts.push(part);
+  }
+  try {
+    const value = JSON.parse(Buffer.concat(parts).toString('utf8'));
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error();
+    return value;
+  } catch { throw new AppError('INVALID_JSON', '请求内容不是有效JSON。'); }
+}
+function publicRun(run) {
+  return {id: run.id, conversationId: run.conversationId, status: run.status, seq: run.seq, error: run.error ?? null};
+}
+
+export function createApplication(options = {}) {
+  const env = options.env ?? process.env;
+  const directory = path.resolve(env.XIAOAN_DATA_DIR ?? path.join(root, 'var'));
+  const store = options.store ?? createStore({filename: path.join(directory, 'xiaoan.sqlite')});
+  const textProvider = options.textProvider === undefined ? createTextProvider({url: env.TEXT_API_URL ?? env.RAG_GEN_URL ?? env.ATTACH_GEN_URL ?? (env.DASHSCOPE_API_KEY ? 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions' : ''), apiKey: env.TEXT_API_KEY ?? env.DASHSCOPE_API_KEY, model: env.TEXT_MODEL ?? env.RAG_GEN_MODEL ?? 'qwen-plus'}) : options.textProvider;
+  const retrievalProvider = options.retrievalProvider === undefined ? createRetrievalProvider({url: env.RETRIEVAL_URL ?? env.BAILIAN_SEARCH_URL, apiKey: env.RETRIEVAL_API_KEY ?? env.DASHSCOPE_API_KEY, agentId: env.RETRIEVAL_AGENT_ID ?? env.BAILIAN_SEARCH_AGENT_ID}) : options.retrievalProvider;
+  const diagnostics = options.diagnostics ?? createDiagnostics({directory: path.join(directory, 'experience-logs'), secrets: [env.TEXT_API_KEY, env.RETRIEVAL_API_KEY, env.DASHSCOPE_API_KEY]});
+  const cleanupLogs = () => { try { diagnostics.cleanup?.(); } catch { /* Never block the main service. */ } };
+  cleanupLogs();
+  const logCleanup = setInterval(cleanupLogs, 3600000); logCleanup.unref();
+  const service = createConversationService({store, textProvider, retrievalProvider, diagnostics});
+  const server = http.createServer(async (req, res) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    let streaming = false;
+    try {
+      const address = server.address();
+      const allowedHosts = new Set(['127.0.0.1:' + address?.port, 'localhost:' + address?.port]);
+      if (!allowedHosts.has(req.headers.host)) throw new AppError('INVALID_HOST', '此开发服务仅允许本机访问。', 403);
+      if (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host) throw new AppError('ORIGIN_REJECTED', '请求来源不匹配。', 403);
+      const url = new URL(req.url, 'http://' + req.headers.host);
+      const pathname = decodeURIComponent(url.pathname);
+      if (req.method === 'GET' && pathname === '/') { res.writeHead(302, {Location: '/app/'}); res.end(); return; }
+      if (req.method === 'GET' && pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
+      if (['GET', 'HEAD'].includes(req.method) && staticFiles.has(pathname)) {
+        const [file, type] = staticFiles.get(pathname); const content = await readFile(path.join(root, file));
+        res.writeHead(200, {'Content-Type': type, 'Content-Length': content.length}); res.end(req.method === 'HEAD' ? undefined : content); return;
+      }
+      if (!pathname.startsWith('/api/')) throw new AppError('NOT_FOUND', '未找到该入口。', 404);
+      const cookie = (req.headers.cookie ?? '').split(';').map(item => item.trim()).find(item => item.startsWith('xiaoan_owner='))?.slice(13);
+      const owner = cookie && /^[a-f0-9]{64}$/.test(cookie) ? cookie : randomBytes(32).toString('hex');
+      if (owner !== cookie) res.setHeader('Set-Cookie', 'xiaoan_owner=' + owner + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000');
+      if (req.method === 'GET' && pathname === '/api/status') {
+        json(res, 200, {stage: 'S1', testMode: options.testMode === true, capabilities: {text: Boolean(textProvider), retrieval: Boolean(retrievalProvider), voice: false, avatar: false, bi: false, vision: false, webSearch: false}, uploads: {extensions: ['.txt', '.md'], maxBytes: LIMITS.uploadBytes}, diagnostics: {healthy: diagnostics.healthy}, storage: 'sqlite'}); return;
+      }
+      if (pathname === '/api/conversations') {
+        if (req.method === 'GET') { json(res, 200, {conversations: store.listConversations(owner)}); return; }
+        if (req.method === 'POST') { await body(req); json(res, 201, {conversation: store.createConversation(owner)}); return; }
+      }
+      let match = /^\/api\/conversations\/([^/]+)$/.exec(pathname);
+      if (match) {
+        if (req.method === 'GET') { json(res, 200, {conversation: store.getConversation(owner, match[1])}); return; }
+        if (req.method === 'PATCH') { const input = await body(req); store.setDraft(owner, match[1], input.draft); json(res, 200, {ok: true}); return; }
+      }
+      match = /^\/api\/conversations\/([^/]+)\/resources(?:\/([^/]+))?$/.exec(pathname);
+      if (match) {
+        if (req.method === 'POST' && !match[2]) {
+          const resource = validateDocument(await body(req));
+          const conversation = store.getConversation(owner, match[1]);
+          if (conversation.resources.filter(item => item.active !== false).length >= 20) throw new AppError('RESOURCE_LIMIT', '当前会话资料数量已达20份，请移除后再添加。', 409);
+          json(res, 201, {resource: store.addResource(owner, match[1], resource)}); return;
+        }
+        if (req.method === 'DELETE' && match[2]) { store.removeResource(owner, match[1], match[2]); json(res, 200, {ok: true}); return; }
+      }
+      match = /^\/api\/conversations\/([^/]+)\/submissions\/([^/]+)$/.exec(pathname);
+      if (match && req.method === 'GET') {
+        store.getConversation(owner, match[1]);
+        const run = store.findSubmission(owner, match[1], match[2]);
+        json(res, 200, run ? {state: 'accepted', runId: run.id} : {state: 'not_found'}); return;
+      }
+      match = /^\/api\/runs\/([^/]+)(\/cancel)?$/.exec(pathname);
+      if (match) {
+        if (req.method === 'GET' && !match[2]) {
+          const run = store.getRun(owner, match[1]);
+          const conversation = store.getConversation(owner, run.conversationId);
+          json(res, 200, {run: publicRun(run), messages: conversation.messages.filter(message => message.runId === run.id)}); return;
+        }
+        if (req.method === 'POST' && match[2]) { json(res, 200, {run: publicRun(service.cancel(owner, match[1]))}); return; }
+      }
+      match = /^\/api\/conversations\/([^/]+)\/turns$/.exec(pathname);
+      if (match && req.method === 'POST') {
+        const input = await body(req);
+        const disconnected = new AbortController();
+        res.on('close', () => { if (!res.writableEnded) disconnected.abort(); });
+        let seq = 0;
+        const emit = async (type, payload, runId) => {
+          if (res.destroyed || res.writableEnded) return;
+          if (!streaming) { res.writeHead(200, {'Content-Type': 'text/event-stream; charset=utf-8', 'X-Accel-Buffering': 'no', Connection: 'keep-alive'}); streaming = true; }
+          res.write('data: ' + JSON.stringify({type, runId, seq: ++seq, payload}) + '\n\n');
+        };
+        // A comment keeps intermediaries alive; it never invents progress.
+        const heartbeat = setInterval(() => { if (streaming && !res.destroyed && !res.writableEnded) res.write(': keepalive\n\n'); }, 15000);
+        heartbeat.unref();
+        try { await service.answer(owner, match[1], input, emit, disconnected.signal); }
+        finally { clearInterval(heartbeat); }
+        res.end(); return;
+      }
+      throw new AppError('NOT_FOUND', '未找到该接口或不支持此操作。', 404);
+    } catch (error) {
+      const correlationId = randomUUID();
+      const code = error.code ?? 'INTERNAL_ERROR';
+      const userMessage = error.userMessage ?? '服务暂不可用，原资料已保留，请重试。';
+      try { diagnostics.record('http.error', {code, correlationId}); } catch { /* Side channel. */ }
+      if (!streaming) json(res, error.status ?? 500, {error: {code, userMessage, correlationId, retryable: (error.status ?? 500) >= 500}});
+      else if (!res.destroyed && !res.writableEnded) res.end();
+    }
+  });
+  server.requestTimeout = 30000;
+  return {server, store, service, async close() { clearInterval(logCleanup); service.close(); await new Promise(resolve => server.close(resolve)); store.close(); }};
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const app = createApplication();
+  const port = Number(process.env.PORT ?? 4382);
+  app.server.listen(port, '127.0.0.1', () => console.log('Xiaoan S1: http://127.0.0.1:' + app.server.address().port + '/app/'));
+  for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => { app.close().then(() => process.exit(0)); });
+}
