@@ -1,54 +1,58 @@
 {
-  "version": "S1-S4-case-1",
-  "recordedAt": "2026-11-22T18:25:26.176770+00:00",
+  "version": "S1-home-refresh-20261123",
+  "recordedAt": "2026-11-23T09:24:42.407Z",
   "branch": "feature/demo-starters-image-case",
   "uiBaseline": "93b92b1",
   "stage": "S1 plus specified-image S4 increment",
   "fullS1Passed": false,
   "fullS4Passed": false,
   "userAcceptance": "pending",
-  "contractDigest": "4f28f71a9c06842becd28aeee3a68808b965ecf8e43aecc6fe58cb6e6de9f0e3",
-  "historicalEvidence": "docs/evaluation/backend-verification-before-demo.json",
+  "contractDigest": "fd8701fd980eb6817013e986d2c97556db23447441c90b506e0faf92cbb4a22a",
+  "historicalEvidence": "docs/evaluation/backend-verification-before-home.json",
   "tests": {
     "node": {
       "command": "node --test --test-reporter=tap tests/*.test.mjs",
-      "file": "test-results/demo-node.tap",
-      "sha256": "658824448a72f27706e3723079926080f6290de14faf4a8c2e826feaaac0619f",
+      "file": "test-results/home-refresh/node.tap",
+      "sha256": "f2cb2920fb86b8ce76c9e90f4fb96256ff80ef15dc08eb1582b66e7a6df1cbf6",
       "total": 151,
       "passed": 151,
       "failed": 0,
-      "kind": "F/L: synthetic providers, real localhost HTTP/SQLite"
+      "kind": "Synthetic providers, real localhost HTTP/SQLite; current source"
     },
     "browser": {
-      "file": "docs/evaluation/demo-case-validation-20261123.json",
-      "sha256": "07ac8533cca6158f7db0be831eab3603749135202a4653b688711c8a2d61bfbf",
-      "checks": 15,
-      "passed": 15,
+      "file": "docs/evaluation/home-refresh-validation.json",
+      "sha256": "e58e514ffc30b5d02a1de35ef05c390427b02219b902daeda75ba29f80c37ba8",
+      "checks": 12,
+      "passed": 12,
       "failed": 0,
-      "kind": "CUA manual observations of real service; final client hashes unchanged during backend-only evidence repair",
-      "responsive": "UNVERIFIED: requested 390px viewport remained 1280px in browser; no mobile pass claimed"
+      "kind": "CUA actual updated service; desktop 1280px; all three starter flows and citations",
+      "responsive": "Mobile not tested"
     },
     "live": {
-      "file": "docs/evaluation/demo-case-validation-20261123.json",
-      "sha256": "07ac8533cca6158f7db0be831eab3603749135202a4653b688711c8a2d61bfbf",
-      "requests": 8,
-      "completed": 8,
-      "withSources": 8,
-      "allAdoptedSourcesVerified": 8,
-      "kind": "P: actual configured Ali model and Bailian retrieval; no answer replay",
+      "file": "docs/evaluation/home-refresh-validation.json",
+      "sha256": "e58e514ffc30b5d02a1de35ef05c390427b02219b902daeda75ba29f80c37ba8",
+      "requests": 3,
+      "completed": 3,
+      "withSources": 3,
+      "allAdoptedSourcesVerified": 3,
+      "kind": "Post-update real browser clicks; Ali/Bailian; earlier 10 diagnostic requests recorded separately",
       "semanticAccuracyCertified": false
     },
     "models": {
-      "rendered": 5,
-      "passed": 5,
-      "runtime": "existing local Mermaid 11.15.0",
-      "ids": [
-        "S1-C01",
-        "S1-I01",
-        "S1-Q01",
-        "S1-S01",
-        "S1-E01"
-      ]
+      "definitionsUnchanged": true,
+      "currentSourceProjection": "passed; definitions compared with baseline",
+      "historicalRendering": {
+        "rendered": 5,
+        "passed": 5,
+        "runtime": "existing local Mermaid 11.15.0",
+        "ids": [
+          "S1-C01",
+          "S1-I01",
+          "S1-Q01",
+          "S1-S01",
+          "S1-E01"
+        ]
+      }
     }
   },
   "deployment": {
@@ -61,8 +65,8 @@
     ".env.example": "20e8a0a9014d33544a52996a7d4165952d45b456ba34442f0718db7ba3be5610",
     "AGENTS.md": "1fb03391471edb646c28cadfff861f161cad77ed4c7f187b7d99bead1d7a9648",
     "app/answer-format.mjs": "3929d8863c542865507482afb843034207a8f9a667be54128d7e3d6823c6b5e9",
-    "app/app.css": "904da00a3703b9c766ba947ec7d099960bb5512afee2a54c57be933faabe1578",
-    "app/app.mjs": "8acd7f5e12d0bc6bb58a83f11c7d4ea3815237c28a21469bdb1b5ce78ba8a171",
+    "app/app.css": "423c13156c18371b2ff0f1cb9c65877425bfc8378d7e0eca9ba68364af81c47e",
+    "app/app.mjs": "c1e0617eaca883aa27fcbb03426b858254c908d334b4a2ee4ad23d6ae12ce556",
     "app/index.html": "790ccb20b697808636e396236ebeac13dee73e767aad04f668b91b216ead5225",
     "app/source-reader.mjs": "71e1520d6a24db98cd7c18f3de57de2bfac856c36ae7cde3a5248f21d698304f",
     "assets/cases/site-worker.png": "f7342854fb30ad00e3cf7df1934bc03479f45c320f77efaf97e8c2015270105e",
@@ -77,26 +81,26 @@
     "design/voice-preview.mjs": "9a4748d8027a0448acd8be7c4d36b8bbf8222e917bb926ce37c59a6526a4df19",
     "design/voice-render.mjs": "56f34dd069fc3719b07925cf1c0d38ccec05641fe80f8298cf9077edc2903486",
     "design/voice.css": "b210030eefe866f73ac97e724efe8916f97c0175b328bec041c601f7da5859b8",
-    "docs/backend.md": "3d5dc38d8f3f094ab012bb909bc598f350e75d6e76295df31ffb64e6a14a152c",
-    "docs/demo-cases.md": "508d1a4e4f5a6fa63ec0f448fd0ed4cf95f0d3cdf7f15d3dc856c2c290a6a50a",
-    "docs/status.md": "92621c5f6d5fd6f8e92d040ea81883ebc569f6781655addb52efca060421138f",
+    "docs/backend.md": "d06ca576ad7bd1b507637c90755df1f781aa7132d368eb41ecb0b4a950d95c0d",
+    "docs/demo-cases.md": "1c060f013ff59b5b9c5fccdfb77d6ab11b81521be37c398221d0d44d60a5165d",
+    "docs/status.md": "62c0aa480bd544125563367dc90ef488433788073d2b1a8d0830fd46b970f7ee",
     "package.json": "3affce8855fc37345d5419bf3f4552962da00eb3b1497f026b143e7244303783",
     "src/server/answer-stream.mjs": "f3dc34606a8257e75061c6a4f5d1791abf0ab3f5bfd4716bb44b52c118339c8d",
     "src/server/contracts.mjs": "9611c9728f90ab15bb84d96fe60034def24ec1441b03c540f39f1d811eee0988",
-    "src/server/conversation-service.mjs": "da704241cae3bc8c8cb736abf96d3c7c35aa7c757b60c29a24fca7ddb1e4c8a0",
+    "src/server/conversation-service.mjs": "cc3374c1d5297c1d09043a00b99e8f33d37c892e2f3f876c8c0e1898558e4b3a",
     "src/server/diagnostics.mjs": "68ff7d13b04afde33143f8dc5f9b740d1271e53c53728d44e57c51f4da757ec5",
     "src/server/documents.mjs": "991c80350889626d938c924d4ea1afe2d499458eaaf39801be834ad1e62f5407",
     "src/server/http.mjs": "9ff4065167fef977cc24226e2e2166344dee806b83f24f5a9aa92881cf66a36b",
     "src/server/image-analysis.mjs": "0b5f03a8adbf016f600e0bf490bded0c10270ab28ec8a9de5ac8b1e9fa9cea88",
     "src/server/providers.mjs": "d5d95d4a3917f56bbafa9b48ac050e98316cbf5db9017fd63a7be748145ba92f",
     "src/server/store.mjs": "62bb302772adf03b3d7c2069b74cc314966f22154d06479d8dd6e6227e74cf26",
-    "src/shared/demo-cases.mjs": "2b23ae2012f6688257105fe16cb1e293df00f2dab46cf47fed0eefb0228b6aa0",
+    "src/shared/demo-cases.mjs": "3db0907c8806c54e2c4572a6b44839e09a185d196664784117fd34a9162c2203",
     "src/ui/voice-state.mjs": "372007cf608ac46dedd89bae256100d90996a1c55acf409d0170812e47d04bb7",
     "src/ui/workspace.mjs": "798697319cb1b46fd8e3b6742a912e6e379ecb63e7ae083dcd6955dae4230c2b",
     "tests/answer-format.test.mjs": "23b1bf63290c02ef08146c6f4e1f1f87fb4371a31e0b258f92efa62e6fb714a0",
     "tests/backend.test.mjs": "597f93a43d9c76db1622ef0618f341da3c0f89945ebe867498066a71100a86a0",
     "tests/backend_fixture.mjs": "c46bc1046cc27237915f84800b08b1c7d66775a92f388274f085f3665e42ffeb",
-    "tests/image-cases.test.mjs": "9909a1a7776cb814c48c043ce927e740ef5580ce9a06d06c6f1e480569a31aa5",
+    "tests/image-cases.test.mjs": "1b959935de4f11782c54a1c26b6fd625c875dee428a36ca18019a5495c4d8739",
     "tests/model-projection.test.mjs": "d2a444c6c4b880933405cb8d57564a1cddded8da242d35e41e007a8f8269dadb",
     "tests/navigation.test.mjs": "b2dfe1c9aa328a0f61015c942f27fda1f640d9d1cac7e69945f023039ddf70e0",
     "tests/preview-boundary.test.mjs": "066e659b3f9cbfd6c2aebb8d2b3b4eabf818c4ea47eb0ab2cfa911760da7159d",
@@ -111,13 +115,15 @@
     "tools/check-source.mjs": "ab0163b0fa2363aff3791470ea9b0ec82234a4ebb054f50f5e0a81a637cfb040",
     "tools/model-docs.mjs": "3ba339526d3427c3878c97fc35bca31a120c39ca10d4bd7f25df0588340c0abe",
     "tools/preview.mjs": "3f1c3cfc42f0bef310d990b79f9305fb37b6a2f763f7244c9ff9d9c615fd0344",
-    "tools/state-review.mjs": "92f99d3bcf885f38111e0b5b38bf5d3f91a8bff14b5fdb66be4d3ce5f9a9ffbf"
+    "tools/state-review.mjs": "92f99d3bcf885f38111e0b5b38bf5d3f91a8bff14b5fdb66be4d3ce5f9a9ffbf",
+    "docs/home-refresh.md": "0372ff27c8a3dc3b42c5fe3e470ba7e3b2efcfb65b954d67141019eb37255557",
+    "docs/evaluation/home-refresh-validation.json": "e58e514ffc30b5d02a1de35ef05c390427b02219b902daeda75ba29f80c37ba8"
   },
   "remaining": [
-    "full voice/avatar/BI integration",
-    "general image upload/unbind/boxes and expert accuracy review",
-    "RAG OCR/table/parent-segment reconstruction deferred",
-    "390px responsive validation not completed"
+    "full S1/S4 professional acceptance pending",
+    "RAG OCR/table reconstruction deferred; broad class-I listing not selected",
+    "voice/BI runtime milestones unchanged",
+    "independent grounding lab not merged"
   ],
   "lineEndings": "Working files and snapshots normalized to committed LF; full Node regression rerun."
 }

@@ -1,6 +1,6 @@
 # S1｜实际后端、数据与交互模型
 
-由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：4f28f71a9c06842becd28aeee3a68808b965ecf8e43aecc6fe58cb6e6de9f0e3。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
+由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：fd8701fd980eb6817013e986d2c97556db23447441c90b506e0faf92cbb4a22a。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
 
 当前是同一Node进程中的模块化实现，SQLite本地持久化。没有独立问答任务队列、轮询ready、确认交付或确认播报流程。S2语音/数字人、S3真实BI、完整S4通用图片及网络搜索均未接；指定PNG案例已接真实视觉端口，属限定增量；首版没有声纹控件或运行依赖。此文件不宣称完整S1或真实供应商效果通过。
 

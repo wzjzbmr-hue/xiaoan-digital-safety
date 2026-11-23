@@ -1,0 +1,103 @@
+{
+  "recordedAt": "2026-11-23T09:24:42.407Z",
+  "branch": "feature/demo-starters-image-case",
+  "baseline": "8f7394a",
+  "userAcceptance": "pending",
+  "productionChanged": false,
+  "changes": [
+    "uniform icon-only entry buttons, equal card alignment",
+    "three scoped live starter questions",
+    "model-generated suggestions for both preset and ordinary questions"
+  ],
+  "candidates": {
+    "requests": 10,
+    "completed": 10,
+    "broadQuestionIssues": [
+      "distance queries mixed distinct work scenarios and unreliable extra explanations",
+      "role query mixed specialties and had an unverified source",
+      "broad class-I examples retrieved malformed long tables"
+    ],
+    "selected": [
+      {
+        "id": "live-line-clearance",
+        "label": "10kV带电杆塔作业，人员垂直安全距离是多少？",
+        "question": "在10kV及以下的带电杆塔上工作，作业人员距最下层带电导线的垂直距离至少是多少？",
+        "elapsedMs": 3694,
+        "sources": 1,
+        "allSourceQuotesMatched": true
+      },
+      {
+        "id": "work-leader",
+        "label": "配电作业中，工作负责人有哪些职责？",
+        "question": "配电作业中，工作负责人的安全职责有哪些？请引用规程原文。",
+        "elapsedMs": 6985,
+        "sources": 1,
+        "allSourceQuotesMatched": true
+      },
+      {
+        "id": "class-one",
+        "label": "Ⅰ类严重违章主要违反哪些要求？",
+        "question": "依据《安全生产反违章工作管理标准》，Ⅰ类严重违章主要包括违反什么要求的违章？",
+        "elapsedMs": 3458,
+        "sources": 1,
+        "allSourceQuotesMatched": true
+      }
+    ],
+    "semanticReview": "Developer compared answer to retrieved passages; not expert certification or future output guarantee."
+  },
+  "tests": {
+    "node": {
+      "passed": 151,
+      "total": 151,
+      "file": "test-results/home-refresh/node.tap",
+      "sha256": "f2cb2920fb86b8ce76c9e90f4fb96256ff80ef15dc08eb1582b66e7a6df1cbf6"
+    },
+    "browser": {
+      "passed": 12,
+      "total": 12,
+      "viewportWidth": 1280,
+      "coverage": [
+        "four cards equal width and height",
+        "icon, title and footer aligned",
+        "no photos in entry cards",
+        "three starter questions displayed",
+        "each starter clicked into a real completed answer",
+        "all three adopted sources opened and highlighted",
+        "distance citation has correct four-column table and 10kV row",
+        "no structural-warning notes in selected citation dialogs",
+        "HOME return preserves history"
+      ],
+      "screenshots": {
+        "home": "59a22ec89b1dbe3f1d0c75eba7b88375edc3f14f0166c3e01a24620515d901aa"
+      },
+      "privateObservationsSha256": "2178cfaff440c7c672e47bb84bd6316878a3d4816c0d698e24634723904c13a2",
+      "mobile": "not tested"
+    },
+    "models": {
+      "modelSourcesUnchanged": true,
+      "sourceProjection": "tools/backend-models.mjs --write",
+      "newSchemaFields": 0,
+      "newApiRoutes": 0
+    }
+  },
+  "deployment": {
+    "target": "/opt/xiaoan-next-demo-dev-20261123",
+    "port": 4391,
+    "backup": "/opt/xiaoan-next-demo-dev-20261123/private-home-backup-20261123-171457.tar.gz",
+    "baselineCheckedBeforeUpdate": true,
+    "preservedDataDirectory": true
+  },
+  "sourceSnapshot": {
+    "app/app.mjs": "c1e0617eaca883aa27fcbb03426b858254c908d334b4a2ee4ad23d6ae12ce556",
+    "app/app.css": "423c13156c18371b2ff0f1cb9c65877425bfc8378d7e0eca9ba68364af81c47e",
+    "src/shared/demo-cases.mjs": "3db0907c8806c54e2c4572a6b44839e09a185d196664784117fd34a9162c2203",
+    "src/server/conversation-service.mjs": "cc3374c1d5297c1d09043a00b99e8f33d37c892e2f3f876c8c0e1898558e4b3a",
+    "tests/image-cases.test.mjs": "1b959935de4f11782c54a1c26b6fd625c875dee428a36ca18019a5495c4d8739"
+  },
+  "remaining": [
+    "full S1/S4 professional acceptance pending",
+    "RAG OCR/table reconstruction deferred; broad class-I listing not selected",
+    "voice/BI runtime milestones unchanged",
+    "independent grounding lab not merged"
+  ]
+}

@@ -3,7 +3,6 @@ import {AppError, LIMITS} from './contracts.mjs';
 import {retrieveUploads, verifyEvidence, validateSuggestions, normalizeCitationId} from './documents.mjs';
 import {buildMessages, createAnswerFilter} from './answer-stream.mjs';
 import {imageReference, inspectImage} from './image-analysis.mjs';
-import {starterSuggestions} from '../shared/demo-cases.mjs';
 
 async function recoverMetadata(textProvider, {question, answer, sources, signal}) {
   const context = sources.map((source, index) => '[' + (source.citationId ?? index + 1) + '] ' + source.title + '\n' + source.text).join('\n\n');
@@ -112,8 +111,6 @@ export function createConversationService({store, textProvider, retrievalProvide
         if (result.tail && store.appendRun(owner, run.id, result.tail).changed) await emit('delta', {text: result.tail}, run.id);
         if (!result.answer.trim()) throw new AppError('EMPTY_ANSWER', '模型没有返回有效正文，原问题和资料已保留，请重试。', 502);
         let metadata = result.metadata;
-        const curated = starterSuggestions(run.manifest.question);
-        if(curated)metadata={...metadata,suggestions:curated};
         const initialEvidence = verifyEvidence(sources, result.answer, metadata);
         if (!validateSuggestions(metadata?.suggestions, run.manifest.question) || initialEvidence.some(source => source.verification !== 'verified')) {
           await emit('notice', {code: 'VERIFYING_METADATA', userMessage: '回答正文已生成，正在核验原文并整理相关问题。'}, run.id);

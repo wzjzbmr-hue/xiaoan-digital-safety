@@ -92,7 +92,9 @@ test('vision rejects malformed structured observations and untyped provider opti
     await assert.rejects(provider.inspect({image:{mimeType:'image/png',bytes},question:'现场问题'}),e=>e.code==='UPSTREAM_PROTOCOL');
   }
 });
-test('curated suggestions only carry questions; ordinary topics retain dynamic recommendations',async t=>{
-  const f=await fixture(t);const s=STARTERS[0];const events=parse(await(await f.call(f.route,{question:s.question,idempotencyKey:'curated-questions'})).text());assert.deepEqual(events.find(e=>e.type==='suggestions').payload.suggestions,s.suggestions);
-  const next=parse(await(await f.call(f.route,{question:'其他自由主题',idempotencyKey:'ordinary-question'})).text());assert.notDeepEqual(next.find(e=>e.type==='suggestions').payload.suggestions,s.suggestions);
+test('starter questions and ordinary questions use the same model-generated recommendations',async t=>{
+  const f=await fixture(t);const s=STARTERS[0];assert.ok(STARTERS.every(item=>!('answer' in item)&&!('suggestions' in item)));
+  const events=parse(await(await f.call(f.route,{question:s.question,idempotencyKey:'curated-questions'})).text());
+  assert.deepEqual(events.find(e=>e.type==='suggestions').payload.suggestions,['怎样确认防护用品？','需要检查哪些作业条件？','现场发现风险如何处理？']);
+  const next=parse(await(await f.call(f.route,{question:'其他自由主题',idempotencyKey:'ordinary-question'})).text());assert.deepEqual(next.find(e=>e.type==='suggestions').payload.suggestions,events.find(e=>e.type==='suggestions').payload.suggestions);
 });

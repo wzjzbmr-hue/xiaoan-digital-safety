@@ -292,7 +292,7 @@ ${starterQuestions()}
  ['image-case','image','施工现场违章识别',IMAGE_CASE.question,'图片案例'],
  ['future-bi','chart','BI控制与分析','BI看板尚未接入，后续可在同会话分析','后续阶段']
  ].map(([action,glyph,title,description,tag])=>`<button class="starter-card ${action.startsWith('future')?'future':''}" type="button" data-action="${action}">
-${action==='image-case'?`<img class="app-case-thumbnail" src="${e(imageCaseUrl(IMAGE_CASE))}" alt="施工现场图片案例">`:`<span class="starter-icon">${icons[glyph]}</span>`}
+<span class="starter-icon">${icons[glyph]}</span>
 <span class="starter-title">${title}</span>
 <span class="starter-description">${description}</span>
 <small>${tag}</small>
@@ -325,7 +325,7 @@ function empty() {
 <p>直接输入问题，或添加资料后围绕原文继续问。资料会持续留在当前会话中。</p>
 <div class="app-empty-hint">${icons.file}<span>支持TXT、Markdown；每份最多${Math.round((state.status?.uploads?.maxBytes||2097152)/1048576)}MB。引用会展示可核验的原文依据。</span>
 </div>
-${starterQuestions()}<button class="app-inline-image-case" type="button" data-action="image-case"><img src="${e(imageCaseUrl(IMAGE_CASE))}" alt="施工现场图片"><span><strong>施工现场违章识别</strong><small>${e(IMAGE_CASE.question)}</small></span>${icons.arrow}</button>
+${starterQuestions()}<button class="app-inline-image-case" type="button" data-action="image-case">${icons.image}<span><strong>施工现场违章识别</strong><small>${e(IMAGE_CASE.question)}</small></span>${icons.arrow}</button>
 </div>`;
 }
 function locationText(s) {
