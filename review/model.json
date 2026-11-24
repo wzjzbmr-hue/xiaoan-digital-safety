@@ -1,0 +1,831 @@
+{
+  "kind": "actual_clickable_ui_design_not_business_implementation",
+  "date": "2026-11-25",
+  "style": "latest supplied blue/white presentation, restrained green and soft glow",
+  "sourceSnapshot": {
+    "board-theme.css": "05bb7202cffe74d6bd52ea4344fa6f953d50950a6a670234c50fdbb5c44ab2c1",
+    "index.html": "399c47a9d48c18fd1b01698164bfe64692a220e3c3471e8db3e5144d590123fe",
+    "orb.mjs": "9eed3203a0fd62960dcccc4e8cdfa47f1a7295c8c6466d0a784264c434409c1f",
+    "review.css": "c0d023107a5773c2bb3dcff520aa3a3b3077dc700b84355a2137e569f62b0ee9",
+    "review.mjs": "6b21ace87dd95b475458597cc912213003a86d48042e7152dc23c0f465faa5df",
+    "serve.py": "2c39b1b7ffab11f93eea8d713ae66ec89c56628c98f97382072629cdf62dbbdb",
+    "test_review.py": "c9c6e3c0215645161a75ef06ab66271682ce15c09ef613041e290c1dbe052644"
+  },
+  "presenterStatesExtractedFromCode": [
+    "audio-error",
+    "connecting",
+    "listening",
+    "permission",
+    "ready",
+    "speaking",
+    "thinking"
+  ],
+  "viewStates": [
+    "home",
+    "chat",
+    "voice",
+    "board"
+  ],
+  "parallelFields": [
+    "media",
+    "muted",
+    "bi",
+    "dialog",
+    "epoch"
+  ],
+  "screenshots": [
+    {
+      "id": "D00",
+      "title": "首页",
+      "condition": "首次进入；未点击语音",
+      "file": "D00.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "home",
+      "phase": "ready",
+      "sha256": "068f32e6e532ae6c35a38d2eac90948c7146327de37cedeb7e50b23527d29c7e"
+    },
+    {
+      "id": "D01",
+      "title": "文字问答",
+      "condition": "点击冷启动问题，当前会话生成合成UI答复",
+      "file": "D01.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "30d0d8545adbd5c1c5aa8930207df356b76e2549be6b026a2e54ec85f4240a77"
+    },
+    {
+      "id": "D02",
+      "title": "引用原文与父片段",
+      "condition": "点击引用，逐字高亮完整合成依据；展开父片段",
+      "file": "D02.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "7e5e2ddfba10e9451a633c02c2ce3b224c20b444d6c4750513667b3260236936"
+    },
+    {
+      "id": "D03",
+      "title": "文档持续上下文",
+      "condition": "添加资料后再次提问，无独立追问模式",
+      "file": "D03.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "65557217f8d96f6f45f8625a488c7f2134a15316e3f385dde15bce3be14bf9e0"
+    },
+    {
+      "id": "V00",
+      "title": "语音连接中",
+      "condition": "一次明确进入；人物待连接显示轨道占位",
+      "file": "V00.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "connecting",
+      "sha256": "ca264cb4d96dcdb68ad8439254db3b95c6858314f8d646ed4f0c945a6d314a07"
+    },
+    {
+      "id": "V01",
+      "title": "人物语音与常驻历史",
+      "condition": "人物就绪预演，原历史与资料保留，无二次拨打",
+      "file": "V01.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "ea1eb94ee61594a3e2083c1b4228acb76c69e5ed136c0ac27edee27ed8a12917"
+    },
+    {
+      "id": "V02",
+      "title": "实时临时字幕",
+      "condition": "第一版临时识别，请打开B爱",
+      "file": "V02.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "26757715f7b171af69fada7cf1bdc7e7dd752b3fddcab7131de9951051c4816c"
+    },
+    {
+      "id": "V03",
+      "title": "修订后的字幕",
+      "condition": "同一句修订为请打开BI看板，尚未另建会话",
+      "file": "V03.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "9176ef12936ea7ea068fe11fd7b1ce3501cd464b84e970922c0705f99c7f1849"
+    },
+    {
+      "id": "V04",
+      "title": "语音内BI与人物小窗",
+      "condition": "最终打开意图：同一会话保留语音条及人物小窗",
+      "file": "V04.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "06aa9180a74137abfcee5dacdbecdcd43be154f0ea0e46b76ee30f021b337c36"
+    },
+    {
+      "id": "V08",
+      "title": "语音内图表结果",
+      "condition": "当前会话问看板，图表在极简历史内展示；合成结果标识常显",
+      "file": "V08.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "240e654835135fba7215a27aefce6a593aeee5299e3eace732e69969bd4cc6f4"
+    },
+    {
+      "id": "V05",
+      "title": "独立虚拟形象",
+      "condition": "渲染不支持或人物失败但音频可用的目标降级状态预演",
+      "file": "V05.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "4d6067c0c223dbd50765f40aebf6abf2d8fe7a742b8c3da2b6cc6c757b9f1d5a"
+    },
+    {
+      "id": "V06",
+      "title": "真实音频驱动轨道",
+      "condition": "同源合成音频实际播放，RMS使轨道形态变化",
+      "file": "V06.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "speaking",
+      "sha256": "510db6f458b037f475998f538d819eb80ef9792622e677eb7ac4b6dfba7ea14b"
+    },
+    {
+      "id": "V07",
+      "title": "中断与文字保留",
+      "condition": "点击打断，释放本地输出并归零音波",
+      "file": "V07.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "49f3190f628cc9429e2c74c3147b72f95c3abc14c381aa83d72895605bdc936f"
+    },
+    {
+      "id": "E00",
+      "title": "麦克风权限未开放",
+      "condition": "拒权状态预演；不显示正在聆听，提供重试/文字入口",
+      "file": "E00.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "permission",
+      "sha256": "1bf603519cea675ace9b75eb3df50f1187fdc2fce07d3d6d3f9cb685ad2a06e3"
+    },
+    {
+      "id": "E01",
+      "title": "不支持声音播放",
+      "condition": "音频能力不可用状态预演，保留文字与重试入口",
+      "file": "E01.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "audio-error",
+      "sha256": "68dbc950ffc57c838f4e7c655ea24c33f8a23ce726158630015c56fa59d3fa9b"
+    },
+    {
+      "id": "D04",
+      "title": "结束语音回问答",
+      "condition": "结束只释放媒体，消息与资料继续保留",
+      "file": "D04.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "58487467f52df29315ce7a2d5aa8f65462c1f35ae9631c9ab7d403f3a4117fb3"
+    },
+    {
+      "id": "D05",
+      "title": "普通BI无人物",
+      "condition": "普通导航打开用户提供的看板，不启动数字人",
+      "file": "D05.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "board",
+      "phase": "ready",
+      "sha256": "4e88cf4188d2b4773fe777fc203512ce47646fd2a987d3177d45951ba5ccb90b"
+    },
+    {
+      "id": "D06",
+      "title": "图表结果的历史展示",
+      "condition": "分析结果展示预演；合成图表标识与本轮一起保留",
+      "file": "D06.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "thinking",
+      "sha256": "7718c8845339246a8b6eb0afdfb45402250a838df6d00f63d2810d33161a407f"
+    },
+    {
+      "id": "D07",
+      "title": "图片风险标注展示",
+      "condition": "图片识别案例的UI预演，半透明红框；并非本轮真实识别结果",
+      "file": "D07.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "7718c8845339246a8b6eb0afdfb45402250a838df6d00f63d2810d33161a407f"
+    },
+    {
+      "id": "M00",
+      "title": "手机首页",
+      "condition": "390px响应式导航与语音主入口",
+      "file": "M00.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "home",
+      "phase": "ready",
+      "sha256": "b5234f2cdd3d30d96d325eb6e92aebd28fbb7d634fea62e843428373cb6f6c52"
+    },
+    {
+      "id": "M01",
+      "title": "手机语音与极简历史",
+      "condition": "同屏显示人物/历史/实时语音条",
+      "file": "M01.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "d9ac1927f203d58f7968fb1304069f39be8339568083359be3139ab53d439ca5"
+    },
+    {
+      "id": "M02",
+      "title": "手机麦克风选择",
+      "condition": "展开输入设置并选择设备；本设计不采集硬件",
+      "file": "M02.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "78ab012185a6149587288459520038eca2b66947ae30ab7ce86e0e6ba2c9e9de"
+    },
+    {
+      "id": "M03",
+      "title": "手机语音内BI",
+      "condition": "看板、脸部小窗、历史与语音条同屏",
+      "file": "M03.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "1d8a5dfc30a01028deaa6295f3ea8229a1f35586183179e5bb222c25cc95b166"
+    },
+    {
+      "id": "M04",
+      "title": "手机原文详情",
+      "condition": "手机常驻历史中打开原文，不退出通话",
+      "file": "M04.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "2f4d2cebdf92a667c09aeac9544e8d6d662186f64fafab4e63216f4156ca0302"
+    },
+    {
+      "id": "M05",
+      "title": "手机静音",
+      "condition": "静音阻断输入，不清理消息",
+      "file": "M05.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "208c92460808792bdb9e5bcb79c9420e44575a9d45c73149f5007b5be9c5ed2d"
+    },
+    {
+      "id": "M06",
+      "title": "手机替代形象与静音",
+      "condition": "云渲染不支持的UI预演，安字轨道仍保留；输入静音明确反馈",
+      "file": "M06.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "aa16b55d29e649758f7a9612af51bc28e113aae22ce2df6371fb68cfdbfa81d2"
+    }
+  ],
+  "graphs": [
+    {
+      "id": "g1",
+      "title": "01 首页、问答与溯源",
+      "note": "文字、资料、引用与图片沿用同一会话；普通BI不启动人物。",
+      "height": 920,
+      "nodes": [
+        [
+          "D00",
+          40,
+          110
+        ],
+        [
+          "D01",
+          460,
+          110
+        ],
+        [
+          "D02",
+          880,
+          110
+        ],
+        [
+          "D07",
+          40,
+          560
+        ],
+        [
+          "D03",
+          460,
+          560
+        ],
+        [
+          "D05",
+          880,
+          560
+        ]
+      ],
+      "edges": [
+        [
+          "D00",
+          "D01",
+          "点击冷启动问题",
+          "340,245 460,245",
+          400,
+          205
+        ],
+        [
+          "D01",
+          "D02",
+          "点击引用",
+          "760,245 880,245",
+          820,
+          205
+        ],
+        [
+          "D02",
+          "D01",
+          "关闭原文 / 保留上下文",
+          "1030,380 1030,460 670,460 670,380",
+          850,
+          428
+        ],
+        [
+          "D01",
+          "D03",
+          "添加文档后继续提问",
+          "570,380 570,560",
+          675,
+          490
+        ],
+        [
+          "D03",
+          "D01",
+          "同一上下文 / 无追问模式",
+          "460,695 415,695 415,295 460,295",
+          290,
+          492
+        ],
+        [
+          "D00",
+          "D07",
+          "点击图片案例",
+          "170,380 170,560",
+          270,
+          492
+        ],
+        [
+          "D00",
+          "D05",
+          "点击普通BI / 不启媒体",
+          "220,110 220,65 1210,65 1210,695 1180,695",
+          825,
+          44
+        ]
+      ]
+    },
+    {
+      "id": "g2",
+      "title": "02 一次进入与独立替代形象",
+      "note": "连接、权限与兼容分支为UI预演，不代表已经完成企微或真实设备能力检测。",
+      "height": 920,
+      "nodes": [
+        [
+          "D00",
+          40,
+          110
+        ],
+        [
+          "V00",
+          460,
+          110
+        ],
+        [
+          "V01",
+          880,
+          110
+        ],
+        [
+          "E00",
+          40,
+          560
+        ],
+        [
+          "V05",
+          460,
+          560
+        ],
+        [
+          "E01",
+          880,
+          560
+        ]
+      ],
+      "edges": [
+        [
+          "D00",
+          "V00",
+          "明确点击进入语音",
+          "340,245 460,245",
+          400,
+          205
+        ],
+        [
+          "V00",
+          "V01",
+          "人物就绪 / 无需再拨打",
+          "760,245 880,245",
+          820,
+          205
+        ],
+        [
+          "V00",
+          "V05",
+          "渲染不可用且音频可用（预演）",
+          "630,380 630,560",
+          750,
+          490
+        ],
+        [
+          "V00",
+          "E00",
+          "权限未开放（预演）",
+          "530,380 530,440 190,440 190,560",
+          360,
+          414
+        ],
+        [
+          "E00",
+          "V05",
+          "重试输入 / 保留历史",
+          "340,695 460,695",
+          400,
+          655
+        ],
+        [
+          "V05",
+          "E01",
+          "音频也不可用（预演）",
+          "760,695 880,695",
+          820,
+          655
+        ]
+      ]
+    },
+    {
+      "id": "g3",
+      "title": "03 字幕修订、语音BI与退出",
+      "note": "临时修订不触发业务动作；最终句命中才打开。人物/轨道小窗、历史和语音条同时保留。",
+      "height": 920,
+      "nodes": [
+        [
+          "V01",
+          40,
+          110
+        ],
+        [
+          "V02",
+          460,
+          110
+        ],
+        [
+          "V03",
+          880,
+          110
+        ],
+        [
+          "D04",
+          40,
+          560
+        ],
+        [
+          "V08",
+          460,
+          560
+        ],
+        [
+          "V04",
+          880,
+          560
+        ]
+      ],
+      "edges": [
+        [
+          "V01",
+          "V02",
+          "说话 / 临时结果预演",
+          "340,245 460,245",
+          400,
+          205
+        ],
+        [
+          "V02",
+          "V03",
+          "同句修订 / 不另提交",
+          "760,245 880,245",
+          820,
+          205
+        ],
+        [
+          "V03",
+          "V04",
+          "最终句命中打开意图",
+          "1030,380 1030,560",
+          1130,
+          490
+        ],
+        [
+          "V04",
+          "V08",
+          "针对看板继续提问",
+          "880,695 760,695",
+          820,
+          655
+        ],
+        [
+          "V08",
+          "V01",
+          "退出看板 / 通话继续",
+          "610,560 610,465 250,465 250,380",
+          430,
+          435
+        ],
+        [
+          "V01",
+          "D04",
+          "结束 / 保留消息和资料",
+          "140,380 140,560",
+          255,
+          515
+        ]
+      ]
+    },
+    {
+      "id": "g4",
+      "title": "04 有声形变、中断与故障恢复",
+      "note": "动效设计取自sunburst，能量来自本机合成音频实际播放。没有声音时不以文字或随机数伪造音波。",
+      "height": 920,
+      "nodes": [
+        [
+          "V05",
+          40,
+          110
+        ],
+        [
+          "V06",
+          460,
+          110
+        ],
+        [
+          "V07",
+          880,
+          110
+        ],
+        [
+          "E01",
+          460,
+          560
+        ]
+      ],
+      "edges": [
+        [
+          "V05",
+          "V06",
+          "试听 / 实际音频RMS大于0",
+          "340,245 460,245",
+          400,
+          205
+        ],
+        [
+          "V06",
+          "V07",
+          "打断 / 停音并立即归零",
+          "760,245 880,245",
+          820,
+          205
+        ],
+        [
+          "V06",
+          "E01",
+          "播放不可用状态预演",
+          "570,380 570,560",
+          695,
+          490
+        ],
+        [
+          "E01",
+          "V06",
+          "重试 / 成功后才显示播报",
+          "460,695 410,695 410,310 460,310",
+          285,
+          485
+        ]
+      ]
+    },
+    {
+      "id": "g5",
+      "title": "05 手机布局与操作",
+      "note": "390×844实际浏览器截图。看板内脸部小窗、常驻历史和语音条可见，来源详情可返回通话。",
+      "height": 1250,
+      "phone": true,
+      "nodes": [
+        [
+          "M00",
+          35,
+          100
+        ],
+        [
+          "M01",
+          335,
+          100
+        ],
+        [
+          "M03",
+          635,
+          100
+        ],
+        [
+          "M04",
+          935,
+          100
+        ],
+        [
+          "M02",
+          335,
+          730
+        ],
+        [
+          "M05",
+          635,
+          730
+        ],
+        [
+          "M06",
+          35,
+          730
+        ]
+      ],
+      "edges": [
+        [
+          "M00",
+          "M01",
+          "一次进入语音",
+          "225,330 335,330",
+          280,
+          290
+        ],
+        [
+          "M01",
+          "M03",
+          "打开BI看板",
+          "525,330 635,330",
+          580,
+          290
+        ],
+        [
+          "M03",
+          "M04",
+          "点击引用",
+          "825,330 935,330",
+          880,
+          290
+        ],
+        [
+          "M01",
+          "M02",
+          "展开麦克风设置并选择",
+          "395,582 395,730",
+          510,
+          680
+        ],
+        [
+          "M02",
+          "M01",
+          "选择后关闭设置 / 不清会话",
+          "335,960 285,960 285,480 335,480",
+          170,
+          690
+        ],
+        [
+          "M01",
+          "M05",
+          "退出看板后 / 静音",
+          "490,582 490,650 735,650 735,730",
+          645,
+          620
+        ],
+        [
+          "M01",
+          "M06",
+          "渲染不可用 / 形象预演",
+          "335,450 255,450 255,650 130,650 130,730",
+          135,
+          610
+        ]
+      ]
+    }
+  ],
+  "privateHTML": "work/ui-review-20261125/map.html",
+  "verification": {
+    "assertions": 27,
+    "passed": 27,
+    "runtimeScriptErrors": [],
+    "realRMS": true,
+    "syntheticASRAndDialogue": true,
+    "realVendorAcceptance": false,
+    "userAcceptance": "pending"
+  },
+  "notIncludedInGit": [
+    "source documents",
+    "business screenshots",
+    "video",
+    "raw audio",
+    "API credential"
+  ]
+}

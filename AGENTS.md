@@ -26,3 +26,5 @@
 2026-11-24续接：feature/voice-kit-integration 为S2隔离候选。原S0设计不变，实际UI在app/。先读docs/voice-integration.md和docs/evaluation/voice-integration-validation.json；models/verification须随实际源码摘要更新。不能把示例BI合同测试当真实BI通过。4394候选与4391原预览/旧生产分开。
 
 用户于2026-11-24新增麦克风输入设备选择要求。实际控件位于语音条上方，见docs/microphone-selection.md；切换只暂停输入、不重建人物/会话、不取消回答，静音选择不自动开麦。偏好只存浏览器；硬件移除不得静默换设备。测试设备选择时不得再用强制Realtek的测试钩子覆盖UI选择。
+
+2026-11-25最高优先：用户要求先UI评审。review/是独立可点击设计，不得导入正式app。使用用户幻灯片/截图/看板zip与只读核验的c1d7adf视觉参考；设计生图flare，动画关键帧sunburst，运行轨道Canvas/WebAudio。截图节点状态图与代码摘要强一致。先读docs/ui-refresh-20261125.md及review/model.json；不能把合成识别/回答或本地音频动效测试写成真实ASR/RAG/数字人/企微通过。
