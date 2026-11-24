@@ -10,6 +10,7 @@ import {createDiagnostics} from './diagnostics.mjs';
 import {createConversationService} from './conversation-service.mjs';
 import {validateDocument} from './documents.mjs';
 import {AppError, LIMITS} from './contracts.mjs';
+import {createQwenAnnotationProvider} from './annotation-provider.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const staticFiles = new Map([
@@ -19,6 +20,9 @@ const staticFiles = new Map([
   ['/app/answer-format.mjs', ['app/answer-format.mjs', 'text/javascript; charset=utf-8']],
   ['/app/demo-cases.mjs', ['src/shared/demo-cases.mjs', 'text/javascript; charset=utf-8']],
   ['/app/app.css', ['app/app.css', 'text/css; charset=utf-8']],
+  ['/app/image-result.mjs', ['app/image-result.mjs', 'text/javascript; charset=utf-8']],
+  ['/app/image-overlay.mjs', ['app/image-overlay.mjs', 'text/javascript; charset=utf-8']],
+  ['/src/shared/image-geometry.mjs', ['src/shared/image-geometry.mjs', 'text/javascript; charset=utf-8']],
   ['/design/styles.css', ['design/styles.css', 'text/css; charset=utf-8']],
 ]);
 function json(res, status, value) {
@@ -56,11 +60,13 @@ export function createApplication(options = {}) {
   const textProvider = options.textProvider === undefined ? createTextProvider({url: env.TEXT_API_URL ?? env.RAG_GEN_URL ?? env.ATTACH_GEN_URL ?? (env.DASHSCOPE_API_KEY ? 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions' : ''), apiKey: env.TEXT_API_KEY ?? env.DASHSCOPE_API_KEY, enableThinking:thinkingOption(env.TEXT_ENABLE_THINKING), model: env.TEXT_MODEL ?? env.RAG_GEN_MODEL ?? 'qwen-plus'}) : options.textProvider;
   const retrievalProvider = options.retrievalProvider === undefined ? createRetrievalProvider({url: env.RETRIEVAL_URL ?? env.BAILIAN_SEARCH_URL, apiKey: env.RETRIEVAL_API_KEY ?? env.DASHSCOPE_API_KEY, agentId: env.RETRIEVAL_AGENT_ID ?? env.BAILIAN_SEARCH_AGENT_ID}) : options.retrievalProvider;
   const visionProvider = options.visionProvider === undefined ? (env.VISION_MODEL ? createVisionProvider({url:env.VISION_API_URL || env.TEXT_API_URL || 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',apiKey:env.VISION_API_KEY || env.DASHSCOPE_API_KEY,enableThinking:thinkingOption(env.VISION_ENABLE_THINKING),model:env.VISION_MODEL}) : null) : options.visionProvider;
-  const diagnostics = options.diagnostics ?? createDiagnostics({directory: path.join(directory, 'experience-logs'), secrets: [env.TEXT_API_KEY, env.RETRIEVAL_API_KEY, env.VISION_API_KEY, env.DASHSCOPE_API_KEY]});
+  const diagnostics = options.diagnostics ?? createDiagnostics({directory: path.join(directory, 'experience-logs'), secrets: [env.TEXT_API_KEY, env.RETRIEVAL_API_KEY, env.VISION_API_KEY, env.ANNOTATION_API_KEY, env.DASHSCOPE_API_KEY]});
   const cleanupLogs = () => { try { diagnostics.cleanup?.(); } catch { /* Never block the main service. */ } };
   cleanupLogs();
   const logCleanup = setInterval(cleanupLogs, 3600000); logCleanup.unref();
-  const service = createConversationService({store, textProvider, retrievalProvider, visionProvider, diagnostics});
+  let annotationProvider=options.annotationProvider??null;
+  if(options.annotationProvider===undefined&&env.VISUAL_ANNOTATIONS==='true')try{annotationProvider=createQwenAnnotationProvider({url:env.ANNOTATION_API_URL||env.VISION_API_URL||env.TEXT_API_URL||'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',apiKey:env.ANNOTATION_API_KEY||env.VISION_API_KEY||env.DASHSCOPE_API_KEY,model:env.ANNOTATION_MODEL||env.VISION_MODEL});}catch{ /* Optional configuration cannot stop chat. */ }
+  const service = createConversationService({store, textProvider, retrievalProvider, visionProvider, annotationProvider, diagnostics});
   const server = http.createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cache-Control', 'no-store');

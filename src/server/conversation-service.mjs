@@ -3,6 +3,7 @@ import {AppError, LIMITS} from './contracts.mjs';
 import {retrieveUploads, verifyEvidence, validateSuggestions, normalizeCitationId} from './documents.mjs';
 import {buildMessages, createAnswerFilter} from './answer-stream.mjs';
 import {imageReference, inspectImage} from './image-analysis.mjs';
+import {annotateImage} from './image-annotation.mjs';
 
 async function recoverMetadata(textProvider, {question, answer, sources, signal}) {
   const context = sources.map((source, index) => '[' + (source.citationId ?? index + 1) + '] ' + source.title + '\n' + source.text).join('\n\n');
@@ -16,7 +17,7 @@ async function recoverMetadata(textProvider, {question, answer, sources, signal}
   try { return JSON.parse(result.trim().replace(/^```(?:json)?\s*/, '').replace(/\s*```$/, '')); } catch { return null; }
 }
 
-export function createConversationService({store, textProvider, retrievalProvider, visionProvider=null, diagnostics, maxConcurrent = 4}) {
+export function createConversationService({store, textProvider, retrievalProvider, visionProvider=null, annotationProvider=null, diagnostics, maxConcurrent = 4}) {
   const active = new Map();
   const evidenceChecks = new Map();
   const log = (type, payload) => { try { diagnostics?.record(type, payload); } catch { /* Optional sink isolation. */ } };
@@ -99,6 +100,12 @@ export function createConversationService({store, textProvider, retrievalProvide
           const text = source.text.slice(0, budget); budget -= text.length;
           return [{...source, text}];
         });
+        if(imageAnalysis){
+          if(annotationProvider)await emit('notice',{code:'LOCATING_IMAGE_RISKS',userMessage:'正在结合原文复核风险并定位标注位置。'},run.id);
+          const annotation=await annotateImage({provider:annotationProvider,analysis:imageAnalysis,question:run.manifest.question,runId:run.id,sources,signal:controller.signal,isCurrent:()=>store.getRun(owner,run.id).status==='running'});
+          imageAnalysis={...imageAnalysis,annotation,...(annotation.findings.length?{findings:annotation.findings}: {})};
+          log('image.annotation',{runId:run.id,imageVersion:imageAnalysis.image.version,status:annotation.status,findings:annotation.findings.length,regions:annotation.regions.length,issues:annotation.issues});
+        }
         if(imageAnalysis && retrievalStatus!=='unavailable')await emit('notice',{code:'GENERATING_IMAGE_ANSWER',userMessage:'正在结合图片观察与检索结果回答。'},run.id);
         const filter = createAnswerFilter();
         for await (const chunk of textProvider.stream({messages: buildMessages(run.manifest, sources, retrievalStatus, imageAnalysis), signal: controller.signal})) {

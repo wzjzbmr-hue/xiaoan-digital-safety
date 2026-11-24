@@ -1,0 +1,140 @@
+{
+  "version": "S4-annotation-integration-20261124",
+  "recordedAt": "2026-11-24T04:37:58.257Z",
+  "baseCommit": "f664740",
+  "branch": "feature/demo-starters-image-case",
+  "scope": "specified PNG only; not full S4",
+  "preliminary": {
+    "diagnosticRequests": 3,
+    "notFinalEvidence": true,
+    "findings": [
+      "incremental UI annotation update omitted",
+      "combined judgment and positioning generated displaced boxes",
+      "footwear and equipment identity overclaim"
+    ],
+    "corrections": [
+      "patch annotation region on answer_done",
+      "separate semantic review and coordinate calls",
+      "local conditional claim guards"
+    ]
+  },
+  "final": {
+    "deployment": {
+      "matchedRuntimeFiles": 11,
+      "annotationsEnabled": true,
+      "port": 4391,
+      "productionChanged": false,
+      "latestFinalSamples": [
+        {
+          "status": "completed",
+          "createdAt": "2026-11-24T04:25:29.525Z",
+          "elapsedMs": 60282,
+          "annotationStatus": "located",
+          "findings": 8,
+          "regions": 5,
+          "issues": []
+        },
+        {
+          "status": "completed",
+          "createdAt": "2026-11-24T04:24:46.700Z",
+          "elapsedMs": 50300,
+          "annotationStatus": "located",
+          "findings": 6,
+          "regions": 5,
+          "issues": []
+        }
+      ]
+    },
+    "liveHttp": {
+      "recordedAt": "2026-11-24T04:25:14.110Z",
+      "kind": "real Ali/Bailian same-request HTTP",
+      "status": "completed",
+      "elapsedMs": 50828,
+      "annotationStatus": "located",
+      "findings": 6,
+      "regions": 5,
+      "issues": [],
+      "sourceCount": 4,
+      "verifiedSources": 4,
+      "suggestions": 3,
+      "historyExactSnapshot": true,
+      "sameKeyRecovery": true,
+      "professionalAccuracyCertified": false
+    },
+    "browser": {
+      "mechanism": "CUA actual candidate UI",
+      "checks": [
+        {
+          "name": "Homepage case submits original PNG and question to real same-request chain",
+          "result": "passed"
+        },
+        {
+          "name": "Real locating progress is shown",
+          "result": "passed"
+        },
+        {
+          "name": "Annotation appears on answer_done without refreshing",
+          "result": "passed"
+        },
+        {
+          "name": "Five current bound regions share the original SVG viewBox",
+          "result": "passed"
+        },
+        {
+          "name": "Every displayed frame is red with computed opacity 0.58",
+          "result": "passed"
+        },
+        {
+          "name": "Short behavior captions retain conditional asterisks",
+          "result": "passed"
+        },
+        {
+          "name": "Large-image drawer opens and closes",
+          "result": "passed"
+        },
+        {
+          "name": "Per-finding explanation expands with missing conditions",
+          "result": "passed"
+        },
+        {
+          "name": "Refresh restores same annotation run and five regions",
+          "result": "passed"
+        },
+        {
+          "name": "Existing citation opens with chapter location and 16 matched highlight marks",
+          "result": "passed"
+        },
+        {
+          "name": "Three dynamic suggestions remain available in the same conversation",
+          "result": "passed"
+        }
+      ],
+      "passed": 11,
+      "failed": 0,
+      "responsive": "No certified mobile/device test",
+      "screenshot": "private local var/annotation-review/final-annotated.jpg"
+    },
+    "models": {
+      "runtime": "Mermaid 11.15.0",
+      "passed": 6,
+      "failed": 0,
+      "ids": [
+        "S1-C01",
+        "S1-I01",
+        "S1-Q01",
+        "S1-S01",
+        "S4-S01",
+        "S1-E01"
+      ],
+      "definitionsSha256": "5f18c34d0041f3f78a3ebc2670fd5f49c4616b2ce2e2f24c41b8413916df3e1a"
+    }
+  },
+  "limits": [
+    "Two final live samples do not certify recall, IoU, regulatory applicability or SLA",
+    "Observed whole-run durations 50.3s and 60.282s; optimization still needed",
+    "Failure/timeout/disabled/cancel scenarios exercised with synthetic providers",
+    "No arbitrary uploads, human editing, production merge or RAG rebuild",
+    "Old completed answers without coordinates are not automatically regenerated"
+  ],
+  "userAcceptance": "pending"
+}

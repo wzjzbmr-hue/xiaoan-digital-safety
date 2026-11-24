@@ -12,7 +12,7 @@
   },
   "sourceSnapshot": {
     "algorithm": "sha256",
-    "digest": "fd8701fd980eb6817013e986d2c97556db23447441c90b506e0faf92cbb4a22a",
+    "digest": "b1527a67ee2830af2a302c247bda18270b12eb7b08d5a9fa18976d7046526ae4",
     "files": [
       {
         "path": "app/answer-format.mjs",
@@ -21,13 +21,23 @@
       },
       {
         "path": "app/app.css",
-        "bytes": 7869,
-        "sha256": "423c13156c18371b2ff0f1cb9c65877425bfc8378d7e0eca9ba68364af81c47e"
+        "bytes": 9857,
+        "sha256": "608e5d4ace750b50da8e5c561864b7e68589a4c02f7d1293c388037d83a3635b"
       },
       {
         "path": "app/app.mjs",
-        "bytes": 46481,
-        "sha256": "c1e0617eaca883aa27fcbb03426b858254c908d334b4a2ee4ad23d6ae12ce556"
+        "bytes": 46973,
+        "sha256": "9771f3ae54969406989a305c60d4ed987bf3d12c7c5fa662ec6906788eef090f"
+      },
+      {
+        "path": "app/image-overlay.mjs",
+        "bytes": 5309,
+        "sha256": "a809aa265c16f70fabfe1991276a949784f27009f7987d64ae5ab4efe7bcd130"
+      },
+      {
+        "path": "app/image-result.mjs",
+        "bytes": 1596,
+        "sha256": "86214f23e192d17389541d05ea089b2d1f2bd03373eb2a6a7eda41e39eeed3f7"
       },
       {
         "path": "app/index.html",
@@ -50,9 +60,14 @@
         "sha256": "f45241f0cc0da469547c42ef4eb2f230acb2b0be2eee8a893506aafcdd39d004"
       },
       {
+        "path": "src/server/annotation-provider.mjs",
+        "bytes": 3789,
+        "sha256": "7921783d8d360927e3b52ee8a6d6acf3759eeaae125ae558ccaf5f5cf16e77de"
+      },
+      {
         "path": "src/server/answer-stream.mjs",
-        "bytes": 5894,
-        "sha256": "f3dc34606a8257e75061c6a4f5d1791abf0ab3f5bfd4716bb44b52c118339c8d"
+        "bytes": 6201,
+        "sha256": "20e7d16a52aa89e2db61447f82df2b36f327f37e6a4bf2717e09f3dcd62e7a6d"
       },
       {
         "path": "src/server/contracts.mjs",
@@ -61,8 +76,8 @@
       },
       {
         "path": "src/server/conversation-service.mjs",
-        "bytes": 15044,
-        "sha256": "cc3374c1d5297c1d09043a00b99e8f33d37c892e2f3f876c8c0e1898558e4b3a"
+        "bytes": 15892,
+        "sha256": "67977149f326231543c8bb96f6f3fb687f2e0bf5230efbc35509cc37e511b941"
       },
       {
         "path": "src/server/diagnostics.mjs",
@@ -76,13 +91,18 @@
       },
       {
         "path": "src/server/http.mjs",
-        "bytes": 12500,
-        "sha256": "9ff4065167fef977cc24226e2e2166344dee806b83f24f5a9aa92881cf66a36b"
+        "bytes": 13404,
+        "sha256": "ed99b33fe9b14f8a021e31cd466d3d759f1f8fcb1f2ba1323e43f262b0c4f82d"
       },
       {
         "path": "src/server/image-analysis.mjs",
         "bytes": 1822,
         "sha256": "0b5f03a8adbf016f600e0bf490bded0c10270ab28ec8a9de5ac8b1e9fa9cea88"
+      },
+      {
+        "path": "src/server/image-annotation.mjs",
+        "bytes": 5750,
+        "sha256": "c3adbc7534a4e39845874ebf9d1fa039fc136b9c7244c72116c00ee6e6e65f82"
       },
       {
         "path": "src/server/providers.mjs",
@@ -100,20 +120,50 @@
         "sha256": "3db0907c8806c54e2c4572a6b44839e09a185d196664784117fd34a9162c2203"
       },
       {
+        "path": "src/shared/image-geometry.mjs",
+        "bytes": 1628,
+        "sha256": "2d48692c0e8a04d13619d27865565dc37930e54b44b0fa802be1ab82bbe15935"
+      },
+      {
+        "path": "src/shared/image-priority.mjs",
+        "bytes": 2281,
+        "sha256": "2080f38cdf4a044d2ebb314840f007ffe3d7bc85e227bdc2c75de6f5412ee1bc"
+      },
+      {
         "path": "tools/backend-models.mjs",
-        "bytes": 32687,
-        "sha256": "55bccc024b14d2ead3e8e3ed7c53e309e0899f355fbd82f9c7cf16035e6feb6b"
+        "bytes": 35404,
+        "sha256": "447ba2b4417e9ba8375f0d282956263ec5fa22b9b3a4db5585883d32bb67035b"
       }
     ]
   },
   "modules": [
     {
       "file": "src/shared/demo-cases.mjs",
-      "responsibility": "仅预置问题/三建议与原图元数据，不含任何回答"
+      "responsibility": "仅预置问题与原图元数据，不含任何回答或固定建议"
     },
     {
       "file": "src/server/image-analysis.mjs",
       "responsibility": "M07最小图片观察边界：校验原图版本、调用视觉端口、绑定findingId与未知；无可靠框不画框"
+    },
+    {
+      "file": "src/server/image-annotation.mjs",
+      "responsibility": "M07可关闭的同轮风险复核/定位：绑定图片版本与run，校验原文span和坐标，40秒保护，失败保留原观察"
+    },
+    {
+      "file": "src/server/annotation-provider.mjs",
+      "responsibility": "仅当前Qwen review协议；独立地址/模型/私有鉴权，不进入会话或页面"
+    },
+    {
+      "file": "src/shared/image-priority.mjs",
+      "responsibility": "按同一引用记录的正式级别优先，再按依据中的风险后果；最多五个可定位发现，不把确定性当等级"
+    },
+    {
+      "file": "app/image-result.mjs",
+      "responsibility": "同轮绑定验证、标注图/说明/大图及失败反馈；旧历史不补造坐标"
+    },
+    {
+      "file": "app/image-overlay.mjs",
+      "responsibility": "原图与框共用SVG坐标变换；红色半透明框与短行为标签"
     },
     {
       "file": "app/answer-format.mjs",
@@ -160,17 +210,17 @@
     "http": {
       "path": "src/server/http.mjs",
       "symbol": "createApplication",
-      "line": 52
+      "line": 56
     },
     "owner": {
       "path": "src/server/http.mjs",
       "symbol": "owner cookie boundary",
-      "line": 91
+      "line": 97
     },
     "service": {
       "path": "src/server/conversation-service.mjs",
       "symbol": "createConversationService",
-      "line": 19
+      "line": 20
     },
     "store": {
       "path": "src/server/store.mjs",
@@ -210,7 +260,7 @@
     "recovery": {
       "path": "app/app.mjs",
       "symbol": "recover",
-      "line": 635
+      "line": 639
     }
   },
   "routes": [
@@ -223,7 +273,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 52
+        "line": 56
       }
     },
     {
@@ -235,7 +285,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 52
+        "line": 56
       }
     },
     {
@@ -247,7 +297,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 52
+        "line": 56
       }
     },
     {
@@ -259,7 +309,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 52
+        "line": 56
       }
     },
     {
@@ -271,7 +321,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 52
+        "line": 56
       }
     },
     {
@@ -283,7 +333,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 52
+        "line": 56
       }
     },
     {
@@ -295,7 +345,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 52
+        "line": 56
       }
     },
     {
@@ -307,7 +357,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 52
+        "line": 56
       }
     },
     {
@@ -319,7 +369,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 52
+        "line": 56
       }
     },
     {
@@ -331,7 +381,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 52
+        "line": 56
       }
     },
     {
@@ -343,7 +393,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 52
+        "line": 56
       }
     },
     {
@@ -355,7 +405,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 52
+        "line": 56
       }
     },
     {
@@ -367,7 +417,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 52
+        "line": 56
       }
     }
   ],
@@ -631,7 +681,7 @@
             "primaryKeyOrder": 0,
             "defaultSql": "'null'",
             "databaseEnum": null,
-            "description": "上传/知识库/模型来源、检索状态与未联网声明；图片轮还保存同图版本的观察/未知/findingId及bbox=null"
+            "description": "上传/知识库/模型来源、检索状态与未联网声明；图片轮还保存同图版本观察/未知/findingId及可选annotation快照（坐标、条件、原文span关联、排序）"
           },
           {
             "position": 10,
@@ -1022,22 +1072,27 @@
     "S1-C01": {
       "title": "实际组件依赖（逻辑职责）",
       "kind": "flowchart",
-      "source": "flowchart LR\n  APP[\"正式UI 问题目录无答案\"] --> HTTP[\"HTTP校验与能力装配\"]\n  HTTP --> SERVICE[\"M02当前请求编排\"]\n  SERVICE --> STORE[\"M08 Store与SQLite\"]\n  SERVICE --> DOC[\"M03资料 依据 上下文\"]\n  SERVICE --> IMAGE[\"M07版本化图片观察\"]\n  SERVICE --> PROVIDER[\"文本 检索 视觉适配器\"]\n  IMAGE --> PROVIDER\n  SERVICE --> LOG[\"M08旁路诊断日志\"]"
+      "source": "flowchart LR\n  APP[\"正式UI 问题目录无答案\"] --> HTTP[\"HTTP校验与能力装配\"]\n  HTTP --> SERVICE[\"M02当前请求编排\"]\n  SERVICE --> STORE[\"M08 Store与SQLite\"]\n  SERVICE --> DOC[\"M03资料 依据 上下文\"]\n  SERVICE --> IMAGE[\"M07版本化图片观察\"]\n  IMAGE --> GROUND[\"可替换review及locate适配器\"]\n  SERVICE --> PROVIDER[\"文本 检索 视觉适配器\"]\n  IMAGE --> PROVIDER\n  SERVICE --> LOG[\"M08旁路诊断日志\"]"
     },
     "S1-I01": {
       "title": "指定图片案例活动流程（当前请求内）",
       "kind": "flowchart",
-      "source": "flowchart TD\n  A[\"点击案例 新会话 原图与问题\"] --> B[\"校验案例版本 冻结Manifest\"]\n  B --> C[\"真实视觉观察\"]\n  C --> D[\"相关规程检索\"]\n  D --> E[\"条件化回答与逐字依据核验\"]\n  E --> F[\"完成 原图与引用留在会话\"]\n  B --> X[\"明确失败 保留原输入\"]\n  C --> X\n  E --> X\n  C --> Z[\"停止 撤销run有效性\"]\n  D --> Z\n  E --> Z"
+      "source": "flowchart TD\n  A[\"点击案例 新会话 原图与问题\"] --> B[\"校验案例版本 冻结Manifest\"]\n  B --> C[\"真实视觉观察\"]\n  C --> D[\"相关规程检索\"]\n  D --> G{\"启用可选定位\"}\n  G -->|是| H[\"依据复核 定位 排序 最多五框\"]\n  G -->|否| E[\"条件化回答与逐字依据核验\"]\n  H -->|成功 使用同一发现| E\n  H -->|失败或40秒超时 保留观察| E\n  E --> F[\"完成 当前消息出图 原图引用持久化\"]\n  B --> X[\"明确失败 保留原输入\"]\n  C --> X\n  E --> X\n  C --> Z[\"停止 撤销run有效性\"]\n  D --> Z\n  H --> Z\n  E --> Z"
     },
     "S1-Q01": {
       "title": "实际当前轮交互及取消",
       "kind": "sequenceDiagram",
-      "source": "sequenceDiagram\n  participant UI as 正式文字UI\n  participant HTTP as HTTP\n  participant SVC as 编排\n  participant DB as Store与SQLite\n  participant P as 文本 检索 视觉适配器\n  participant IMG as M07图片观察\n  UI->>HTTP: POST turns(question,key,retryRunId?,imageCaseId?)\n  HTTP->>SVC: answer(owner,conversation,input)\n  SVC->>DB: acceptRun冻结输入或复用已有受理\n  DB-->>SVC: run与消息及cancelledRunId\n  SVC-->>HTTP: accepted\n  HTTP-->>UI: SSE accepted\n  opt 本次新受理且未取消\n    opt manifest包含图片\n      SVC->>IMG: 原图片版本 问题 signal\n      IMG->>P: inspect原图字节\n      P-->>IMG: 可见观察与不确定项\n      IMG-->>SVC: 同版本findingId 无可靠框则null\n    end\n    SVC->>P: 可选检索及当前轮生成\n    P-->>SVC: 真实文本增量与协议完成\n    opt 附属信息缺失或引用未匹配\n      SVC->>P: 最多一次同轮附属核验补取\n      Note over SVC,P: 12秒保护上限，失败保留有效正文\n    end\n    SVC->>DB: 匹配running才追加或完成\n    SVC-->>HTTP: delta及answer_done\n    HTTP-->>UI: 当前消息增量与来源\n    SVC->>DB: 独立保存建议或建议失败\n  end\n  SVC-->>HTTP: done(权威status)\n  HTTP-->>UI: 结束本次请求\n  Note over UI,DB: 停止或断流由应用取消；新受理撤销旧run有效性，不等上游清理\n  Note over UI,HTTP: 未确认时查原键和run一次；不循环轮询ready或确认播报"
+      "source": "sequenceDiagram\n  participant UI as 正式文字UI\n  participant HTTP as HTTP\n  participant SVC as 编排\n  participant DB as Store与SQLite\n  participant P as 文本 检索 视觉适配器\n  participant IMG as M07图片观察\n  participant G as 可选review适配器\n  UI->>HTTP: POST turns(question,key,retryRunId?,imageCaseId?)\n  HTTP->>SVC: answer(owner,conversation,input)\n  SVC->>DB: acceptRun冻结输入或复用已有受理\n  DB-->>SVC: run与消息及cancelledRunId\n  SVC-->>HTTP: accepted\n  HTTP-->>UI: SSE accepted\n  opt 本次新受理且未取消\n    opt manifest包含图片\n      SVC->>IMG: 原图片版本 问题 signal\n      IMG->>P: inspect原图字节\n      P-->>IMG: 可见观察与不确定项\n      IMG-->>SVC: 同版本findingId 无可靠框则null\n    end\n    SVC->>P: 可选检索\n    opt 有图片且启用定位\n      SVC->>G: review原图 当前依据span 观察 question signal\n      G-->>SVC: 发现 条件 依据ID\n      SVC->>G: locate原图 最多五个物理目标 signal\n      G-->>SVC: 归一化xyxy或null\n      Note over SVC,G: 40秒保护和run有效性检查；失败保留原观察；取消丢弃迟到结果\n    end\n    SVC->>P: 使用同一发现生成当前回答\n    P-->>SVC: 真实文本增量与协议完成\n    opt 附属信息缺失或引用未匹配\n      SVC->>P: 最多一次同轮附属核验补取\n      Note over SVC,P: 12秒保护上限，失败保留有效正文\n    end\n    SVC->>DB: 匹配running才追加或完成\n    SVC-->>HTTP: delta及answer_done\n    HTTP-->>UI: 当前消息增量 来源 provenance.annotation\n    Note over UI,DB: answer_done直接更新标注区域；历史读取同轮快照不再调用定位\n    SVC->>DB: 独立保存建议或建议失败\n  end\n  SVC-->>HTTP: done(权威status)\n  HTTP-->>UI: 结束本次请求\n  Note over UI,DB: 停止或断流由应用取消；新受理撤销旧run有效性，不等上游清理\n  Note over UI,HTTP: 未确认时查原键和run一次；不循环轮询ready或确认播报"
     },
     "S1-S01": {
       "title": "实际生成状态",
       "kind": "stateDiagram-v2",
       "source": "stateDiagram-v2\n  direction LR\n  [*] --> running: acceptRun新受理\n  running: running 生成中\n  running --> completed: completeAnswer保存正文与来源\n  running --> failed: 明确失败或启动恢复server_restarted\n  running --> cancelled: 停止或新run取代或传输断开\n  completed: completed 已完成\n  completed --> [*]\n  failed --> [*]\n  cancelled --> [*]"
+    },
+    "S4-S01": {
+      "title": "同轮可选标注状态与用户反馈",
+      "kind": "stateDiagram-v2",
+      "source": "stateDiagram-v2\n  [*] --> disabled: 未启用或未装配\n  [*] --> reviewing: 有图且已装配\n  reviewing --> located: 有有效坐标且run仍有效\n  reviewing --> no_regions: 复核成功但无可靠位置\n  reviewing --> unavailable: 协议故障或40秒超时\n  reviewing --> discarded: 取消或旧run失效\n  located --> [*]: 当前answer_done带图 持久化快照\n  no_regions --> [*]: 保留文字与原图 说明未定位\n  unavailable --> [*]: 保留原观察和文字 说明未定位\n  disabled --> [*]: 保持原问答\n  discarded --> [*]: 不保存标注 不补发旧答案"
     },
     "S1-E01": {
       "title": "实际四表ER（只画DDL外键）",
@@ -1203,6 +1258,32 @@
     },
     {
       "requirements": [
+        "R04",
+        "R09",
+        "R11",
+        "R16"
+      ],
+      "tests": [
+        "T07",
+        "T21"
+      ],
+      "acceptance": [
+        "A06"
+      ],
+      "code": [
+        "src/server/image-annotation.mjs",
+        "src/server/annotation-provider.mjs",
+        "src/shared/image-priority.mjs",
+        "app/image-result.mjs"
+      ],
+      "testFiles": [
+        "tests/image-annotation.test.mjs"
+      ],
+      "stage": "S1+S4限定案例",
+      "meaning": "相关范围映射，非整项已通过；T22完整运维与其他阶段变体仍另行验收"
+    },
+    {
+      "requirements": [
         "R16"
       ],
       "tests": [
@@ -1236,7 +1317,6 @@
       "avatar",
       "TTS",
       "BI",
-      "vision",
       "web search",
       "voiceprint"
     ],

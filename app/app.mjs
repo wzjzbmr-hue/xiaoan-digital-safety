@@ -1,5 +1,6 @@
 import {renderEvidence} from './source-reader.mjs';
 import {renderAnswer} from './answer-format.mjs';
+import {renderImageResult} from './image-result.mjs';
 import {STARTERS, IMAGE_CASE, imageCaseUrl} from './demo-cases.mjs';
 // S1: server-owned conversations and same-origin streaming. No media or example answers.
 const app=document.querySelector('#app'),picker=document.querySelector('#file-input'),toast=document.querySelector('#toast');
@@ -356,6 +357,7 @@ function messageParts(m) {
   const failed=['failed','cancelled','stopped'].includes(m.status);
   return {
     sources:sourceList(m),
+    annotation:m.status==='completed'?renderImageResult(m):'',
     footer:`<span class="app-message-status status-${e(m.status)}">${e(messageStatus(m))}</span>
 <span class="message-tools">${failed&&m.runId?`<button class="text-button" type="button" data-action="retry" data-run="${e(m.runId)}" data-message="${e(m.id)}">${icons.retry}重试原问题</button>`:''}${m.text?`<button class="icon-button" type="button" data-action="copy" data-message="${e(m.id)}" title="复制回答" aria-label="复制回答">${icons.copy}</button>`:''}</span>`,
     suggestions:m.suggestions?.length?`<div class="suggestions">
@@ -369,7 +371,7 @@ function renderMessage(m) {
   const mine=m.role==='user',p=mine? {}:messageParts(m);
   return `<article class="message ${mine?'message-user':'message-assistant'}" data-message-id="${e(m.id)}">
 <div class="message-heading">${mine?'我':`<span class="assistant-mark">${icons.layers}</span>小安`}</div>
-<div class="message-content">${mine&&m.attachments?.length?`<div class="message-attachments">${m.attachments.map(a=>a.kind==='image'?`<button type="button" class="app-message-image" data-action="image-details" data-message="${e(m.id)}" data-id="${e(a.id)}" aria-label="查看本轮图片${e(a.name)}"><img src="${e(a.url)}" alt="本轮识别图片${e(a.name)}"><span>${e(a.name)} · 查看大图</span></button>`:`<span class="message-file">${icons.file}<span>${e(a.name)}</span></span>`).join('')}</div>`:''}<div class="message-body" data-message-body>${!mine&&m.status==='completed'?renderAnswer(m.text||''):e(m.text||'')}</div>${mine?'':`<div data-sources>${p.sources}</div>
+<div class="message-content">${mine&&m.attachments?.length?`<div class="message-attachments">${m.attachments.map(a=>a.kind==='image'?`<button type="button" class="app-message-image" data-action="image-details" data-message="${e(m.id)}" data-id="${e(a.id)}" aria-label="查看本轮图片${e(a.name)}"><img src="${e(a.url)}" alt="本轮识别图片${e(a.name)}"><span>${e(a.name)} · 查看大图</span></button>`:`<span class="message-file">${icons.file}<span>${e(a.name)}</span></span>`).join('')}</div>`:''}<div class="message-body" data-message-body>${!mine&&m.status==='completed'?renderAnswer(m.text||''):e(m.text||'')}</div>${mine?'':`<div data-annotation>${p.annotation}</div><div data-sources>${p.sources}</div>
 <div class="message-footer" data-footer>${p.footer}</div>
 <div data-suggestions>${p.suggestions}</div>`}</div>
 </article>`;
@@ -462,6 +464,8 @@ function overlay() {
 <summary>展开所在完整父片段</summary>
 <div class="evidence-text">${renderEvidence(s.parentText,s)}</div>
 </details>`:''}`;
+  }else if(o.type==='annotation') {
+    title='本轮风险标注';content=renderImageResult(o.message,{large:true});
   }else if(o.type==='image') {
     title='现场图片';
     content=`<figure class="app-image-view"><img src="${e(o.image.url)}" alt="${e(o.image.name)}"><figcaption>${e(o.image.name)} · 本轮使用的原图片</figcaption></figure>`;
@@ -500,7 +504,7 @@ function render() {
     const m=current()?.messages.find(x=>x.id===node.dataset.messageId);
     if(m?.role==='assistant') {
       const p=messageParts(m);
-      for(const key of ['sources','footer','suggestions'])node.querySelector('[data-'+key+']').dataset.signature=p[key];
+      for(const key of ['annotation','sources','footer','suggestions'])node.querySelector('[data-'+key+']').dataset.signature=p[key];
     }
   }
   const input=document.getElementById('composer');
@@ -564,7 +568,7 @@ function syncMessages(id) {
       }
       if(m.role!=='user') {
         const p=messageParts(m);
-        for(const key of ['sources','footer','suggestions']) {
+        for(const key of ['annotation','sources','footer','suggestions']) {
           const part=node.querySelector('[data-'+key+']');
           if(part.dataset.signature!==p[key]) {
             part.innerHTML=p[key];
@@ -916,6 +920,7 @@ const actions= {
   'future-bi':()=>info('BI看板尚未接入','看板暂不可用。你仍可继续文字问答与文档分析，资料和当前问答会保留。'),
   'start-case':n=>runCase(n.dataset.id),
   'image-case':()=>runCase(IMAGE_CASE.id),
+  'annotation-details':n=>{const message=current()?.messages.find(m=>m.id===n.dataset.message);if(message){returnFocus={...n.dataset};state.overlay={type:'annotation',message};render();}},
   'image-details':n=>{
     const image=current()?.messages.find(m=>m.id===n.dataset.message)?.attachments?.find(a=>a.kind==='image'&&a.id===n.dataset.id);
     if(image){returnFocus={...n.dataset};state.overlay={type:'image',image};render();}

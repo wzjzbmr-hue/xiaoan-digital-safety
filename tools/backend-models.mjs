@@ -53,7 +53,7 @@ const fieldDescriptions = {
   conversations: {id:'会话ID', owner_id:'浏览器持有的owner cookie身份；不是账号', title:'首个问题形成的会话标题', draft:'服务端保存的文字草稿', active_run_id:'应用维护的当前活动run逻辑引用；未声明数据库外键', created_at:'创建时间', updated_at:'最近存储更新时间'},
   resources: {id:'资源ID', version:'不可变资料版本；HTTP上传使用正文SHA-256', conversation_id:'资料发起会话', name:'资料显示名', text:'持久化文本正文；不随普通会话API全量返回', hash:'正文SHA-256', state:'资料可用状态，受store校验而非数据库CHECK约束', active:'后续新轮是否选用；解绑不删除历史正文', created_at:'创建时间'},
   runs: {id:'全局run ID', conversation_id:'所属会话', idempotency_key:'同会话请求幂等键', request_digest:'question、retryRunId及显式选择的图片ID/版本的请求意图摘要，不是完整Manifest摘要', retry_run_id:'显式重试的原run逻辑引用；未声明数据库外键', manifest_json:'受理时冻结的问题、资料正文及版本、历史消息、可选图片ID/版本/URL；不保存Base64', status:'生成权威状态；accepted是事件，当前未独立持久为状态', seq:'该run持久化变更序号；不同于每HTTP连接的SSE序号', error_json:'失败的安全错误码和用户信息', created_at:'受理时间', updated_at:'最近run变更时间'},
-  messages: {id:'消息ID', conversation_id:'所属会话', run_id:'关联run', role:'user或assistant', text:'问题或当前有效回答正文', status:'消息呈现状态；与run状态分开，取消呈现为stopped', sources_json:'本轮实际采用来源和原文核验信息', suggestions_json:'本轮建议问题数组', suggestions_status:'建议独立状态，不反写生成终态', provenance_json:'上传/知识库/模型来源、检索状态与未联网声明；图片轮还保存同图版本的观察/未知/findingId及bbox=null', attachments_json:'本轮文本资料及图片元数据快照；图片kind=image、id/version/url，不含图像字节或资料全文', error_json:'消息的安全失败信息', created_at:'创建时间'},
+  messages: {id:'消息ID', conversation_id:'所属会话', run_id:'关联run', role:'user或assistant', text:'问题或当前有效回答正文', status:'消息呈现状态；与run状态分开，取消呈现为stopped', sources_json:'本轮实际采用来源和原文核验信息', suggestions_json:'本轮建议问题数组', suggestions_status:'建议独立状态，不反写生成终态', provenance_json:'上传/知识库/模型来源、检索状态与未联网声明；图片轮还保存同图版本观察/未知/findingId及可选annotation快照（坐标、条件、原文span关联、排序）', attachments_json:'本轮文本资料及图片元数据快照；图片kind=image、id/version/url，不含图像字节或资料全文', error_json:'消息的安全失败信息', created_at:'创建时间'},
 };
 const quoteIdentifier = value => '"' + String(value).replaceAll('"', '""') + '"';
 const enumValues = expression => [...expression.matchAll(/'((?:[^']|'')*)'|(-?\d+(?:\.\d+)?)/g)].map(match => match[1] === undefined ? Number(match[2]) : match[1].replaceAll("''", "'"));
@@ -93,8 +93,13 @@ const routes = [
   ['POST','/api/runs/:id/cancel','客户端发送{}；服务端不读取正文','{run}','run所属会话owner；仅running可取消'],
 ].map(([method,url,request,response,permission]) => ({method,path:url,request,response,permission,source:refs.http}));
 const modules = [
-  ['src/shared/demo-cases.mjs','仅预置问题/三建议与原图元数据，不含任何回答'],
+  ['src/shared/demo-cases.mjs','仅预置问题与原图元数据，不含任何回答或固定建议'],
   ['src/server/image-analysis.mjs','M07最小图片观察边界：校验原图版本、调用视觉端口、绑定findingId与未知；无可靠框不画框'],
+  ['src/server/image-annotation.mjs','M07可关闭的同轮风险复核/定位：绑定图片版本与run，校验原文span和坐标，40秒保护，失败保留原观察'],
+  ['src/server/annotation-provider.mjs','仅当前Qwen review协议；独立地址/模型/私有鉴权，不进入会话或页面'],
+  ['src/shared/image-priority.mjs','按同一引用记录的正式级别优先，再按依据中的风险后果；最多五个可定位发现，不把确定性当等级'],
+  ['app/image-result.mjs','同轮绑定验证、标注图/说明/大图及失败反馈；旧历史不补造坐标'],
+  ['app/image-overlay.mjs','原图与框共用SVG坐标变换；红色半透明框与短行为标签'],
   ['app/answer-format.mjs','已完成回答的安全加粗/标题及同一表格阅读排版；流中仍按Text节点增量'],
   ['app/source-reader.mjs','安全原文阅读：保留来源字符偏移的表格排版与逐字高亮'],
   ['app/app.mjs','正式文字入口：会话/草稿/上传/当前消息、来源阅读、停止与一次恢复核对'],
@@ -113,6 +118,7 @@ const models = {
   SERVICE --> STORE["M08 Store与SQLite"]
   SERVICE --> DOC["M03资料 依据 上下文"]
   SERVICE --> IMAGE["M07版本化图片观察"]
+  IMAGE --> GROUND["可替换review及locate适配器"]
   SERVICE --> PROVIDER["文本 检索 视觉适配器"]
   IMAGE --> PROVIDER
   SERVICE --> LOG["M08旁路诊断日志"]`},
@@ -120,13 +126,18 @@ const models = {
   A["点击案例 新会话 原图与问题"] --> B["校验案例版本 冻结Manifest"]
   B --> C["真实视觉观察"]
   C --> D["相关规程检索"]
-  D --> E["条件化回答与逐字依据核验"]
-  E --> F["完成 原图与引用留在会话"]
+  D --> G{"启用可选定位"}
+  G -->|是| H["依据复核 定位 排序 最多五框"]
+  G -->|否| E["条件化回答与逐字依据核验"]
+  H -->|成功 使用同一发现| E
+  H -->|失败或40秒超时 保留观察| E
+  E --> F["完成 当前消息出图 原图引用持久化"]
   B --> X["明确失败 保留原输入"]
   C --> X
   E --> X
   C --> Z["停止 撤销run有效性"]
   D --> Z
+  H --> Z
   E --> Z`},
   'S1-Q01': {title:'实际当前轮交互及取消', kind:'sequenceDiagram', source: `sequenceDiagram
   participant UI as 正式文字UI
@@ -135,6 +146,7 @@ const models = {
   participant DB as Store与SQLite
   participant P as 文本 检索 视觉适配器
   participant IMG as M07图片观察
+  participant G as 可选review适配器
   UI->>HTTP: POST turns(question,key,retryRunId?,imageCaseId?)
   HTTP->>SVC: answer(owner,conversation,input)
   SVC->>DB: acceptRun冻结输入或复用已有受理
@@ -148,7 +160,15 @@ const models = {
       P-->>IMG: 可见观察与不确定项
       IMG-->>SVC: 同版本findingId 无可靠框则null
     end
-    SVC->>P: 可选检索及当前轮生成
+    SVC->>P: 可选检索
+    opt 有图片且启用定位
+      SVC->>G: review原图 当前依据span 观察 question signal
+      G-->>SVC: 发现 条件 依据ID
+      SVC->>G: locate原图 最多五个物理目标 signal
+      G-->>SVC: 归一化xyxy或null
+      Note over SVC,G: 40秒保护和run有效性检查；失败保留原观察；取消丢弃迟到结果
+    end
+    SVC->>P: 使用同一发现生成当前回答
     P-->>SVC: 真实文本增量与协议完成
     opt 附属信息缺失或引用未匹配
       SVC->>P: 最多一次同轮附属核验补取
@@ -156,7 +176,8 @@ const models = {
     end
     SVC->>DB: 匹配running才追加或完成
     SVC-->>HTTP: delta及answer_done
-    HTTP-->>UI: 当前消息增量与来源
+    HTTP-->>UI: 当前消息增量 来源 provenance.annotation
+    Note over UI,DB: answer_done直接更新标注区域；历史读取同轮快照不再调用定位
     SVC->>DB: 独立保存建议或建议失败
   end
   SVC-->>HTTP: done(权威status)
@@ -175,6 +196,18 @@ const models = {
   failed --> [*]
   cancelled --> [*]`},
 };
+models['S4-S01']={title:'同轮可选标注状态与用户反馈',kind:'stateDiagram-v2',source:`stateDiagram-v2
+  [*] --> disabled: 未启用或未装配
+  [*] --> reviewing: 有图且已装配
+  reviewing --> located: 有有效坐标且run仍有效
+  reviewing --> no_regions: 复核成功但无可靠位置
+  reviewing --> unavailable: 协议故障或40秒超时
+  reviewing --> discarded: 取消或旧run失效
+  located --> [*]: 当前answer_done带图 持久化快照
+  no_regions --> [*]: 保留文字与原图 说明未定位
+  unavailable --> [*]: 保留原观察和文字 说明未定位
+  disabled --> [*]: 保持原问答
+  discarded --> [*]: 不保存标注 不补发旧答案`};
 const er = ['erDiagram'];
 for (const item of schema.tables) {
   er.push('  ' + item.name + ' {');
@@ -194,6 +227,7 @@ const traceability = [
   {requirements:['R09'],tests:['T07'],acceptance:['A06'],code:['src/server/store.mjs','src/server/conversation-service.mjs'],testFiles:['tests/store.test.mjs','tests/backend.test.mjs']},
   {requirements:['R15'],tests:['T23'],acceptance:['A11'],code:['src/server/diagnostics.mjs'],testFiles:['tests/backend.test.mjs']},
   {requirements:['R03','R11'],tests:['T21'],acceptance:['A03'],code:['src/server/image-analysis.mjs','src/server/providers.mjs','src/shared/demo-cases.mjs'],testFiles:['tests/image-cases.test.mjs']},
+  {requirements:['R04','R09','R11','R16'],tests:['T07','T21'],acceptance:['A06'],code:['src/server/image-annotation.mjs','src/server/annotation-provider.mjs','src/shared/image-priority.mjs','app/image-result.mjs'],testFiles:['tests/image-annotation.test.mjs']},
   {requirements:['R16'],tests:['T01','T22'],acceptance:['A01','A11'],code:['tools/backend-models.mjs'],testFiles:[]},
 ].map(item => ({...item,stage:item.requirements.includes('R11')?'S1+S4限定案例':'S1',meaning:'相关范围映射，非整项已通过；T22完整运维与其他阶段变体仍另行验收'}));
 const contract = {
@@ -202,7 +236,7 @@ const contract = {
   sourceSnapshot:{algorithm:'sha256',digest:sha(JSON.stringify(sources)),files:sources},
   modules,references:refs,routes,limits:LIMITS,runStatuses:RUN_STATUSES,stream:{transport:'POST response SSE',envelope:['type','runId','seq','payload'],events:STREAM_EVENTS,sequenceScope:'Each HTTP connection starts from 1; store run.seq is independent'},
   actualSchema:schema,models,traceability,
-  boundaries:{identity:'owner cookie capability; no account/enterprise identity',input:'Manifest freezes question/resources including original text and versions/history plus optional image reference',retry:'new runId from original Manifest; new healthy compatible provider may be used',cancel:'application authority invalidates run before async provider cleanup; remote cost termination not guaranteed',recovery:'single explicit submission-key/run lookup, never normal ready polling',uploads:'txt/md normalized text up to LIMITS.uploadBytes; HTTP maximum 20 active resources',citations:'literal substring verified; not automatic semantic or legal validation; absent locator/version/parent are not fabricated',suggestions:'exactly three valid distinct strings or independent failed state; malformed/oversized metadata does not fail valid text',knowledge:'local uploads/retrieval/model provenance; searchedWeb=false',unconnected:['ASR','avatar','TTS','BI','vision','web search','voiceprint'],noFallback:'formal app never imports design fixtures and never falls back to prerecorded answers'},
+  boundaries:{identity:'owner cookie capability; no account/enterprise identity',input:'Manifest freezes question/resources including original text and versions/history plus optional image reference',retry:'new runId from original Manifest; new healthy compatible provider may be used',cancel:'application authority invalidates run before async provider cleanup; remote cost termination not guaranteed',recovery:'single explicit submission-key/run lookup, never normal ready polling',uploads:'txt/md normalized text up to LIMITS.uploadBytes; HTTP maximum 20 active resources',citations:'literal substring verified; not automatic semantic or legal validation; absent locator/version/parent are not fabricated',suggestions:'exactly three valid distinct strings or independent failed state; malformed/oversized metadata does not fail valid text',knowledge:'local uploads/retrieval/model provenance; searchedWeb=false',unconnected:['ASR','avatar','TTS','BI','web search','voiceprint'],noFallback:'formal app never imports design fixtures and never falls back to prerecorded answers'},
 };
 const refLink = ref => '[' + ref.path + ':' + ref.line + '](../' + ref.path + '#L' + ref.line + ')';
 const dictionary = schema.tables.map(item => '### ' + item.name + '\n\n' + table(['字段','SQLite类型','NOT NULL（PRAGMA）','PK序号','默认SQL','DB枚举','含义'], item.columns.map(column => [column.name,column.type,column.notNull,column.primaryKeyOrder,column.defaultSql,column.databaseEnum ? JSON.stringify(column.databaseEnum) : '未声明CHECK枚举',column.description])) + '\n\n唯一索引：' + item.indexes.filter(index => index.unique).map(index => '(' + index.columns.join(', ') + ')').join('；') + '。').join('\n\n');
@@ -249,9 +283,13 @@ ${models['S1-I01'].title}（S1-I01；检索失败按既有来源规则降级并�
 
 ${diagram(models['S1-S01'].source)}
 
+${models['S4-S01'].title}（S4-S01；独立于run持久状态）。
+
+${diagram(models['S4-S01'].source)}
+
 ## 资料、依据和建议的真实性边界
 
-- HTTP接收TXT/Markdown文本，服务端以UTF-8字节数限制为${LIMITS.uploadBytes}（2MiB），每会话最多20份活动资料；浏览器可将带BOM的UTF-16转成文本再上传，仍受转换后字节限制。PDF、扫描OCR、通用图片上传/视觉框定位尚未接入；仅已预置test.png经同一turn链路真实识别。上传绑定发起会话；解绑只影响后续新轮，旧资源版本和引用不改写。
+- HTTP接收TXT/Markdown文本，服务端以UTF-8字节数限制为${LIMITS.uploadBytes}（2MiB），每会话最多20份活动资料；浏览器可将带BOM的UTF-16转成文本再上传，仍受转换后字节限制。PDF、扫描OCR、通用图片上传尚未接入；预置test.png经同一turn链路真实识别并可选复核/定位。上传绑定发起会话；解绑只影响后续新轮，旧资源版本和引用不改写。
 - 小文档检索由documents模块按真实标题边界和长度分片、中文重叠双字/英文词评分取候选；可加配置的外部检索，未配置时仍可用上传资料。没有向量数据库或无限文档支持承诺；历史/资料实际输入预算按LIMITS处理。
 - 仅正文实际出现的编号才形成采用来源。metadata引用编号兼容纯数字或单一[数字]包装。若模型误将点分条款号填入source，只有完整引文在正文实际采用的来源中逐字唯一，才可确定归位；明确错绑ID、未知数字ID、多个采用源同文均不归位，verificationMethod记录declared_id/unique_verbatim_quote/unverified；模型给出的完整引文必须是该候选原文中至少8字符的逐字子串（仅允许忽略排版空白后映射回实际原文），才标verified；支持同来源多条逐字依据。verified只证明字面包含，不自动证明推理充分、规程有效或已由领域人员复核。未匹配标unverifiable，不臆造红色依据。历史引用打开时可按原run重新核验，只更改引用依据，不改回答/原文版本/建议；引用编号沿用正文实际ID，不连续重排。原文阅读将标准Markdown与保留边界的折叠表格排成真实行列，保持空单元格、数值及原文高亮偏移；标准Markdown按显式行/分隔行辨别空白单元格；行标签、明确分组和重复注释使用对应表格语义。缺表头明确提示，不完整行不跨行借值；所有外来HTML按文本转义。结构审计见table-structure-audit.md。
 - 本地章节/条款来自实际标题；外部源只透传可靠的locator/versionKnown。上下文或父段不包含实际候选text时，阅读context退回text、父段留空；本地整章父段超过12000字符时也不伪称完整。页面缺页码/章条款/版本时明确未知，不能补索引。证据：${refLink(refs.evidence)}。
@@ -263,9 +301,9 @@ ${diagram(models['S1-S01'].source)}
 
 - 冷启动只提供问题；点击创建新会话并真实提交，原会话/草稿保留。建议点击继续同一会话，普通自由问题仍使用模型动态建议；不填充预制assistant答案。
 - imageCaseId只允许受控案例。M02在受理前解析引用，Store将image.id/version/name/mimeType/url冻结到Manifest及消息attachments_json（kind=image）；后续同会话新轮沿用最近Manifest.image，重试沿用原轮，幂等意图包含显式图片ID/版本。图片字节只保存在受控资产文件，不写SQLite/Base64或日志。
-- M07每次读取原图校验SHA-256后调用可替换VisionProvider.inspect，返回summary、observations[text,certainty]、uncertainties、query。应用为发现绑定run级findingId与原图版本；本版bbox=null，不猜框。只有不确定项时assessment=inconclusive，不表示无违章。
+- M07每次读取原图校验SHA-256后调用可替换VisionProvider.inspect，返回summary、observations[text,certainty]、uncertainties、query。应用为发现绑定run级findingId与原图版本；原始观察bbox=null；可选annotation单独保存经校验的归一化xyxy，不猜框。只有不确定项时assessment=inconclusive，不表示无违章。
 - 原图/观察用于实际视觉调用；观察检索词进入百炼检索，已有文本端口结合观察、规程和当前会话流式回答。仅图像能见事实不等于法规结论；未见信息不推定设备带电/资质。图片错误不切成无图文字回答，文字任务不依赖视觉配置。
-- 视觉、检索、生成共用一个run/controller；停止先撤销本地run有效性，迟到视觉观察不能继续检索/生成。识图期间notice依次为ANALYZING_IMAGE/RETRIEVING_IMAGE_EVIDENCE/GENERATING_IMAGE_ANSWER，不设后台任务/ready轮询。刷新恢复原图附件与原run；当前不提供通用图片上传/解绑/框定位。
+- 视觉、检索、生成共用一个run/controller；停止先撤销本地run有效性，迟到视觉观察不能继续检索/生成。识图期间notice依次为ANALYZING_IMAGE/RETRIEVING_IMAGE_EVIDENCE/可选LOCATING_IMAGE_RISKS/GENERATING_IMAGE_ANSWER，不设后台任务/ready轮询。刷新恢复原图附件、原run和已完成标注；当前不提供通用图片上传/解绑。
 - Vision配置只在HTTP装配读取VISION_API_URL/VISION_API_KEY/VISION_MODEL/VISION_ENABLE_THINKING；TEXT_ENABLE_THINKING单独控制文本端口；空配置不发送思考参数；当前OpenAI兼容图像消息与JSON观察格式留在providers内部，可替换本地协议兼容服务。UI不读取模型名或密钥。
 
 ## 实际持久ER与字段字典
