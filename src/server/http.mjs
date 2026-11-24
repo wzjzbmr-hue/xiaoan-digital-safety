@@ -1,3 +1,5 @@
+import {createFileBIProvider} from './bi-provider.mjs';
+import {createBIService} from './bi-service.mjs';
 import {createVoiceGateway} from './voice-gateway.mjs';
 import {createBaiduAvatarProvider} from './avatar-provider.mjs';
 import http from 'node:http';
@@ -27,6 +29,10 @@ const staticFiles = new Map([
   ['/src/shared/image-geometry.mjs', ['src/shared/image-geometry.mjs', 'text/javascript; charset=utf-8']],
   ['/app/answer-speech.mjs', ['app/answer-speech.mjs', 'text/javascript; charset=utf-8']],
   ['/app/avatar-adapter.mjs', ['app/avatar-adapter.mjs', 'text/javascript; charset=utf-8']],
+  ['/app/bi-view.mjs', ['app/bi-view.mjs', 'text/javascript; charset=utf-8']],
+  ['/app/bi-controller.mjs', ['app/bi-controller.mjs', 'text/javascript; charset=utf-8']],
+  ['/src/shared/bi-contract.mjs', ['src/shared/bi-contract.mjs', 'text/javascript; charset=utf-8']],
+  ['/app/bi.css', ['app/bi.css', 'text/css; charset=utf-8']],
   ['/app/input-devices.mjs', ['app/input-devices.mjs', 'text/javascript; charset=utf-8']],
   ['/app/voice-controller.mjs', ['app/voice-controller.mjs', 'text/javascript; charset=utf-8']],
   ['/app/pending-avatar.mjs', ['app/pending-avatar.mjs', 'text/javascript; charset=utf-8']],
@@ -83,7 +89,8 @@ export function createApplication(options = {}) {
   let annotationProvider=options.annotationProvider??null;
   if(options.annotationProvider===undefined&&env.VISUAL_ANNOTATIONS==='true')try{annotationProvider=createQwenAnnotationProvider({url:env.ANNOTATION_API_URL||env.VISION_API_URL||env.TEXT_API_URL||'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',apiKey:env.ANNOTATION_API_KEY||env.VISION_API_KEY||env.DASHSCOPE_API_KEY,model:env.ANNOTATION_MODEL||env.VISION_MODEL});}catch{ /* Optional configuration cannot stop chat. */ }
   const voice=createVoiceGateway({store,diagnostics,asrURL:env.ASR_SERVICE_URL||'',avatarProvider:options.avatarProvider===undefined?createBaiduAvatarProvider({paramsFile:env.BAIDU_PARAMS_FILE}):options.avatarProvider});
-  const service = createConversationService({store, textProvider, retrievalProvider, visionProvider, annotationProvider, diagnostics});
+  const bi=createBIService(options.biProvider===undefined?createFileBIProvider({filename:env.BI_DATA_FILE}):options.biProvider);
+  const service = createConversationService({store, textProvider, retrievalProvider, visionProvider, annotationProvider, diagnostics, bi});
   const server = http.createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cache-Control', 'no-store');
@@ -115,7 +122,7 @@ export function createApplication(options = {}) {
       const owner = cookie && /^[a-f0-9]{64}$/.test(cookie) ? cookie : randomBytes(32).toString('hex');
       if (owner !== cookie) res.setHeader('Set-Cookie', 'xiaoan_owner=' + owner + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000');
       if (req.method === 'GET' && pathname === '/api/status') {
-        json(res, 200, {stage: voice.capabilities.voice?'S1+S2-candidate':'S1', testMode: options.testMode === true, capabilities: {text: Boolean(textProvider), retrieval: Boolean(retrievalProvider), voice: voice.capabilities.voice, avatar: voice.capabilities.avatar, bi: false, vision: Boolean(visionProvider), webSearch: false}, uploads: {extensions: ['.txt', '.md'], maxBytes: LIMITS.uploadBytes}, diagnostics: {healthy: diagnostics.healthy}, storage: 'sqlite'}); return;
+        json(res, 200, {stage: bi.available?'S1+S2+S3-candidate':voice.capabilities.voice?'S1+S2-candidate':'S1', testMode: options.testMode === true, capabilities: {text: Boolean(textProvider), retrieval: Boolean(retrievalProvider), voice: voice.capabilities.voice, avatar: voice.capabilities.avatar, bi: bi.available, vision: Boolean(visionProvider), webSearch: false}, uploads: {extensions: ['.txt', '.md'], maxBytes: LIMITS.uploadBytes}, diagnostics: {healthy: diagnostics.healthy}, storage: 'sqlite'}); return;
       }
       if(pathname==='/api/voice/session'&&req.method==='POST'){const input=await body(req);json(res,201,voice.create(owner,input.conversationId));return;}
       const mediaRoute=/^\/api\/voice\/session\/([a-f0-9-]+)(\/avatar)?$/.exec(pathname);
@@ -126,6 +133,8 @@ export function createApplication(options = {}) {
         if (req.method === 'GET') { json(res, 200, {conversations: store.listConversations(owner)}); return; }
         if (req.method === 'POST') { await body(req); json(res, 201, {conversation: store.createConversation(owner)}); return; }
       }
+      const biRoute=/^\/api\/conversations\/([^/]+)\/bi$/.exec(pathname);
+      if(biRoute&&req.method==='GET'){store.getConversation(owner,biRoute[1]);const month=url.searchParams.get('month');json(res,200,{snapshot:bi.snapshot({unitId:url.searchParams.get('unitId')||'all',month:month?Number(month):null,chart:url.searchParams.get('chart')||'trend'})});return;}
       let match = /^\/api\/conversations\/([^/]+)$/.exec(pathname);
       if (match) {
         if (req.method === 'GET') { json(res, 200, {conversation: store.getConversation(owner, match[1])}); return; }

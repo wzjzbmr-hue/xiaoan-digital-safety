@@ -1,3 +1,4 @@
+import {biModels,biModules,biRoutes,biDictionary} from './bi-models.mjs';
 import {voiceModels,voiceRoutes,voiceModules,voiceDictionary} from './voice-models.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -53,8 +54,8 @@ const refs = {
 const fieldDescriptions = {
   conversations: {id:'会话ID', owner_id:'浏览器持有的owner cookie身份；不是账号', title:'首个问题形成的会话标题', draft:'服务端保存的文字草稿', active_run_id:'应用维护的当前活动run逻辑引用；未声明数据库外键', created_at:'创建时间', updated_at:'最近存储更新时间'},
   resources: {id:'资源ID', version:'不可变资料版本；HTTP上传使用正文SHA-256', conversation_id:'资料发起会话', name:'资料显示名', text:'持久化文本正文；不随普通会话API全量返回', hash:'正文SHA-256', state:'资料可用状态，受store校验而非数据库CHECK约束', active:'后续新轮是否选用；解绑不删除历史正文', created_at:'创建时间'},
-  runs: {id:'全局run ID', conversation_id:'所属会话', idempotency_key:'同会话请求幂等键', request_digest:'question、retryRunId及显式选择的图片ID/版本的请求意图摘要，不是完整Manifest摘要', retry_run_id:'显式重试的原run逻辑引用；未声明数据库外键', manifest_json:'受理时冻结的问题、资料正文及版本、历史消息、可选图片ID/版本/URL；不保存Base64', status:'生成权威状态；accepted是事件，当前未独立持久为状态', seq:'该run持久化变更序号；不同于每HTTP连接的SSE序号', error_json:'失败的安全错误码和用户信息', created_at:'受理时间', updated_at:'最近run变更时间'},
-  messages: {id:'消息ID', conversation_id:'所属会话', run_id:'关联run', role:'user或assistant', text:'问题或当前有效回答正文', status:'消息呈现状态；与run状态分开，取消呈现为stopped', sources_json:'本轮实际采用来源和原文核验信息', suggestions_json:'本轮建议问题数组', suggestions_status:'建议独立状态，不反写生成终态', provenance_json:'上传/知识库/模型来源、检索状态与未联网声明；图片轮还保存同图版本观察/未知/findingId及可选annotation快照（坐标、条件、原文span关联、排序）', attachments_json:'本轮文本资料及图片元数据快照；图片kind=image、id/version/url，不含图像字节或资料全文', error_json:'消息的安全失败信息', created_at:'创建时间'},
+  runs: {id:'全局run ID', conversation_id:'所属会话', idempotency_key:'同会话请求幂等键', request_digest:'question、retryRunId、BI请求引用/动作及显式选择的图片ID/版本的请求意图摘要，不是完整Manifest摘要', retry_run_id:'显式重试的原run逻辑引用；未声明数据库外键', manifest_json:'受理时冻结的问题、资料正文及版本、历史消息、可选图片ID/版本/URL和BI快照/本轮模式/动作；不保存Base64', status:'生成权威状态；accepted是事件，当前未独立持久为状态', seq:'该run持久化变更序号；不同于每HTTP连接的SSE序号', error_json:'失败的安全错误码和用户信息', created_at:'受理时间', updated_at:'最近run变更时间'},
+  messages: {id:'消息ID', conversation_id:'所属会话', run_id:'关联run', role:'user或assistant', text:'问题或当前有效回答正文', status:'消息呈现状态；与run状态分开，取消呈现为stopped', sources_json:'本轮实际采用来源和原文核验信息', suggestions_json:'本轮建议问题数组', suggestions_status:'建议独立状态，不反写生成终态', provenance_json:'上传/知识库/模型/BI来源、检索状态与未联网声明；BI含程序统计与历史图快照；图片轮还保存同图版本观察/未知/findingId及可选annotation快照（坐标、条件、原文span关联、排序）', attachments_json:'本轮文本资料及图片元数据快照；图片kind=image、id/version/url，不含图像字节或资料全文', error_json:'消息的安全失败信息', created_at:'创建时间'},
 };
 const quoteIdentifier = value => '"' + String(value).replaceAll('"', '""') + '"';
 const enumValues = expression => [...expression.matchAll(/'((?:[^']|'')*)'|(-?\d+(?:\.\d+)?)/g)].map(match => match[1] === undefined ? Number(match[2]) : match[1].replaceAll("''", "'"));
@@ -209,7 +210,8 @@ models['S4-S01']={title:'同轮可选标注状态与用户反馈',kind:'stateDia
   unavailable --> [*]: 保留原观察和文字 说明未定位
   disabled --> [*]: 保持原问答
   discarded --> [*]: 不保存标注 不补发旧答案`};
-Object.assign(models,voiceModels);
+Object.assign(models,voiceModels,biModels);
+routes.push(...biRoutes);modules.push(...biModules);
 routes.push(...voiceRoutes.map(route=>({...route,source:refs.http})));
 modules.push(...voiceModules);
 const er = ['erDiagram'];
@@ -235,16 +237,17 @@ const traceability = [
   {requirements:['R16'],tests:['T01','T22'],acceptance:['A01','A11'],code:['tools/backend-models.mjs'],testFiles:[]},
 ].map(item => ({...item,stage:item.requirements.includes('R11')?'S1+S4限定案例':'S1',meaning:'相关范围映射，非整项已通过；T22完整运维与其他阶段变体仍另行验收'}));
 const contract = {
-  version:'S1-S2-actual-2',kind:'actual_implementation_projection',stage:'S1+S2候选',
+  version:'S1-S2-S3-actual-3',kind:'actual_implementation_projection',stage:'S1+S2+S3候选',
   verification:{generator:'schema/constants/snapshot consistency only',tests:'linked, not executed by this generator',realProviders:'not certified here',userAcceptance:'not claimed',fullS1Passed:false,evidenceLocation:'status.md / verification.json；各自记录版本及真实或替身边界'},
   sourceSnapshot:{algorithm:'sha256',digest:sha(JSON.stringify(sources)),files:sources},
   modules,references:refs,routes,limits:LIMITS,runStatuses:RUN_STATUSES,stream:{transport:'POST response SSE',envelope:['type','runId','seq','payload'],events:STREAM_EVENTS,sequenceScope:'Each HTTP connection starts from 1; store run.seq is independent'},
-  actualSchema:schema,voiceDictionary,models,traceability:[...traceability,{requirements:['R07','R08','R09','R12','R15','R16'],stage:'S2候选',tests:['T13','T14','T15','T16','T22','T23'],acceptance:['A07','A08','A11'],code:voiceModules.map(m=>m.file),testFiles:['tests/voice-gateway.test.mjs','tests/voice-interaction.test.mjs','tests/voice-media-failure.test.mjs','tests/pending-avatar.test.mjs','tests/voice-deadline.test.mjs','tests/voice-replay.test.mjs','tests/voice-http.test.mjs','tests/voice_fault_ui.py','tests/input-devices.test.mjs','tests/microphone_ui.py'],meaning:'部分实际与替身场景；完整阶段和用户验收未通过'}],
-  boundaries:{identity:'owner cookie capability; no account/enterprise identity',input:'Manifest freezes question/resources including original text and versions/history plus optional image reference',retry:'new runId from original Manifest; new healthy compatible provider may be used',cancel:'application authority invalidates run before async provider cleanup; remote cost termination not guaranteed',recovery:'single explicit submission-key/run lookup, never normal ready polling',uploads:'txt/md normalized text up to LIMITS.uploadBytes; HTTP maximum 20 active resources',citations:'literal substring verified; not automatic semantic or legal validation; absent locator/version/parent are not fabricated',suggestions:'exactly three valid distinct strings or independent failed state; malformed/oversized metadata does not fail valid text',knowledge:'local uploads/retrieval/model provenance; searchedWeb=false',unconnected:['independent TTS','BI','web search','voiceprint'],noFallback:'formal app never imports design fixtures and never falls back to prerecorded answers'},
+  actualSchema:schema,voiceDictionary,biDictionary,models,traceability:[...traceability,{requirements:['R01','R02','R04','R09','R10','R12','R14','R16'],stage:'S3候选',tests:['T18','T19','T20','T24'],acceptance:['A09','A12'],code:biModules.map(m=>m.file),testFiles:['tests/bi.test.mjs','tests/bi_ui.py'],meaning:'当前控制/分析范围自测与用户验收分别记录'},{requirements:['R07','R08','R09','R12','R15','R16'],stage:'S2候选',tests:['T13','T14','T15','T16','T22','T23'],acceptance:['A07','A08','A11'],code:voiceModules.map(m=>m.file),testFiles:['tests/voice-gateway.test.mjs','tests/voice-interaction.test.mjs','tests/voice-media-failure.test.mjs','tests/pending-avatar.test.mjs','tests/voice-deadline.test.mjs','tests/voice-replay.test.mjs','tests/voice-http.test.mjs','tests/voice_fault_ui.py','tests/input-devices.test.mjs','tests/microphone_ui.py'],meaning:'部分实际与替身场景；完整阶段和用户验收未通过'}],
+  boundaries:{identity:'owner cookie capability; no account/enterprise identity',input:'Manifest freezes question/resources/history/image and server-resolved BI snapshot; control mode only current round',retry:'new runId from original Manifest; new healthy compatible provider may be used',cancel:'application authority invalidates run before async provider cleanup; remote cost termination not guaranteed',recovery:'single explicit submission-key/run lookup, never normal ready polling',uploads:'txt/md normalized text up to LIMITS.uploadBytes; HTTP maximum 20 active resources',citations:'literal substring verified; not automatic semantic or legal validation; absent locator/version/parent are not fabricated',suggestions:'exactly three valid distinct strings or independent failed state; malformed/oversized metadata does not fail valid text',knowledge:'local uploads/retrieval/model provenance; searchedWeb=false',unconnected:['independent TTS','web search','voiceprint'],noFallback:'formal app never imports design fixtures and never falls back to prerecorded answers'},
 };
 const refLink = ref => '[' + ref.path + ':' + ref.line + '](../' + ref.path + '#L' + ref.line + ')';
+const biDetails='## S3实际BI数据与控制字典\n\n'+table(['字段/边界','含义'],Object.entries(biDictionary).map(([k,v])=>[k,typeof v==='string'?v:JSON.stringify(v)]));
 const dictionary = schema.tables.map(item => '### ' + item.name + '\n\n' + table(['字段','SQLite类型','NOT NULL（PRAGMA）','PK序号','默认SQL','DB枚举','含义'], item.columns.map(column => [column.name,column.type,column.notNull,column.primaryKeyOrder,column.defaultSql,column.databaseEnum ? JSON.stringify(column.databaseEnum) : '未声明CHECK枚举',column.description])) + '\n\n唯一索引：' + item.indexes.filter(index => index.unique).map(index => '(' + index.columns.join(', ') + ')').join('；') + '。').join('\n\n');
-const output = `# S1＋S2候选｜实际后端、数据与交互模型
+const output = `# S1＋S2＋S3候选｜实际后端、数据与交互模型
 
 由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：${contract.sourceSnapshot.digest}。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
 
@@ -328,6 +331,8 @@ active_run_id、retry_run_id是应用维护的逻辑引用，当前没有数据�
 
 ${dictionary}
 
+${biDetails}
+
 ## 生命周期、隔离和诊断
 
 ${table(['数据','归属和保留','当前限制'],[
@@ -343,7 +348,7 @@ ${table(['数据','归属和保留','当前限制'],[
 
 ${table(['R需求','阶段','相关T（不是全变体通过）','相关A','代码与测试入口'],traceability.map(item=>[item.requirements.join('/'),item.stage,item.tests.join('/'),item.acceptance.join('/'),[...item.code,...item.testFiles].join(', ')]))}
 
-此工具只执行内存DDL/PRAGMA、契约导入和产物一致性检查，不调用供应商、不读取真实业务资料、不运行完整测试。上述路径表示追踪关联；测试替身、本机集成、真实厂商和用户验收须在status.md/verification.json分别记录版本与源码摘要。S1尚需真实模型/知识库供数、自由问法、引用语义、建议相关性及用户验收；不能把本文件、HTTP200或旧S0预览通过当完整S1通过。S2计费账单/实体设备与完整联合验收、S3 BI、S4完整视觉/任意图片上传、扫描/PDF、搜索与其他后置能力仍未接。
+此工具只执行内存DDL/PRAGMA、契约导入和产物一致性检查，不调用供应商、不读取真实业务资料、不运行完整测试。上述路径表示追踪关联；测试替身、本机集成、真实厂商和用户验收须在status.md/verification.json分别记录版本与源码摘要。S1尚需真实模型/知识库供数、自由问法、引用语义、建议相关性及用户验收；不能把本文件、HTTP200或旧S0预览通过当完整S1通过。S2计费账单/实体设备与完整联合验收、S3完整用户验收、S4完整视觉/任意图片上传、扫描/PDF、搜索与其他后置能力仍未接。
 
 执行 node tools/backend-models.mjs --write 生成本文和backend-contract.json；--check只比对不改文件。sourceSnapshot自动包含src/server/**、src/shared/**、src/voice-kit/**、app/**、指定PNG、本工具及design/styles.css；代码增删/内容变化会使旧产物检查失败。字段/外键/唯一键来自实际SQL，事件/状态/限制来自代码导出；流程和路由语义仍需随代码变更人工复核，不宣称自动证明全部行为正确。
 `;

@@ -1,3 +1,4 @@
+import {biReceipt} from './bi-service.mjs';
 import {randomUUID} from 'node:crypto';
 import {AppError, LIMITS} from './contracts.mjs';
 import {retrieveUploads, verifyEvidence, validateSuggestions, normalizeCitationId} from './documents.mjs';
@@ -17,7 +18,7 @@ async function recoverMetadata(textProvider, {question, answer, sources, signal}
   try { return JSON.parse(result.trim().replace(/^```(?:json)?\s*/, '').replace(/\s*```$/, '')); } catch { return null; }
 }
 
-export function createConversationService({store, textProvider, retrievalProvider, visionProvider=null, annotationProvider=null, diagnostics, maxConcurrent = 4}) {
+export function createConversationService({store, textProvider, retrievalProvider, visionProvider=null, annotationProvider=null, diagnostics, bi=null, maxConcurrent = 4}) {
   const active = new Map();
   const evidenceChecks = new Map();
   const log = (type, payload) => { try { diagnostics?.record(type, payload); } catch { /* Optional sink isolation. */ } };
@@ -47,13 +48,17 @@ export function createConversationService({store, textProvider, retrievalProvide
       try { return await work; } finally { evidenceChecks.delete(runId); }
     },
     async answer(owner, conversationId, input, emit, disconnected) {
-      if (!textProvider) throw new AppError('TEXT_UNAVAILABLE', '尚未配置真实文本模型，资料可以保存，当前不能生成回答。', 503);
+      if (!textProvider&&!input.bi?.action) throw new AppError('TEXT_UNAVAILABLE', '尚未配置真实文本模型，资料可以保存，当前不能生成回答。', 503);
       if (typeof input.question !== 'string' || !input.question.trim() || input.question.length > LIMITS.questionChars) throw new AppError('INVALID_QUESTION', '请输入不超过8000字的问题。');
       if (typeof input.idempotencyKey !== 'string' || !/^[a-zA-Z0-9_-]{8,120}$/.test(input.idempotencyKey)) throw new AppError('INVALID_IDEMPOTENCY_KEY', '提交标识无效，请重新发送。');
       const image=input.imageCaseId!==undefined ? imageReference(input.imageCaseId) : null;
       if(image && !visionProvider)throw new AppError('VISION_UNAVAILABLE','图片识别服务尚未配置，图片和问题不会改为纯文字回答。',503);
       if (active.size >= maxConcurrent && !store.findSubmission(owner, conversationId, input.idempotencyKey) && !active.has(store.getConversation(owner, conversationId).activeRunId)) throw new AppError('CAPACITY_REACHED', '当前生成容量已满，请稍后重试；原问题和资料仍保留。', 429);
-      const accepted = store.acceptRun(owner, conversationId, {...input,image});
+      const existing=store.findSubmission(owner,conversationId,input.idempotencyKey);
+      const biRequest=input.bi??null;
+      const biSnapshot=biRequest&&!input.retryRunId&&!existing?bi?.resolve(biRequest):null;
+      if(biRequest&&!bi)throw new AppError('BI_UNAVAILABLE','BI数据服务未配置。',503);
+      const accepted = store.acceptRun(owner, conversationId, {...input,image,bi:biSnapshot,biRequest});
       const {run} = accepted;
       if (accepted.cancelledRunId) active.get(accepted.cancelledRunId)?.abort();
       await emit('accepted', {userMessage: accepted.userMessage, assistantMessage: accepted.assistantMessage, reused: accepted.reused}, run.id);
@@ -74,6 +79,12 @@ export function createConversationService({store, textProvider, retrievalProvide
       log('run.accepted', {conversationId, runId: run.id, correlationId, question: run.manifest.question, resources: run.manifest.resources.map(resource => ({id: resource.id, version: resource.version})), retryRunId: input.retryRunId ?? null});
       try {
         controller.signal.throwIfAborted();
+        if(run.manifest.biAction){
+          const snapshot=run.manifest.biContext,text=biReceipt(run.manifest.biAction,snapshot),provenance={kind:'bi-control',searchedWeb:false,bi:snapshot,action:run.manifest.biAction};
+          store.appendRun(owner,run.id,text);store.completeAnswer(owner,run.id,{sources:[],provenance});store.setSuggestions(owner,run.id,{suggestions:[],status:'ready'});
+          await emit('delta',{text},run.id);await emit('answer_done',{text,sources:[],provenance},run.id);await emit('done',{status:'completed'},run.id);
+          log('bi.control',{conversationId,runId:run.id,action:run.manifest.biAction,snapshotId:snapshot.snapshotId,scope:snapshot.scope});return;
+        }
         let imageAnalysis=null;
         if(run.manifest.image) {
           if(!visionProvider)throw new AppError('VISION_UNAVAILABLE','图片识别服务暂不可用，请稍后重试；不会改为无图回答。',503);
@@ -85,7 +96,7 @@ export function createConversationService({store, textProvider, retrievalProvide
         }
         let retrievalStatus = retrievalProvider ? 'ok' : 'not_configured';
         let retrieved = [];
-        if (retrievalProvider) try {
+        if (retrievalProvider&&!run.manifest.biActive) try {
           const previous = run.manifest.history.filter(item => item.role === 'user').at(-1)?.content ?? '';
           retrieved = await retrievalProvider.search({query: run.manifest.question + (imageAnalysis ? '\n图片观察检索词：'+imageAnalysis.query : '') + (previous ? '\n前一问题：' + previous.slice(0, 500) : ''), signal: controller.signal});
         } catch (error) {
@@ -139,8 +150,8 @@ export function createConversationService({store, textProvider, retrievalProvide
         const origins = new Set(adopted.map(source => source.origin));
         const kind = origins.size > 1 ? 'mixed' : origins.has('upload') ? 'upload' : origins.has('knowledge') ? 'knowledge' : 'model';
         const verified = adopted.filter(source => source.verification === 'verified').length;
-        const provenance = {kind, searchedWeb: false, retrievalStatus, ...(imageAnalysis ? {imageAnalysis} : {}), citationVerification: !adopted.length ? 'none' : verified === adopted.length ? 'verified' : 'partial'};
-        const suffix = '\n\n' + (imageAnalysis ? '图像观察来自本次图片识别，遮挡或不可见信息需现场复核。' : '') + (kind === 'model' ? '知识来源：模型通识知识，未引用本地知识库；本次未联网搜索。' : '依据来源：' + (origins.has('knowledge') ? '本地知识库' : '') + (origins.size > 1 ? '、' : '') + (origins.has('upload') ? '本会话上传资料' : '') + '。' + (verified < adopted.length ? '部分引用尚未完成原文核验。' : '') + '本次未联网搜索。');
+        const provenance = {kind:run.manifest.biActive?'bi':kind, ...(run.manifest.biActive?{bi:run.manifest.biContext}:{}), searchedWeb: false, retrievalStatus, ...(imageAnalysis ? {imageAnalysis} : {}), citationVerification: !adopted.length ? 'none' : verified === adopted.length ? 'verified' : 'partial'};
+        const suffix = '\n\n' + (imageAnalysis ? '图像观察来自本次图片识别，遮挡或不可见信息需现场复核。' : '') + (run.manifest.biActive ? '数据依据：当前看板快照 '+run.manifest.biContext.snapshotId.slice(0,12)+'；'+run.manifest.biContext.scopeLabel+'。统计由程序计算，解释及建议由模型生成；本次未联网搜索。' : kind === 'model' ? '知识来源：模型通识知识，未引用本地知识库；本次未联网搜索。' : '依据来源：' + (origins.has('knowledge') ? '本地知识库' : '') + (origins.size > 1 ? '、' : '') + (origins.has('upload') ? '本会话上传资料' : '') + '。' + (verified < adopted.length ? '部分引用尚未完成原文核验。' : '') + '本次未联网搜索。');
         const completed = store.completeAnswer(owner, run.id, {sources: adopted, provenance, suffix});
         if (!completed.changed) return;
         await emit('answer_done', {text: result.answer + suffix, sources: adopted, provenance}, run.id);

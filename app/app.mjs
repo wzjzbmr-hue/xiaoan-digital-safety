@@ -1,3 +1,5 @@
+import {createBIController} from './bi-controller.mjs';
+import {renderBIPanel,renderBIMessage} from './bi-view.mjs';
 import {renderVoiceShell,patchVoiceShell} from './voice-view.mjs';
 import {createVoiceController} from './voice-controller.mjs';
 import {renderEvidence} from './source-reader.mjs';
@@ -32,7 +34,7 @@ const icons= {
   retry:shape('<path d="M4 9a8 8 0 1 1 0 6M4 4v5h5"/>')
 };
 const state= {
-  view:location.hash==='#/workspace'?'workspace':'home',
+  view:location.hash==='#/dashboard'?'dashboard':location.hash==='#/workspace'?'workspace':'home',
   status:null,
   statusError:'',
   summaries:[],
@@ -50,16 +52,30 @@ let composing=false,uploadTarget=null,noticeTimer,returnFocus=null,loadEpoch=0;
 const current=()=>state.conversations.get(state.currentId);
 let voiceController=null,voiceSnapshot={},voiceConversationId=null;
 const voiceActive=()=>state.view==='voice'&&!!voiceController;
-function stopVoice(){voiceController?.stop();voiceController=null;voiceSnapshot={};voiceConversationId=null;}
+function stopVoice(){if(bi.state().visible)bi.close();voiceController?.stop();voiceController=null;voiceSnapshot={};voiceConversationId=null;}
 function updateVoice(){if(state.view!=='voice')return;const c=current(),last=[...(c?.messages||[])].reverse().find(m=>m.role==='assistant');patchVoiceShell(app,voiceSnapshot,{answer:last?.text||'',turns:c?.messages.filter(m=>m.role==='user').length||0});}
 async function startVoice(){
  if(voiceActive())return;
  if(!state.status?.capabilities?.voice){info('语音功能暂不可用','实时识别未配置，可继续文字提问。');return;}
  const c=await ensureConversation();voiceConversationId=c.id;state.view='voice';state.overlay=null;location.hash='#/voice';render();
- const controller=createVoiceController({videoHost:app.querySelector('[data-voice-video]'),conversationId:c.id,onChange:s=>{if(voiceController===controller){voiceSnapshot=s;updateVoice();}},answer:async context=>{const result=await startTurn(context.text,{conversationId:c.id,voiceContext:context});if(!result)throw Error('本轮尚未受理，请核对上一轮状态后重试。');return result;},route:async({text})=>{if(/打开.*(?:BI|看板)|进入.*(?:BI|看板)/i.test(text))throw Error('BI看板尚未接入，语音通话保持连接，可以继续提问。');return null;}});
+ const controller=createVoiceController({videoHost:app.querySelector('[data-voice-video]'),conversationId:c.id,onChange:s=>{if(voiceController===controller){voiceSnapshot=s;updateVoice();}},answer:async context=>{const result=await startTurn(context.text,{conversationId:c.id,voiceContext:context});if(!result)throw Error('本轮尚未受理，请核对上一轮状态后重试。');return result;},route:context=>bi.route(context,async(ctx,biInput)=>{const result=await startTurn(ctx.text,{conversationId:c.id,voiceContext:ctx,biInput});if(!result)throw Error('本轮BI操作尚未确认，请重试。');return result;})});
  voiceController=controller;void controller.start();
 }
 
+const bi=createBIController({request,conversationId:()=>state.currentId,onChange:()=>patchBI(),onVisibility:visible=>{
+ if(voiceActive()){location.hash=visible?'#/voice/bi':'#/voice';}
+ else{state.view=visible?'dashboard':state.view==='dashboard'?'workspace':state.view;location.hash='#/'+state.view;}
+ render();
+}});
+function patchBI(){
+ const b=bi.state(),host=app.querySelector('[data-bi-host]');
+ const stage=app.querySelector('.voice-room-stage');
+ if(stage){stage.classList.toggle('voice-stage-bi',b.visible);stage.classList.toggle('voice-stage-person',!b.visible);}
+ if(host){host.hidden=voiceActive()&&!b.visible;const markup=renderBIPanel(b);if(host.dataset.content!==markup){host.innerHTML=markup;host.dataset.content=markup;}}
+ const entry=app.querySelector('[data-action=open-bi]');if(entry){entry.setAttribute('aria-pressed',String(b.visible));entry.setAttribute('aria-busy',String(b.loading));entry.disabled=b.loading;}
+}
+async function openBI(){await ensureConversation();notify('正在打开看板…');try{await bi.open();}catch(error){notify(error.message);}}
+function askBI(question){if(bi.state().loading){notify('正在应用看板范围，请稍候再提问。');return;}return voiceActive()?voiceController.ask(question):startTurn(question,{biInput:bi.reference()});}
 const terminal=s=>['completed','cancelled','failed'].includes(s);
 const uid=()=>crypto.randomUUID();
 const json=(method,body)=>( {
@@ -160,6 +176,7 @@ async function loadConversation(id) {
   if(state.conversations.has(id))return state.conversations.get(id);
   const data=await request('/api/conversations/'+encodeURIComponent(id));
   const c=data.conversation;
+  bi.restore(id,c.biContext);
   c.messages??=[];
   c.resources=(c.resources||[]).filter(r=>r.active!==false);
   c.draft??='';
@@ -203,6 +220,7 @@ async function ensureConversation() {
 function navigate(view) {
   if(!['home','workspace'].includes(view))return;
   if(state.view==='voice')stopVoice();
+  else if(bi.state().visible)bi.close();
   if(state.currentId)persistDraft(state.currentId);
   state.view=view;
   state.overlay=null;
@@ -211,6 +229,7 @@ function navigate(view) {
   else render();
 }
 async function selectConversation(id) {
+  if(voiceController)stopVoice();else if(bi.state().visible)bi.close();
   const epoch=++loadEpoch;
   if(state.currentId)persistDraft(state.currentId);
   state.currentId=id;
@@ -267,7 +286,7 @@ function brand() {
 </button>`;
 }
 function nav(cls='view-navigation') {
-  return `<nav class="${cls}" aria-label="主导航">${[['home','HOME','home'],['workspace','文字问答','chat'],['future-bi','BI看板','chart'],['voice','全屏语音','mic']].map(([action,label,glyph])=>`<button class="nav-item ${state.view===action?'selected':''}" type="button" data-action="${action}" ${state.view===action?'aria-current="page"':''}>${icons[glyph]}<span>${label}</span>
+  return `<nav class="${cls}" aria-label="主导航">${[['home','HOME','home'],['workspace','文字问答','chat'],['open-bi','BI看板','chart'],['voice','全屏语音','mic']].map(([action,label,glyph])=>`<button class="nav-item ${state.view===action?'selected':''}" type="button" data-action="${action}" ${state.view===action?'aria-current="page"':''}>${icons[glyph]}<span>${label}</span>
 </button>`).join('')}</nav>`;
 }
 function statusBar() {
@@ -306,7 +325,7 @@ ${starterQuestions()}
  ['workspace','book','规程提问与溯源','自由提问，核对回答所附原文','文字问答'],
  ['document','file','围绕文档持续提问','添加TXT或Markdown资料，继续同一会话','当前可用'],
  ['image-case','image','施工现场违章识别',IMAGE_CASE.question,'图片案例'],
- ['future-bi','chart','BI控制与分析','BI看板尚未接入，后续可在同会话分析','后续阶段']
+ ['open-bi','chart','BI控制与分析','打开看板，筛选单位和月份，继续同一会话分析','当前可用']
  ].map(([action,glyph,title,description,tag])=>`<button class="starter-card ${action.startsWith('future')?'future':''}" type="button" data-action="${action}">
 <span class="starter-icon">${icons[glyph]}</span>
 <span class="starter-title">${title}</span>
@@ -372,7 +391,7 @@ function messageParts(m) {
   const failed=['failed','cancelled','stopped'].includes(m.status);
   return {
     sources:sourceList(m),
-    annotation:m.status==='completed'?renderImageResult(m):'',
+    annotation:(m.status==='completed'?renderImageResult(m):'')+renderBIMessage(m),
     footer:`<span class="app-message-status status-${e(m.status)}">${e(messageStatus(m))}</span>
 <span class="message-tools">${failed&&m.runId?`<button class="text-button" type="button" data-action="retry" data-run="${e(m.runId)}" data-message="${e(m.id)}">${icons.retry}重试原问题</button>`:''}${m.text?`<button class="icon-button" type="button" data-action="copy" data-message="${e(m.id)}" title="复制回答" aria-label="复制回答">${icons.copy}</button>`:''}</span>`,
     suggestions:m.suggestions?.length?`<div class="suggestions">
@@ -422,11 +441,11 @@ function workspace() {
   return `<div class="workspace-shell app-workspace">${sidebar()}<main class="main-workspace">
 <header class="workspace-header">
 <div>
-<span class="workspace-eyebrow">当前会话 / 文字问答</span>
+<span class="workspace-eyebrow">当前会话 / ${state.view==='dashboard'?'BI看板':'文字问答'}</span>
 <p>${e(c?.title||'新会话')}</p>
 </div>
 <span class="app-session-state" data-draft-state>草稿自动保存</span>
-</header>${state.status&&!state.status.capabilities.text?'<p class="app-warning">文字服务尚未配置。你仍可添加并保留资料和草稿；当前不会生成答案。</p>':''}<div class="work-area chat-layout">
+</header>${state.status&&!state.status.capabilities.text?'<p class="app-warning">文字服务尚未配置。你仍可添加并保留资料和草稿；当前不会生成答案。</p>':''}<div class="work-area ${state.view==='dashboard'?'app-bi-layout':'chat-layout'}">${state.view==='dashboard'?'<div class="bi-ordinary-host" data-bi-host>'+renderBIPanel(bi.state())+'</div>':''}
 <section class="conversation-panel" data-conversation-surface="${e(c?.id||'')}" aria-label="当前会话问答">${state.loading||!c?'<p class="app-loading">正在读取会话…</p>':`<div class="message-scroll" data-message-scroll>
 <div class="messages" data-messages>${c.messages.length?c.messages.map(renderMessage).join(''):empty()}</div>
 <button class="app-read-notice" type="button" data-action="latest" hidden>有新内容 · 回到底部</button>
@@ -518,7 +537,7 @@ function render() {
   }
   if(state.view==='voice'){
     if(!app.querySelector('[data-voice-surface]'))app.innerHTML=`<div class="app-surface">${renderVoiceShell(current()||{messages:[]},{escapeHtml:e,icons,renderMessage})}</div><div data-voice-overlays></div>`;
-    app.querySelector('.app-surface').inert=!!state.overlay;app.querySelector('[data-voice-overlays]').innerHTML=overlay();syncMessages(state.currentId);updateVoice();if(state.overlay)app.querySelector('[role="dialog"] button')?.focus({preventScroll:true});document.title='语音对话 · 小安工作台';return;
+    app.querySelector('.app-surface').inert=!!state.overlay;app.querySelector('[data-voice-overlays]').innerHTML=overlay();syncMessages(state.currentId);updateVoice();patchBI();if(state.overlay)app.querySelector('[role="dialog"] button')?.focus({preventScroll:true});document.title='语音对话 · 小安工作台';return;
   }
   app.innerHTML=statusBar()+`<div class="app-surface" ${state.overlay?'inert':''}>${state.view==='home'?home():workspace()}</div>${overlay()}`;
   for(const node of app.querySelectorAll('[data-message-id]')) {
@@ -563,7 +582,7 @@ function updateComposer() {
   input.style.height=Math.min(input.scrollHeight,160)+'px';
 }
 function syncMessages(id,surface=app) {
-  if(id!==state.currentId||!['workspace','voice'].includes(state.view))return;
+  if(id!==state.currentId||!['workspace','voice','dashboard'].includes(state.view))return;
   const c=current(),host=surface.querySelector('[data-messages]'),scroller=surface===app?app.querySelector('[data-message-scroll]'):surface;
   if(!host)return;
   const follows=scroller.scrollHeight-scroller.scrollTop-scroller.clientHeight<100;
@@ -807,14 +826,15 @@ async function startTurn(question, {
   conversationId=null,
   imageCaseId=null,
   clearDraft=false,
-  voiceContext=null
+  voiceContext=null,
+  biInput=null
 }= {}) {
   if(!String(question).trim())return;
   if(String(question).length>8000) {
     notify('请输入不超过8000字的问题，草稿已保留。');
     return;
   }const c=conversationId?await loadConversation(conversationId):await ensureConversation(),id=c.id;
-  if(!state.status?.capabilities?.text) {
+  if(!state.status?.capabilities?.text&&!biInput?.action) {
     notify('文字服务尚未配置，问题与资料已保留。');
     return;
   }
@@ -832,8 +852,10 @@ async function startTurn(question, {
       return;
     }
   }
+  if(!attempt&&!retryRunId&&!imageCaseId&&!biInput&&(bi.state().visible||/(?:BI|看板)/i.test(question)))biInput=bi.reference(id);
+  if(!attempt&&!retryRunId&&bi.state().loading&&biInput){notify('看板范围仍在切换，请稍候重试。');return;}
   const a=attempt|| {
-    key:uid(),question:String(question).trim(),originalDraft:String(question),retryRunId,imageCaseId,clearDraft,draftRevision:drafts.get(id)?.revision||0,seq:-1,accepted:false,phase:'submitting',controller:new AbortController()
+    key:uid(),question:String(question).trim(),originalDraft:String(question),retryRunId,imageCaseId,biInput,clearDraft,draftRevision:drafts.get(id)?.revision||0,seq:-1,accepted:false,phase:'submitting',controller:new AbortController()
   };
   a.phase='submitting';
   a.recovering=false;
@@ -854,6 +876,7 @@ async function startTurn(question, {
       body:JSON.stringify( {
         question:a.question,
         idempotencyKey:a.key,
+        ...(a.biInput?{bi:a.biInput}:{}),
         ...(a.imageCaseId?{imageCaseId:a.imageCaseId}:{}),
         ...(a.retryRunId? {
           retryRunId:a.retryRunId
@@ -957,7 +980,12 @@ const actions= {
   'voice-reconnect-media':()=>voiceController?.reconnectMedia(),
   'voice-replay':()=>{const m=[...(current()?.messages||[])].reverse().find(m=>m.role==='assistant'&&m.status==='completed');if(m)return voiceController?.replay(m);},
   'voice-history':()=>{state.overlay={type:'voice-history'};render();},
-  'future-bi':()=>info('BI看板尚未接入','看板暂不可用。你仍可继续文字问答与文档分析，资料和当前问答会保留。'),
+  'open-bi':openBI,
+  'close-bi':()=>bi.close(),
+  'refresh-bi':()=>bi.refresh(),
+  'reset-bi':()=>bi.select({unitId:'all',month:null,chart:'trend'}),
+  'bi-chart':n=>bi.select({chart:n.dataset.chart}),
+  'bi-question':n=>askBI(n.dataset.question),
   'start-case':n=>runCase(n.dataset.id),
   'image-case':()=>runCase(IMAGE_CASE.id),
   'annotation-details':n=>{const message=current()?.messages.find(m=>m.id===n.dataset.message);if(message){returnFocus={...n.dataset};state.overlay={type:'annotation',message};render();}},
@@ -1042,7 +1070,7 @@ app.addEventListener('click',event=> {
   if(!node||node.disabled||node.dataset.action==='send')return;
   Promise.resolve(actions[node.dataset.action]?.(node)).catch(showError);
 });
-app.addEventListener('change',event=>{if(event.target.matches('[data-voice-device]'))void voiceController?.selectInput(event.target.value);});
+app.addEventListener('change',event=>{if(event.target.matches('[data-voice-device]'))void voiceController?.selectInput(event.target.value);if(event.target.matches('[data-bi-filter]')){const key=event.target.dataset.biFilter;bi.select({[key]:key==='month'?(event.target.value?Number(event.target.value):null):event.target.value}).catch(showError);}});
 app.addEventListener('input',event=> {
   if(event.target.id==='composer') {
     markDraft(state.currentId,event.target.value);
@@ -1109,13 +1137,14 @@ document.addEventListener('keydown',event=> {
   }
 });
 window.addEventListener('hashchange',()=> {
-  if(location.hash==='#/voice'&&voiceActive())return;
-  const view=location.hash==='#/workspace'?'workspace':'home';
+  if(voiceActive()&&['#/voice','#/voice/bi'].includes(location.hash)){if(location.hash==='#/voice'&&bi.state().visible)bi.close();else if(location.hash==='#/voice/bi'&&!bi.state().visible)void openBI();return;}
+  const view=location.hash==='#/dashboard'?'dashboard':location.hash==='#/workspace'?'workspace':'home';
   if(state.view==='voice')stopVoice();
   if(view!==state.view) {
     state.view=view;
     state.overlay=null;
-    if(view==='workspace')ensureConversation().then(render).catch(showError);
+    if(view==='dashboard')void openBI();
+    else if(view==='workspace')ensureConversation().then(render).catch(showError);
     else render();
   }
 });
@@ -1143,6 +1172,7 @@ async function boot() {
     }
   }
   if(state.view==='workspace'&&!state.statusError)await ensureConversation().catch(showError);
+  if(state.view==='dashboard')await openBI();
   render();
   window.XIAOAN_APP_READY=true;
 }

@@ -87,7 +87,9 @@ export function createStore({filename, now = () => new Date().toISOString(), id 
   }
   function getConversation(owner, conversationId) {
     const row = ownedConversation(owner, conversationId);
-    return {id: row.id, title: row.title, draft: row.draft, activeRunId: row.active_run_id,
+    const latest=query('SELECT manifest_json FROM runs WHERE conversation_id=? ORDER BY rowid DESC LIMIT 1',row.id);
+    const biContext=latest?JSON.parse(latest.manifest_json).biContext??null:null;
+    return {id: row.id, title: row.title, draft: row.draft, activeRunId: row.active_run_id, biContext,
       createdAt: row.created_at, updatedAt: row.updated_at,
       resources: all('SELECT * FROM resources WHERE conversation_id=? ORDER BY rowid', row.id).map(metadata),
       messages: all('SELECT * FROM messages WHERE conversation_id=? ORDER BY rowid', row.id).map(message)};
@@ -122,12 +124,12 @@ export function createStore({filename, now = () => new Date().toISOString(), id 
       userMessage: message(query("SELECT * FROM messages WHERE run_id=? AND role='user'", run.id)),
       assistantMessage: message(query("SELECT * FROM messages WHERE run_id=? AND role='assistant'", run.id))};
   }
-  function acceptRun(owner, conversationId, {question, idempotencyKey, retryRunId = null, image = null} = {}) {
+  function acceptRun(owner, conversationId, {question, idempotencyKey, retryRunId = null, image = null, bi = null, biRequest = null} = {}) {
     question = required(question); idempotencyKey = required(idempotencyKey);
     if (retryRunId !== null) retryRunId = required(retryRunId);
     return transaction(() => {
       const convo = ownedConversation(owner, conversationId);
-      const requestDigest = digest(json({question, retryRunId, ...(image ? {image:{id:image.id,version:image.version}} : {})}));
+      const requestDigest = digest(json({question, retryRunId, ...(biRequest?{bi:biRequest}:{}), ...(image ? {image:{id:image.id,version:image.version}} : {})}));
       const existing = query('SELECT * FROM runs WHERE conversation_id=? AND idempotency_key=?', convo.id, idempotencyKey);
       if (existing) {
         if (existing.request_digest !== requestDigest) throw new StoreError('IDEMPOTENCY_CONFLICT', 409, '同一提交标识不能用于不同问题。');
@@ -144,8 +146,10 @@ export function createStore({filename, now = () => new Date().toISOString(), id 
         const resources = all('SELECT * FROM resources WHERE conversation_id=? AND active=1 ORDER BY rowid', convo.id);
         if (resources.some(resource => resource.state !== 'ready')) throw new StoreError('RESOURCE_NOT_READY', 409, '当前资料尚未就绪，请处理或移除后再提问。');
         const previous = query('SELECT manifest_json FROM runs WHERE conversation_id=? ORDER BY rowid DESC LIMIT 1',convo.id);
-        const retainedImage = image ?? (previous ? JSON.parse(previous.manifest_json).image : null);
-        manifest = {question, ...(retainedImage ? {image:retainedImage} : {}), resources: resources.map(resource => ({...metadata(resource), text: resource.text})),
+        const previousInput=previous?JSON.parse(previous.manifest_json):{};
+        const retainedImage = image ?? (biRequest?null:previousInput.image);
+        const biContext=bi??previousInput.biContext??null;
+        manifest = {question, ...(biContext?{biContext}:{}), ...(biRequest?{biActive:true,...(biRequest.action?{biAction:biRequest.action}:{})}:{}), ...(retainedImage ? {image:retainedImage} : {}), resources: resources.map(resource => ({...metadata(resource), text: resource.text})),
           history: all("SELECT role,text FROM messages WHERE conversation_id=? AND text<>'' ORDER BY rowid", convo.id)
             .map(item => ({role: item.role, content: item.text}))};
       }

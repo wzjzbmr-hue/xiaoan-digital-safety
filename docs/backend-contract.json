@@ -1,7 +1,7 @@
 {
-  "version": "S1-S2-actual-2",
+  "version": "S1-S2-S3-actual-3",
   "kind": "actual_implementation_projection",
-  "stage": "S1+S2候选",
+  "stage": "S1+S2+S3候选",
   "verification": {
     "generator": "schema/constants/snapshot consistency only",
     "tests": "linked, not executed by this generator",
@@ -12,7 +12,7 @@
   },
   "sourceSnapshot": {
     "algorithm": "sha256",
-    "digest": "f749e77ff7dabf5352cfba0e61ffd24c3ae7d2ceb196bbbd87118287ea08e758",
+    "digest": "c8621d024ad8ed900f616b6451cd8c1c5078c9730bb88641eae60e7f7ab8407f",
     "files": [
       {
         "path": "app/answer-format.mjs",
@@ -21,8 +21,8 @@
       },
       {
         "path": "app/answer-speech.mjs",
-        "bytes": 213,
-        "sha256": "0dd62ac345162cd11d829dd1e0be0e6538430cc146db6629d3a8af5c21fc1719"
+        "bytes": 226,
+        "sha256": "2607fd5c35bbe06d183817516db6095d32be90f8854337e314e95c2e345ce5f7"
       },
       {
         "path": "app/app.css",
@@ -31,13 +31,28 @@
       },
       {
         "path": "app/app.mjs",
-        "bytes": 51700,
-        "sha256": "fc6a761fb10ba43915f7aad2bee898757b61a662db0798b52cf78589482c038e"
+        "bytes": 54552,
+        "sha256": "b33e66bfd6392aedf66fe03c440e611529f486adc285e4c345134de884d9fcc2"
       },
       {
         "path": "app/avatar-adapter.mjs",
         "bytes": 438,
         "sha256": "8f388be4db8649a67238f5823f5e751e1cc9622de328c9b0bc22d60a0b679a4b"
+      },
+      {
+        "path": "app/bi-controller.mjs",
+        "bytes": 3095,
+        "sha256": "7166673c81a955915496774b30378471449c7f45631a50119fca1b4608e13f7f"
+      },
+      {
+        "path": "app/bi-view.mjs",
+        "bytes": 5155,
+        "sha256": "a0d9f5e060704eac18374788b286dfc787f7dd984b1df841b1938cf0835e1bde"
+      },
+      {
+        "path": "app/bi.css",
+        "bytes": 5676,
+        "sha256": "a18d4aebac393679cb1b33e987b29b8c9abc279b3910ed3be7b0a4299f35b689"
       },
       {
         "path": "app/image-overlay.mjs",
@@ -51,8 +66,8 @@
       },
       {
         "path": "app/index.html",
-        "bytes": 690,
-        "sha256": "ff0d04f8a1f11733ce43679e692d25d93a140fcab058031278bd5104202fa300"
+        "bytes": 732,
+        "sha256": "75553b05f91d4035e5b7600e6db1393cdc047b4703426777f02caa76256be69f"
       },
       {
         "path": "app/input-devices.mjs",
@@ -76,8 +91,8 @@
       },
       {
         "path": "app/voice-view.mjs",
-        "bytes": 8319,
-        "sha256": "44a44561b14ee6c05e674738c4d37464e3a1ecdb59ed964af92e4a4914dff5a6"
+        "bytes": 8370,
+        "sha256": "dd7ce5dee6dc4e8a3c38faa340b566f3079e6f76982043c55663c29a124bbb9b"
       },
       {
         "path": "app/voice.css",
@@ -101,13 +116,23 @@
       },
       {
         "path": "src/server/answer-stream.mjs",
-        "bytes": 6201,
-        "sha256": "20e7d16a52aa89e2db61447f82df2b36f327f37e6a4bf2717e09f3dcd62e7a6d"
+        "bytes": 6492,
+        "sha256": "b78769a0c932e0e9de0b1435970cf3adbdeb99562191fe28ee2887c192930d84"
       },
       {
         "path": "src/server/avatar-provider.mjs",
         "bytes": 1087,
         "sha256": "f651c88280784307d9f92ac5c499b09fea2a9ad488497b224dd45464b3dc4a2e"
+      },
+      {
+        "path": "src/server/bi-provider.mjs",
+        "bytes": 2340,
+        "sha256": "c8cea1b036f5d03066a452b5b757d22883c7ab2482241ae78ccd3d46bbcffb6e"
+      },
+      {
+        "path": "src/server/bi-service.mjs",
+        "bytes": 5376,
+        "sha256": "d350f6499f96adbd1d16bf53306c2f99914cd4fb1217ace33435a53f793bc0fa"
       },
       {
         "path": "src/server/contracts.mjs",
@@ -116,8 +141,8 @@
       },
       {
         "path": "src/server/conversation-service.mjs",
-        "bytes": 15892,
-        "sha256": "67977149f326231543c8bb96f6f3fb687f2e0bf5230efbc35509cc37e511b941"
+        "bytes": 17354,
+        "sha256": "092a105c227d2b5aeb4339f3617aa87186b2de1774b8acbfc8bcde0f07d26cde"
       },
       {
         "path": "src/server/diagnostics.mjs",
@@ -131,8 +156,8 @@
       },
       {
         "path": "src/server/http.mjs",
-        "bytes": 16160,
-        "sha256": "494bb3702b8a3f3a79f0c1c9e0e80b606e8327024e44c217763fef5507e69a5f"
+        "bytes": 17137,
+        "sha256": "66a94b0d0798c8cdf40056fe6550ef69e0d495a92ea65650661598de45c5f1b3"
       },
       {
         "path": "src/server/image-analysis.mjs",
@@ -151,13 +176,18 @@
       },
       {
         "path": "src/server/store.mjs",
-        "bytes": 17361,
-        "sha256": "62bb302772adf03b3d7c2069b74cc314966f22154d06479d8dd6e6227e74cf26"
+        "bytes": 17864,
+        "sha256": "346ccc19786242415dae580a15f80fa1a4504e80b38c57dd9f271e5d994188a8"
       },
       {
         "path": "src/server/voice-gateway.mjs",
         "bytes": 5656,
         "sha256": "41a8c6bc459c0278e40302e5199f59834648a22dcbd8ebbf76e2726eac775b80"
+      },
+      {
+        "path": "src/shared/bi-contract.mjs",
+        "bytes": 2209,
+        "sha256": "6006b52536d168f9aeb169201a0eda5d19e18a74dcf5ea4d7d8a53b1c77ed4a8"
       },
       {
         "path": "src/shared/demo-cases.mjs",
@@ -196,8 +226,8 @@
       },
       {
         "path": "src/voice-kit/speech-policy.js",
-        "bytes": 4286,
-        "sha256": "b07e8fbb3d8d0a9877c5aba065d5113af87b135ab8a4157a5d9630c86518edd8"
+        "bytes": 4335,
+        "sha256": "8d3b29d6d17c176c619ec4bb1112471984059e612a19c89887b3413769c8c2d3"
       },
       {
         "path": "src/voice-kit/speech-stream.js",
@@ -211,8 +241,8 @@
       },
       {
         "path": "tools/backend-models.mjs",
-        "bytes": 37336,
-        "sha256": "ff49947e13e80a30cb66ef66c636e93884a42db4cddda6f88d06c999dec0701d"
+        "bytes": 38086,
+        "sha256": "0ac661469c27ecaa5eb3421dab13be411ecb61563a7d131ce8d443e25120061e"
       },
       {
         "path": "tools/voice-models.mjs",
@@ -291,6 +321,26 @@
       "responsibility": "受限私有诊断文本日志，失败旁路"
     },
     {
+      "file": "src/shared/bi-contract.mjs",
+      "responsibility": "允许动作、图表及保守口语意图；问题/否定不产生控制"
+    },
+    {
+      "file": "src/server/bi-provider.mjs",
+      "responsibility": "私有同源台账/通报文件适配；校验与规范化，可按read契约替换"
+    },
+    {
+      "file": "src/server/bi-service.mjs",
+      "responsibility": "确定性统计、范围与数据版本快照、引用校验；不依赖人物或模型"
+    },
+    {
+      "file": "app/bi-controller.mjs",
+      "responsibility": "同会话看板状态、取消/迟到隔离、实际渲染完成后的控制回执"
+    },
+    {
+      "file": "app/bi-view.mjs",
+      "responsibility": "当前图表与历史不可变数据依据；不计算业务统计或调用供应商"
+    },
+    {
       "file": "app/voice-view.mjs",
       "responsibility": "批准S0布局的实际DOM与独立局部更新；保持人物iframe、常驻丰富聊天和实时输入条"
     },
@@ -343,17 +393,17 @@
     "http": {
       "path": "src/server/http.mjs",
       "symbol": "createApplication",
-      "line": 72
+      "line": 78
     },
     "owner": {
       "path": "src/server/http.mjs",
       "symbol": "owner cookie boundary",
-      "line": 114
+      "line": 121
     },
     "service": {
       "path": "src/server/conversation-service.mjs",
       "symbol": "createConversationService",
-      "line": 20
+      "line": 21
     },
     "store": {
       "path": "src/server/store.mjs",
@@ -363,7 +413,7 @@
     "accept": {
       "path": "src/server/store.mjs",
       "symbol": "acceptRun",
-      "line": 125
+      "line": 127
     },
     "documents": {
       "path": "src/server/documents.mjs",
@@ -378,7 +428,7 @@
     "filter": {
       "path": "src/server/answer-stream.mjs",
       "symbol": "createAnswerFilter",
-      "line": 5
+      "line": 6
     },
     "providers": {
       "path": "src/server/providers.mjs",
@@ -393,7 +443,7 @@
     "recovery": {
       "path": "app/app.mjs",
       "symbol": "recover",
-      "line": 661
+      "line": 680
     }
   },
   "routes": [
@@ -406,7 +456,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 72
+        "line": 78
       }
     },
     {
@@ -418,7 +468,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 72
+        "line": 78
       }
     },
     {
@@ -430,7 +480,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 72
+        "line": 78
       }
     },
     {
@@ -442,7 +492,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 72
+        "line": 78
       }
     },
     {
@@ -454,7 +504,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 72
+        "line": 78
       }
     },
     {
@@ -466,7 +516,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 72
+        "line": 78
       }
     },
     {
@@ -478,7 +528,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 72
+        "line": 78
       }
     },
     {
@@ -490,7 +540,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 72
+        "line": 78
       }
     },
     {
@@ -502,7 +552,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 72
+        "line": 78
       }
     },
     {
@@ -514,7 +564,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 72
+        "line": 78
       }
     },
     {
@@ -526,7 +576,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 72
+        "line": 78
       }
     },
     {
@@ -538,7 +588,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 72
+        "line": 78
       }
     },
     {
@@ -550,8 +600,15 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 72
+        "line": 78
       }
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/:id/bi?unitId=&month=&chart=",
+      "input": "scope；缺省all/全部收录月份/trend",
+      "output": "{snapshot:{datasetVersion,snapshotId,scope,facts,charts,coverage,catalog}}",
+      "boundary": "同一owner现有会话；数据未配503、无效范围409；只读，无媒体副作用"
     },
     {
       "method": "POST",
@@ -562,7 +619,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 72
+        "line": 78
       }
     },
     {
@@ -574,7 +631,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 72
+        "line": 78
       }
     },
     {
@@ -586,7 +643,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 72
+        "line": 78
       }
     },
     {
@@ -598,7 +655,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 72
+        "line": 78
       }
     },
     {
@@ -610,7 +667,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 72
+        "line": 78
       }
     }
   ],
@@ -874,7 +931,7 @@
             "primaryKeyOrder": 0,
             "defaultSql": "'null'",
             "databaseEnum": null,
-            "description": "上传/知识库/模型来源、检索状态与未联网声明；图片轮还保存同图版本观察/未知/findingId及可选annotation快照（坐标、条件、原文span关联、排序）"
+            "description": "上传/知识库/模型/BI来源、检索状态与未联网声明；BI含程序统计与历史图快照；图片轮还保存同图版本观察/未知/findingId及可选annotation快照（坐标、条件、原文span关联、排序）"
           },
           {
             "position": 10,
@@ -1138,7 +1195,7 @@
             "primaryKeyOrder": 0,
             "defaultSql": null,
             "databaseEnum": null,
-            "description": "question、retryRunId及显式选择的图片ID/版本的请求意图摘要，不是完整Manifest摘要"
+            "description": "question、retryRunId、BI请求引用/动作及显式选择的图片ID/版本的请求意图摘要，不是完整Manifest摘要"
           },
           {
             "position": 4,
@@ -1158,7 +1215,7 @@
             "primaryKeyOrder": 0,
             "defaultSql": null,
             "databaseEnum": null,
-            "description": "受理时冻结的问题、资料正文及版本、历史消息、可选图片ID/版本/URL；不保存Base64"
+            "description": "受理时冻结的问题、资料正文及版本、历史消息、可选图片ID/版本/URL和BI快照/本轮模式/动作；不保存Base64"
           },
           {
             "position": 6,
@@ -1315,6 +1372,42 @@
       "meaning": "部署私有配置/适配器声明；前者ws/wss不得带凭据和query，后者非公开文件；CSP只允许声明的固定HTTPS origin；不承诺换URL即兼容第二厂商"
     }
   ],
+  "biDictionary": {
+    "actions": [
+      "open",
+      "close",
+      "filter",
+      "chart",
+      "reset"
+    ],
+    "charts": {
+      "trend": "月度趋势",
+      "ranking": "单位排名",
+      "severity": "违章等级"
+    },
+    "provider": "read()->{version,label,units,records,months}；首版FileBIProvider，本地真实统计；无第二厂商/动态插件",
+    "input": "turns.bi={scope,snapshotId,datasetVersion,action?}；只接收引用，拒绝客户端facts；新轮重算并核对版本；同键恢复/原轮重试复用原Manifest",
+    "manifest": "biContext为服务器冻结的完整BISnapshot，持续沿后续同会话Manifest保留；biActive表示本轮明确针对看板，biAction只属于本轮控制不继承。conversation.biContext从最近Manifest投影，不增加表/列。",
+    "output": "provenance.kind=bi或bi-control；provenance.bi保存本轮完整数据/图快照；控制只在真实UI应用完成后请求回执，模型不执行控制；历史图不随新筛选改变",
+    "scope": {
+      "unitId": "all或稳定单位ID；all排除施工主体防重复",
+      "month": "null全部收录月份或已有数字月份；缺月不补零",
+      "chart": "BI_CHARTS的键"
+    },
+    "facts": {
+      "points": "单位月度台账积分之和，分",
+      "ledgerViolations": "台账四等级数量之和，条",
+      "severe": "台账Ⅰ/Ⅱ/Ⅲ合计，条",
+      "ledgerCounts": "[Ⅰ,Ⅱ,Ⅲ,一般]，条",
+      "reportSites": "通报筛选后的现场记录数，个；不等于台账数量",
+      "reportItems": "通报各现场行为条数，条；不等于台账数量",
+      "unitCount": "参与责任主体数，个",
+      "keywords": "通报行为关键词命中条数；一条可多词，不可相加为总数"
+    },
+    "snapshot": "datasetVersion为源内容SHA256；snapshotId为范围、口径、统计、图及目录的SHA256；数据/范围/图任一变化产生新身份；历史已保存快照可离线读取",
+    "lifecycle": "文件仅服务器私有路径，600；快照随会话run/message持久，不存媒体。筛选暂存浏览器内存，最近已提交分析/控制随刷新恢复；尚未提问的临时筛选刷新不承诺恢复",
+    "safeguards": "加载10s；旧请求/离页AbortController+epoch；失败保留旧范围。10s为当前保护值非SLO；无延后任务/ready轮询。"
+  },
   "models": {
     "S1-C01": {
       "title": "实际组件依赖（逻辑职责）",
@@ -1375,6 +1468,26 @@
       "title": "播报完成独立于文字完成",
       "kind": "stateDiagram-v2",
       "source": "stateDiagram-v2\n [*] --> buffering\n buffering --> rendering: 有可播正文且媒体就绪\n rendering --> waiting: 主回答完成并finish流\n waiting --> finished: 匹配原生FINISHED\n rendering --> error: 真正改写已发送正文/媒体异常\n waiting --> error: 原生失败/超时\n rendering --> interrupted: 插话/挂断撤销代际\n waiting --> interrupted: 插话/挂断撤销代际\n error --> buffering: 用户重播已保存真实答案\n finished --> buffering: 用户明确重播原答案\n interrupted --> buffering: 用户重播已完成文字\n note right of error\n 有效文字继续保留\n 命令发出不等于有声音\n 物理输出须另验\n end note"
+    },
+    "S3-C01": {
+      "title": "BI独立能力与同一会话路径",
+      "kind": "flowchart",
+      "source": "flowchart LR\n  UI[点击或实时语音] --> C[BI控制器]\n  C -->|读取范围| B[owner保护的快照服务]\n  B --> P[私有文件数据适配]\n  C -->|画面成功后 控制或分析| T[当前轮流式编排]\n  T --> D[(既有SQLite Manifest与消息)]\n  T -->|分析使用程序统计| M[文本模型适配]\n  T -->|真实回答与回执| V[既有语音与人物交付]\n  C -->|保留DOM与ASR连接| V"
+    },
+    "S3-Q01": {
+      "title": "实际控制回执及同快照分析",
+      "kind": "sequenceDiagram",
+      "source": "sequenceDiagram\n participant U as 点击或最终语句\n participant C as BI控制器与DOM\n participant B as BI快照服务\n participant T as 当前轮编排与Store\n participant M as 文本模型\n participant V as 既有数字人\n U->>C: 打开 或筛选 切图\n C->>B: GET 当前会话bi(scope)\n B-->>C: 程序统计与snapshotId\n C->>C: 应用画面并等待渲染帧\n alt 语音控制且本轮仍有效\n C->>T: turns(question,bi引用,action)\n T->>B: 核验版本与范围\n T-->>C: 持久回执 不调用模型\n C->>V: 同一人物播报回执\n end\n U->>C: 分析当前看板\n C->>T: turns(question,bi引用)\n T->>B: 重算并核对snapshotId\n alt 同版本\n T->>T: 冻结Manifest与有效历史\n T->>M: 同范围程序统计和会话资料\n M-->>C: 当前消息流式正文\n C->>V: 原人物增量播报\n T-->>C: answer_done 含历史图快照\n else 版本改变\n T-->>C: 409 提示刷新 不代换数据\n end\n Note over C,V: 退出BI仅切回舞台 HOME或结束语音才释放媒体"
+    },
+    "S3-S01": {
+      "title": "看板展示与取消状态 语音生命周期独立",
+      "kind": "stateDiagram-v2",
+      "source": "stateDiagram-v2\n [*] --> closed\n closed --> loading: 点击或明确打开意图 / 读取快照\n loading --> open: 当前epoch且未取消 / 应用DOM\n loading --> closed: 失败或离页 / 保留会话\n open --> applying: 选择单位月份图表 / 读取候选\n applying --> open: 当前请求成功 / 更新快照与回执\n applying --> open: 失败 / 旧范围继续并显示原因\n open --> closed: 退出看板 / 保留ASR与人物\n applying --> closed: 退出或离页 / 取消并隔离迟到\n note right of open\n 分析是独立当前轮\n 新筛选不修改历史图\n 结束语音或HOME才停媒体\n end note"
+    },
+    "S3-D01": {
+      "title": "实际快照与持久JSON关系 非新增数据库表",
+      "kind": "classDiagram",
+      "source": "classDiagram\n class BISnapshot {\n  datasetVersion SHA256\n  snapshotId SHA256\n  scope unitId_month_chart\n  facts programComputed\n  charts trend_ranking_severity\n  coverage missingMonths_note\n }\n class RunManifest {\n  question\n  biContext\n  biActive\n  biAction\n }\n class MessageProvenance {\n  kind\n  bi\n }\n class BIRequest {\n  scope\n  datasetVersion\n  snapshotId\n  action_optional\n }\n RunManifest --> BISnapshot : freezes\n MessageProvenance --> BISnapshot : historicalChart\n BIRequest --> BISnapshot : resolvesAndVerifies"
     },
     "S1-E01": {
       "title": "实际四表ER（只画DDL外键）",
@@ -1585,6 +1698,41 @@
     },
     {
       "requirements": [
+        "R01",
+        "R02",
+        "R04",
+        "R09",
+        "R10",
+        "R12",
+        "R14",
+        "R16"
+      ],
+      "stage": "S3候选",
+      "tests": [
+        "T18",
+        "T19",
+        "T20",
+        "T24"
+      ],
+      "acceptance": [
+        "A09",
+        "A12"
+      ],
+      "code": [
+        "src/shared/bi-contract.mjs",
+        "src/server/bi-provider.mjs",
+        "src/server/bi-service.mjs",
+        "app/bi-controller.mjs",
+        "app/bi-view.mjs"
+      ],
+      "testFiles": [
+        "tests/bi.test.mjs",
+        "tests/bi_ui.py"
+      ],
+      "meaning": "当前控制/分析范围自测与用户验收分别记录"
+    },
+    {
+      "requirements": [
         "R07",
         "R08",
         "R09",
@@ -1637,7 +1785,7 @@
   ],
   "boundaries": {
     "identity": "owner cookie capability; no account/enterprise identity",
-    "input": "Manifest freezes question/resources including original text and versions/history plus optional image reference",
+    "input": "Manifest freezes question/resources/history/image and server-resolved BI snapshot; control mode only current round",
     "retry": "new runId from original Manifest; new healthy compatible provider may be used",
     "cancel": "application authority invalidates run before async provider cleanup; remote cost termination not guaranteed",
     "recovery": "single explicit submission-key/run lookup, never normal ready polling",
@@ -1647,7 +1795,6 @@
     "knowledge": "local uploads/retrieval/model provenance; searchedWeb=false",
     "unconnected": [
       "independent TTS",
-      "BI",
       "web search",
       "voiceprint"
     ],

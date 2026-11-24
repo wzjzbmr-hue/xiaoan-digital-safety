@@ -30,7 +30,7 @@ export function interruptionIntent(text) {
 
 /** Background statements do not seize a running turn; explicit requests still can. */
 export function looksLikeVoiceRequest(text) {
-  return /[?？]|什么|为何|为什么|怎么|如何|哪些|哪个|多少|能否|是否|^(?:小安[，,\s]*)?(?:请|帮我|给我|我想|介绍|查询|查一下|分析|打开|开启|进入|退出|关闭|返回|看看|告诉我)/i.test(String(text||'').trim());
+  return /[?？]|什么|为何|为什么|怎么|如何|哪些|哪个|多少|能否|是否|^(?:小安[，,\s]*)?(?:请|帮我|给我|我想|介绍|查询|查一下|分析|打开|开启|进入|退出|关闭|返回|看看|告诉我|切换|显示|查看|只看|筛选|重置|收起)/i.test(String(text||'').trim());
 }
 
 // Conservative guard for observed ASR tails after overlap. This is not a

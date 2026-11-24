@@ -1,6 +1,6 @@
-# S1＋S2候选｜实际后端、数据与交互模型
+# S1＋S2＋S3候选｜实际后端、数据与交互模型
 
-由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：f749e77ff7dabf5352cfba0e61ffd24c3ae7d2ceb196bbbd87118287ea08e758。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
+由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：c8621d024ad8ed900f616b6451cd8c1c5078c9730bb88641eae60e7f7ab8407f。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
 
 当前是同一Node进程中的模块化实现，SQLite本地持久化。没有独立问答任务队列、轮询ready、确认交付或确认播报流程。S2实时识别/百度数字人已在隔离候选接入；S3真实BI、完整S4通用图片及网络搜索未接；指定PNG案例已接真实视觉端口，属限定增量；首版没有声纹控件或运行依赖。此文件不宣称完整S1或真实供应商效果通过。
 
@@ -25,6 +25,11 @@
 | src/server/providers.mjs | 文本/视觉流与知识库检索适配、取消/超时和上游协议边界 |
 | src/server/store.mjs | SQLite事务、owner归属、Manifest、幂等、生成终态与重启恢复 |
 | src/server/diagnostics.mjs | 受限私有诊断文本日志，失败旁路 |
+| src/shared/bi-contract.mjs | 允许动作、图表及保守口语意图；问题/否定不产生控制 |
+| src/server/bi-provider.mjs | 私有同源台账/通报文件适配；校验与规范化，可按read契约替换 |
+| src/server/bi-service.mjs | 确定性统计、范围与数据版本快照、引用校验；不依赖人物或模型 |
+| app/bi-controller.mjs | 同会话看板状态、取消/迟到隔离、实际渲染完成后的控制回执 |
+| app/bi-view.mjs | 当前图表与历史不可变数据依据；不计算业务统计或调用供应商 |
 | app/voice-view.mjs | 批准S0布局的实际DOM与独立局部更新；保持人物iframe、常驻丰富聊天和实时输入条 |
 | app/input-devices.mjs | 浏览器音频输入枚举、devicechange、选择提交/回退及本机偏好；不采集音频或调用人物 |
 | app/voice-controller.mjs | 同一conversation接入编排、取消/重播、ASR日志与许可释放 |
@@ -120,13 +125,14 @@ sequenceDiagram
 | GET | /api/runs/:id | 无 | {run:{id,conversationId,status,seq,error},messages} | run所属会话owner；不返回Manifest |
 | POST | /api/runs/:id/evidence/verify | {} | {sources} | run所属owner；仅completed；同run并发合并；核验同版本已存原文，不重答 |
 | POST | /api/runs/:id/cancel | 客户端发送{}；服务端不读取正文 | {run} | run所属会话owner；仅running可取消 |
+| GET | /api/conversations/:id/bi?unitId=&month=&chart= |  |  |  |
 | POST | /api/voice/session | {conversationId} | {sessionId,asrPath,avatarAvailable} | 同一owner现存会话；新许可撤销旧媒体；不新建业务会话；未配置503/容量429 |
 | POST | /api/voice/session/:id/avatar | {} | {url} | owner+活动媒体许可；人物适配未装配503；迟到签名丢弃 |
 | DELETE | /api/voice/session/:id | 无 | {ok:true} | owner；撤销许可并关闭ASR套接字；浏览器另行销毁iframe |
 | POST | /api/voice/events | {sessionId,events:[{kind,type?,text?,phase?,runId?,messageId?,decision?}]} | {accepted} | owner；最多20事件；白名单字段；记录失败不阻塞业务；不代表无损保存 |
 | WS | /api/voice/asr?sessionId=... | PCM16LE/16kHz/mono | ready/partial/result/error(JSON) | 现有owner cookie+活动许可+匹配本机Host/Origin；拒绝额外query；每许可1连接/全局2连接 |
 
-当前开发服务只接受本机localhost/127.0.0.1及匹配的Origin；静态资源为显式白名单。JSON写入按Content-Type/大小校验，cancel请求不使用正文。预置图片GET不创建owner cookie；其他API的owner来自服务端随机生成、HttpOnly/SameSite=Strict、30天有效的xiaoan_owner cookie，SQLite操作按所属会话校验；跨owner与不存在统一404。它是浏览器持有的隔离凭证，不是登录、账号或企业权限体系；丢失cookie没有账号找回入口。凭据留服务端，公共API不返回Manifest，普通资源列表不含text；已采用引用的片段/相邻/父段可由其owner阅读，小资料可能包含完整原文。证据：[src/server/http.mjs:114](../src/server/http.mjs#L114)。
+当前开发服务只接受本机localhost/127.0.0.1及匹配的Origin；静态资源为显式白名单。JSON写入按Content-Type/大小校验，cancel请求不使用正文。预置图片GET不创建owner cookie；其他API的owner来自服务端随机生成、HttpOnly/SameSite=Strict、30天有效的xiaoan_owner cookie，SQLite操作按所属会话校验；跨owner与不存在统一404。它是浏览器持有的隔离凭证，不是登录、账号或企业权限体系；丢失cookie没有账号找回入口。凭据留服务端，公共API不返回Manifest，普通资源列表不含text；已采用引用的片段/相邻/父段可由其owner阅读，小资料可能包含完整原文。证据：[src/server/http.mjs:121](../src/server/http.mjs#L121)。
 
 流为同一次POST的text/event-stream，事件封套type/runId/seq/payload；连接内seq从1递增，与run持久seq分开。15秒心跳是注释，不伪造进度；EOF本身不构成answer_done。提供器须确认其业务完成（当前文本适配以[DONE]收口），截断按协议失败处理。
 
@@ -498,7 +504,7 @@ active_run_id、retry_run_id是应用维护的逻辑引用，当前没有数据�
 | sources_json | TEXT | true | 0 | '[]' | 未声明CHECK枚举 | 本轮实际采用来源和原文核验信息 |
 | suggestions_json | TEXT | true | 0 | '[]' | 未声明CHECK枚举 | 本轮建议问题数组 |
 | suggestions_status | TEXT | true | 0 | 'pending' | 未声明CHECK枚举 | 建议独立状态，不反写生成终态 |
-| provenance_json | TEXT | true | 0 | 'null' | 未声明CHECK枚举 | 上传/知识库/模型来源、检索状态与未联网声明；图片轮还保存同图版本观察/未知/findingId及可选annotation快照（坐标、条件、原文span关联、排序） |
+| provenance_json | TEXT | true | 0 | 'null' | 未声明CHECK枚举 | 上传/知识库/模型/BI来源、检索状态与未联网声明；BI含程序统计与历史图快照；图片轮还保存同图版本观察/未知/findingId及可选annotation快照（坐标、条件、原文span关联、排序） |
 | attachments_json | TEXT | true | 0 | '[]' | 未声明CHECK枚举 | 本轮文本资料及图片元数据快照；图片kind=image、id/version/url，不含图像字节或资料全文 |
 | error_json | TEXT | false | 0 |  | 未声明CHECK枚举 | 消息的安全失败信息 |
 | created_at | TEXT | true | 0 |  | 未声明CHECK枚举 | 创建时间 |
@@ -528,9 +534,9 @@ active_run_id、retry_run_id是应用维护的逻辑引用，当前没有数据�
 | id | TEXT | false | 1 |  | 未声明CHECK枚举 | 全局run ID |
 | conversation_id | TEXT | true | 0 |  | 未声明CHECK枚举 | 所属会话 |
 | idempotency_key | TEXT | true | 0 |  | 未声明CHECK枚举 | 同会话请求幂等键 |
-| request_digest | TEXT | true | 0 |  | 未声明CHECK枚举 | question、retryRunId及显式选择的图片ID/版本的请求意图摘要，不是完整Manifest摘要 |
+| request_digest | TEXT | true | 0 |  | 未声明CHECK枚举 | question、retryRunId、BI请求引用/动作及显式选择的图片ID/版本的请求意图摘要，不是完整Manifest摘要 |
 | retry_run_id | TEXT | false | 0 |  | 未声明CHECK枚举 | 显式重试的原run逻辑引用；未声明数据库外键 |
-| manifest_json | TEXT | true | 0 |  | 未声明CHECK枚举 | 受理时冻结的问题、资料正文及版本、历史消息、可选图片ID/版本/URL；不保存Base64 |
+| manifest_json | TEXT | true | 0 |  | 未声明CHECK枚举 | 受理时冻结的问题、资料正文及版本、历史消息、可选图片ID/版本/URL和BI快照/本轮模式/动作；不保存Base64 |
 | status | TEXT | true | 0 |  | ["running","completed","failed","cancelled"] | 生成权威状态；accepted是事件，当前未独立持久为状态 |
 | seq | INTEGER | true | 0 | 0 | 未声明CHECK枚举 | 该run持久化变更序号；不同于每HTTP连接的SSE序号 |
 | error_json | TEXT | false | 0 |  | 未声明CHECK枚举 | 失败的安全错误码和用户信息 |
@@ -538,6 +544,22 @@ active_run_id、retry_run_id是应用维护的逻辑引用，当前没有数据�
 | updated_at | TEXT | true | 0 |  | 未声明CHECK枚举 | 最近run变更时间 |
 
 唯一索引：(id)；(conversation_id, idempotency_key)。
+
+## S3实际BI数据与控制字典
+
+| 字段/边界 | 含义 |
+| --- | --- |
+| actions | ["open","close","filter","chart","reset"] |
+| charts | {"trend":"月度趋势","ranking":"单位排名","severity":"违章等级"} |
+| provider | read()->{version,label,units,records,months}；首版FileBIProvider，本地真实统计；无第二厂商/动态插件 |
+| input | turns.bi={scope,snapshotId,datasetVersion,action?}；只接收引用，拒绝客户端facts；新轮重算并核对版本；同键恢复/原轮重试复用原Manifest |
+| manifest | biContext为服务器冻结的完整BISnapshot，持续沿后续同会话Manifest保留；biActive表示本轮明确针对看板，biAction只属于本轮控制不继承。conversation.biContext从最近Manifest投影，不增加表/列。 |
+| output | provenance.kind=bi或bi-control；provenance.bi保存本轮完整数据/图快照；控制只在真实UI应用完成后请求回执，模型不执行控制；历史图不随新筛选改变 |
+| scope | {"unitId":"all或稳定单位ID；all排除施工主体防重复","month":"null全部收录月份或已有数字月份；缺月不补零","chart":"BI_CHARTS的键"} |
+| facts | {"points":"单位月度台账积分之和，分","ledgerViolations":"台账四等级数量之和，条","severe":"台账Ⅰ/Ⅱ/Ⅲ合计，条","ledgerCounts":"[Ⅰ,Ⅱ,Ⅲ,一般]，条","reportSites":"通报筛选后的现场记录数，个；不等于台账数量","reportItems":"通报各现场行为条数，条；不等于台账数量","unitCount":"参与责任主体数，个","keywords":"通报行为关键词命中条数；一条可多词，不可相加为总数"} |
+| snapshot | datasetVersion为源内容SHA256；snapshotId为范围、口径、统计、图及目录的SHA256；数据/范围/图任一变化产生新身份；历史已保存快照可离线读取 |
+| lifecycle | 文件仅服务器私有路径，600；快照随会话run/message持久，不存媒体。筛选暂存浏览器内存，最近已提交分析/控制随刷新恢复；尚未提问的临时筛选刷新不承诺恢复 |
+| safeguards | 加载10s；旧请求/离页AbortController+epoch；失败保留旧范围。10s为当前保护值非SLO；无延后任务/ready轮询。 |
 
 ## 生命周期、隔离和诊断
 
@@ -564,6 +586,6 @@ active_run_id、retry_run_id是应用维护的逻辑引用，当前没有数据�
 | R04/R09/R11/R16 | S1+S4限定案例 | T07/T21 | A06 | src/server/image-annotation.mjs, src/server/annotation-provider.mjs, src/shared/image-priority.mjs, app/image-result.mjs, tests/image-annotation.test.mjs |
 | R16 | S1 | T01/T22 | A01/A11 | tools/backend-models.mjs |
 
-此工具只执行内存DDL/PRAGMA、契约导入和产物一致性检查，不调用供应商、不读取真实业务资料、不运行完整测试。上述路径表示追踪关联；测试替身、本机集成、真实厂商和用户验收须在status.md/verification.json分别记录版本与源码摘要。S1尚需真实模型/知识库供数、自由问法、引用语义、建议相关性及用户验收；不能把本文件、HTTP200或旧S0预览通过当完整S1通过。S2计费账单/实体设备与完整联合验收、S3 BI、S4完整视觉/任意图片上传、扫描/PDF、搜索与其他后置能力仍未接。
+此工具只执行内存DDL/PRAGMA、契约导入和产物一致性检查，不调用供应商、不读取真实业务资料、不运行完整测试。上述路径表示追踪关联；测试替身、本机集成、真实厂商和用户验收须在status.md/verification.json分别记录版本与源码摘要。S1尚需真实模型/知识库供数、自由问法、引用语义、建议相关性及用户验收；不能把本文件、HTTP200或旧S0预览通过当完整S1通过。S2计费账单/实体设备与完整联合验收、S3完整用户验收、S4完整视觉/任意图片上传、扫描/PDF、搜索与其他后置能力仍未接。
 
 执行 node tools/backend-models.mjs --write 生成本文和backend-contract.json；--check只比对不改文件。sourceSnapshot自动包含src/server/**、src/shared/**、src/voice-kit/**、app/**、指定PNG、本工具及design/styles.css；代码增删/内容变化会使旧产物检查失败。字段/外键/唯一键来自实际SQL，事件/状态/限制来自代码导出；流程和路由语义仍需随代码变更人工复核，不宣称自动证明全部行为正确。
