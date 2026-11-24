@@ -73,5 +73,5 @@ with sync_playwright()as pw:
   check('浏览器无脚本异常',not result['errors']);result['status']='PASS'
  except Exception as exc:result['status']='FAIL';result['errors'].append(type(exc).__name__+': '+str(exc));p.screenshot(path=str(OUT/'failure.png'))
  finally:
-  context.close();browser.close();result['sourceSnapshot']={p.name:hashlib.sha256(p.read_bytes()).hexdigest()for p in ROOT.iterdir()if p.name in ['review.mjs','orb.mjs','review.css','index.html','serve.py','test_review.py','board-theme.css']};(OUT/'result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8',newline='\n');print(json.dumps({'status':result['status'],'assertions':len(result['assertions']),'screenshots':len(result['screenshots']),'errors':result['errors']},ensure_ascii=True));
+  context.close();browser.close();result['sourceSnapshot']={p.name:hashlib.sha256(p.read_bytes()).hexdigest()for p in ROOT.iterdir()if p.name in ['review.mjs','orb.mjs','review.css','index.html','serve.py','test_review.py','board-theme.css','board-presentation.mjs']};(OUT/'result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8',newline='\n');print(json.dumps({'status':result['status'],'assertions':len(result['assertions']),'screenshots':len(result['screenshots']),'errors':result['errors']},ensure_ascii=True));
 if result['status']!='PASS':raise SystemExit(1)

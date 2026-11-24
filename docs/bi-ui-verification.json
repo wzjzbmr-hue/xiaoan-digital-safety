@@ -1,0 +1,572 @@
+{
+  "recordedAt": "2026-11-24T17:36:18.258323+00:00",
+  "baseCommit": "8318df2",
+  "branch": "design/voice-ui-refresh-20261125",
+  "status": "display_redesign_verified_user_review_pending",
+  "scope": "UI only; original provided dashboard computation, data and import/export retained; isolated browser contexts",
+  "sourceSnapshot": {
+    "review/board-theme.css": "f5f9bf8fc56953dcbc8fdea8ffaacdf63707efb663ae13c28f68e2b22ad5a2e8",
+    "review/board-presentation.mjs": "e9a0f9b9343e45e85abc3228b19ccc6ea843edfb00ecdd2c8ea899a876789735",
+    "review/serve.py": "e6b2e6f67d0e00790d429e041842ce1a260701cf848a89bd3c660f2696a12884",
+    "review/test_bi_review.py": "f0c122c1bc759f808bd81a6a99bfe09606cdf41c016e05d1cc259745c98806b3"
+  },
+  "originalArchiveSHA256": "83f1793dceda4c5748ea9a94f061095f8a57f0d16e5e0f53fbd304345ec08afe",
+  "originalHTMLSHA256": "67b8630d51bc59822221d24e68b96258d7225d627a226fcd9bfcca135cab210f",
+  "originalInlineScriptsSHA256": [
+    "276a69ee8462c07a829479de36bd5ba8e6490a73a605adc6f10d44807f1c38da",
+    "8d3d8b8060f120063f0f2d719b88d2a768651ffde259e82b22271fe936226c14",
+    "97d337d551ecd017110ba3ae10bc0cf48787cde53a646520fe4c7f49f22b74a2",
+    "db7deb025b0abf3204912b2ea2031b273949218be6ca04f94909409714ffb8be",
+    "1d758c139d461fbf6c8db3fe8ede7902634f1f2dcbc2a738f6c1873b0285c431"
+  ],
+  "originalScriptsModified": false,
+  "assertions": [
+    {
+      "name": "Original private HTML equals the user supplied ZIP bytes",
+      "pass": true
+    },
+    {
+      "name": "Original inline scripts unchanged byte for byte",
+      "pass": true
+    },
+    {
+      "name": "Overview all data, function bodies and results values equal",
+      "pass": true
+    },
+    {
+      "name": "Chart geometry has only declared constant coordinate projection",
+      "pass": true
+    },
+    {
+      "name": "Collapsed views keep all records in DOM",
+      "pass": true
+    },
+    {
+      "name": "Presentation mode does not mutate data values equal",
+      "pass": true
+    },
+    {
+      "name": "Presentation mode can exit",
+      "pass": true
+    },
+    {
+      "name": "View all only reveals existing rows",
+      "pass": true
+    },
+    {
+      "name": "Expand preserves all totals values equal",
+      "pass": true
+    },
+    {
+      "name": "Unit group remains list-only filter values equal",
+      "pass": true
+    },
+    {
+      "name": "Group filter leaves KPI totals unchanged",
+      "pass": true
+    },
+    {
+      "name": "Drawer preserves unit summary and full table values",
+      "pass": true
+    },
+    {
+      "name": "Drawer returns keyboard focus",
+      "pass": true
+    },
+    {
+      "name": "Closed details cannot trap keyboard focus",
+      "pass": true
+    },
+    {
+      "name": "Month 1 after sequential clicks values equal",
+      "pass": true
+    },
+    {
+      "name": "Month 3 after sequential clicks values equal",
+      "pass": true
+    },
+    {
+      "name": "Month 4 after sequential clicks values equal",
+      "pass": true
+    },
+    {
+      "name": "Keyboard month focus survives rerender",
+      "pass": true
+    },
+    {
+      "name": "Contractor aggregation unchanged values equal",
+      "pass": true
+    },
+    {
+      "name": "Offset accounting unchanged values equal",
+      "pass": true
+    },
+    {
+      "name": "Original import/export controls remain visible",
+      "pass": true
+    },
+    {
+      "name": "Original JSON import and refreshed values unchanged values equal",
+      "pass": true
+    },
+    {
+      "name": "Import still refreshes changed original values",
+      "pass": true
+    },
+    {
+      "name": "Original backup exports the exact current store",
+      "pass": true
+    },
+    {
+      "name": "Original backup exports the exact current store",
+      "pass": true
+    },
+    {
+      "name": "Original persisted reload unchanged values equal",
+      "pass": true
+    },
+    {
+      "name": "Phone overview has no horizontal page overflow",
+      "pass": true
+    },
+    {
+      "name": "Phone monthly view fits viewport",
+      "pass": true
+    },
+    {
+      "name": "Phone detail close remains visible",
+      "pass": true
+    },
+    {
+      "name": "No runtime script errors",
+      "pass": true
+    }
+  ],
+  "dataComparisons": [
+    {
+      "name": "Overview all data, function bodies and results",
+      "fields": [
+        "store",
+        "kpi",
+        "trend",
+        "types",
+        "grid",
+        "functions"
+      ],
+      "equal": true,
+      "before": {
+        "store": "f33f61ccfacd69073a32097e3ae0441d3de2c3704baa9400a76516f21a840dd3",
+        "kpi": "7d80ce02d5a023e1c222c78633ac910a5024a7fd23f58511985691db3fd5c2c9",
+        "trend": "893f610a6d7ee155b845309bcb4aef91e1d7ed9059bc23f809b011a338e376e7",
+        "types": "d7678e5199db47f45361864e760d0e8826ce478b5b7884f29a4a637ae30be847",
+        "grid": "9b75b656eafcb96f5d3a6f3adcdfedc2cde4b3ce21d0bac4bd6329833b7e804c",
+        "functions": "583e691a656bb33adf12098c6e030b18fd2abcc5bc2ba2edc054286976745972"
+      },
+      "after": {
+        "store": "f33f61ccfacd69073a32097e3ae0441d3de2c3704baa9400a76516f21a840dd3",
+        "kpi": "7d80ce02d5a023e1c222c78633ac910a5024a7fd23f58511985691db3fd5c2c9",
+        "trend": "893f610a6d7ee155b845309bcb4aef91e1d7ed9059bc23f809b011a338e376e7",
+        "types": "d7678e5199db47f45361864e760d0e8826ce478b5b7884f29a4a637ae30be847",
+        "grid": "9b75b656eafcb96f5d3a6f3adcdfedc2cde4b3ce21d0bac4bd6329833b7e804c",
+        "functions": "583e691a656bb33adf12098c6e030b18fd2abcc5bc2ba2edc054286976745972"
+      }
+    },
+    {
+      "name": "Presentation mode does not mutate data",
+      "fields": [
+        "store",
+        "kpi",
+        "trend",
+        "types",
+        "grid"
+      ],
+      "equal": true,
+      "before": {
+        "store": "f33f61ccfacd69073a32097e3ae0441d3de2c3704baa9400a76516f21a840dd3",
+        "kpi": "7d80ce02d5a023e1c222c78633ac910a5024a7fd23f58511985691db3fd5c2c9",
+        "trend": "893f610a6d7ee155b845309bcb4aef91e1d7ed9059bc23f809b011a338e376e7",
+        "types": "d7678e5199db47f45361864e760d0e8826ce478b5b7884f29a4a637ae30be847",
+        "grid": "9b75b656eafcb96f5d3a6f3adcdfedc2cde4b3ce21d0bac4bd6329833b7e804c"
+      },
+      "after": {
+        "store": "f33f61ccfacd69073a32097e3ae0441d3de2c3704baa9400a76516f21a840dd3",
+        "kpi": "7d80ce02d5a023e1c222c78633ac910a5024a7fd23f58511985691db3fd5c2c9",
+        "trend": "893f610a6d7ee155b845309bcb4aef91e1d7ed9059bc23f809b011a338e376e7",
+        "types": "d7678e5199db47f45361864e760d0e8826ce478b5b7884f29a4a637ae30be847",
+        "grid": "9b75b656eafcb96f5d3a6f3adcdfedc2cde4b3ce21d0bac4bd6329833b7e804c"
+      }
+    },
+    {
+      "name": "Expand preserves all totals",
+      "fields": [
+        "store",
+        "kpi",
+        "trend",
+        "types",
+        "grid"
+      ],
+      "equal": true,
+      "before": {
+        "store": "f33f61ccfacd69073a32097e3ae0441d3de2c3704baa9400a76516f21a840dd3",
+        "kpi": "7d80ce02d5a023e1c222c78633ac910a5024a7fd23f58511985691db3fd5c2c9",
+        "trend": "893f610a6d7ee155b845309bcb4aef91e1d7ed9059bc23f809b011a338e376e7",
+        "types": "d7678e5199db47f45361864e760d0e8826ce478b5b7884f29a4a637ae30be847",
+        "grid": "9b75b656eafcb96f5d3a6f3adcdfedc2cde4b3ce21d0bac4bd6329833b7e804c"
+      },
+      "after": {
+        "store": "f33f61ccfacd69073a32097e3ae0441d3de2c3704baa9400a76516f21a840dd3",
+        "kpi": "7d80ce02d5a023e1c222c78633ac910a5024a7fd23f58511985691db3fd5c2c9",
+        "trend": "893f610a6d7ee155b845309bcb4aef91e1d7ed9059bc23f809b011a338e376e7",
+        "types": "d7678e5199db47f45361864e760d0e8826ce478b5b7884f29a4a637ae30be847",
+        "grid": "9b75b656eafcb96f5d3a6f3adcdfedc2cde4b3ce21d0bac4bd6329833b7e804c"
+      }
+    },
+    {
+      "name": "Unit group remains list-only filter",
+      "fields": [
+        "store",
+        "kpi",
+        "trend",
+        "types",
+        "grid"
+      ],
+      "equal": true,
+      "before": {
+        "store": "f33f61ccfacd69073a32097e3ae0441d3de2c3704baa9400a76516f21a840dd3",
+        "kpi": "7d80ce02d5a023e1c222c78633ac910a5024a7fd23f58511985691db3fd5c2c9",
+        "trend": "893f610a6d7ee155b845309bcb4aef91e1d7ed9059bc23f809b011a338e376e7",
+        "types": "d7678e5199db47f45361864e760d0e8826ce478b5b7884f29a4a637ae30be847",
+        "grid": "9aab649fd59a5fc232e90632456fbeaf5472143bf2cbc988c7c362deecafe2b8"
+      },
+      "after": {
+        "store": "f33f61ccfacd69073a32097e3ae0441d3de2c3704baa9400a76516f21a840dd3",
+        "kpi": "7d80ce02d5a023e1c222c78633ac910a5024a7fd23f58511985691db3fd5c2c9",
+        "trend": "893f610a6d7ee155b845309bcb4aef91e1d7ed9059bc23f809b011a338e376e7",
+        "types": "d7678e5199db47f45361864e760d0e8826ce478b5b7884f29a4a637ae30be847",
+        "grid": "9aab649fd59a5fc232e90632456fbeaf5472143bf2cbc988c7c362deecafe2b8"
+      }
+    },
+    {
+      "name": "Month 1 after sequential clicks",
+      "fields": [
+        "store",
+        "month",
+        "monthly",
+        "functions"
+      ],
+      "equal": true,
+      "before": {
+        "store": "f33f61ccfacd69073a32097e3ae0441d3de2c3704baa9400a76516f21a840dd3",
+        "month": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "monthly": "464afa05a2cdbf7d7660f4da92548918e6220f730c0d32dfafbd51222394350d",
+        "functions": "583e691a656bb33adf12098c6e030b18fd2abcc5bc2ba2edc054286976745972"
+      },
+      "after": {
+        "store": "f33f61ccfacd69073a32097e3ae0441d3de2c3704baa9400a76516f21a840dd3",
+        "month": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "monthly": "464afa05a2cdbf7d7660f4da92548918e6220f730c0d32dfafbd51222394350d",
+        "functions": "583e691a656bb33adf12098c6e030b18fd2abcc5bc2ba2edc054286976745972"
+      }
+    },
+    {
+      "name": "Month 3 after sequential clicks",
+      "fields": [
+        "store",
+        "month",
+        "monthly",
+        "functions"
+      ],
+      "equal": true,
+      "before": {
+        "store": "f33f61ccfacd69073a32097e3ae0441d3de2c3704baa9400a76516f21a840dd3",
+        "month": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+        "monthly": "64ed83c156bf94359daafbc75939d634571450cfd6d729c7c014236c141fb2bb",
+        "functions": "583e691a656bb33adf12098c6e030b18fd2abcc5bc2ba2edc054286976745972"
+      },
+      "after": {
+        "store": "f33f61ccfacd69073a32097e3ae0441d3de2c3704baa9400a76516f21a840dd3",
+        "month": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+        "monthly": "64ed83c156bf94359daafbc75939d634571450cfd6d729c7c014236c141fb2bb",
+        "functions": "583e691a656bb33adf12098c6e030b18fd2abcc5bc2ba2edc054286976745972"
+      }
+    },
+    {
+      "name": "Month 4 after sequential clicks",
+      "fields": [
+        "store",
+        "month",
+        "monthly",
+        "functions"
+      ],
+      "equal": true,
+      "before": {
+        "store": "f33f61ccfacd69073a32097e3ae0441d3de2c3704baa9400a76516f21a840dd3",
+        "month": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+        "monthly": "5bdad87531afad4d97885194fc31523f2bca5b71aa7285df336167568c2cda48",
+        "functions": "583e691a656bb33adf12098c6e030b18fd2abcc5bc2ba2edc054286976745972"
+      },
+      "after": {
+        "store": "f33f61ccfacd69073a32097e3ae0441d3de2c3704baa9400a76516f21a840dd3",
+        "month": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+        "monthly": "5bdad87531afad4d97885194fc31523f2bca5b71aa7285df336167568c2cda48",
+        "functions": "583e691a656bb33adf12098c6e030b18fd2abcc5bc2ba2edc054286976745972"
+      }
+    },
+    {
+      "name": "Contractor aggregation unchanged",
+      "fields": [
+        "store",
+        "contractor",
+        "functions"
+      ],
+      "equal": true,
+      "before": {
+        "store": "f33f61ccfacd69073a32097e3ae0441d3de2c3704baa9400a76516f21a840dd3",
+        "contractor": "f6b3d075c611c55f62d195117e260b5723e4ffd67572c0de966be138aca7337d",
+        "functions": "583e691a656bb33adf12098c6e030b18fd2abcc5bc2ba2edc054286976745972"
+      },
+      "after": {
+        "store": "f33f61ccfacd69073a32097e3ae0441d3de2c3704baa9400a76516f21a840dd3",
+        "contractor": "f6b3d075c611c55f62d195117e260b5723e4ffd67572c0de966be138aca7337d",
+        "functions": "583e691a656bb33adf12098c6e030b18fd2abcc5bc2ba2edc054286976745972"
+      }
+    },
+    {
+      "name": "Offset accounting unchanged",
+      "fields": [
+        "store",
+        "offset",
+        "functions"
+      ],
+      "equal": true,
+      "before": {
+        "store": "f33f61ccfacd69073a32097e3ae0441d3de2c3704baa9400a76516f21a840dd3",
+        "offset": "a11609f5794e0f2a5f654473fb4254817db84bb291d24c8a213207122b296a9e",
+        "functions": "583e691a656bb33adf12098c6e030b18fd2abcc5bc2ba2edc054286976745972"
+      },
+      "after": {
+        "store": "f33f61ccfacd69073a32097e3ae0441d3de2c3704baa9400a76516f21a840dd3",
+        "offset": "a11609f5794e0f2a5f654473fb4254817db84bb291d24c8a213207122b296a9e",
+        "functions": "583e691a656bb33adf12098c6e030b18fd2abcc5bc2ba2edc054286976745972"
+      }
+    },
+    {
+      "name": "Original JSON import and refreshed values unchanged",
+      "fields": [
+        "store",
+        "kpi",
+        "trend",
+        "types",
+        "grid",
+        "functions"
+      ],
+      "equal": true,
+      "before": {
+        "store": "859ba5a1478a32a60148674286f5260ab21b48f7cb1fa7757803275f42564c7f",
+        "kpi": "1f2a3e80117487f392a96b3de1d0e5753e29971097323dac963b600b45b18b1a",
+        "trend": "d67b51458408491333a4ef6e50ee0e2859baadd052fc433654a571ee23b7ed94",
+        "types": "46706449e10e68d8ccccc7754c3b2cf35cba48b2f74a75774b522883856ef28c",
+        "grid": "09d49b41664e1825b69e30b410726065dca46e09907382c8308d79f43a80539b",
+        "functions": "583e691a656bb33adf12098c6e030b18fd2abcc5bc2ba2edc054286976745972"
+      },
+      "after": {
+        "store": "859ba5a1478a32a60148674286f5260ab21b48f7cb1fa7757803275f42564c7f",
+        "kpi": "1f2a3e80117487f392a96b3de1d0e5753e29971097323dac963b600b45b18b1a",
+        "trend": "d67b51458408491333a4ef6e50ee0e2859baadd052fc433654a571ee23b7ed94",
+        "types": "46706449e10e68d8ccccc7754c3b2cf35cba48b2f74a75774b522883856ef28c",
+        "grid": "09d49b41664e1825b69e30b410726065dca46e09907382c8308d79f43a80539b",
+        "functions": "583e691a656bb33adf12098c6e030b18fd2abcc5bc2ba2edc054286976745972"
+      }
+    },
+    {
+      "name": "Original persisted reload unchanged",
+      "fields": [
+        "store",
+        "kpi",
+        "trend",
+        "types",
+        "grid",
+        "functions"
+      ],
+      "equal": true,
+      "before": {
+        "store": "859ba5a1478a32a60148674286f5260ab21b48f7cb1fa7757803275f42564c7f",
+        "kpi": "1f2a3e80117487f392a96b3de1d0e5753e29971097323dac963b600b45b18b1a",
+        "trend": "d67b51458408491333a4ef6e50ee0e2859baadd052fc433654a571ee23b7ed94",
+        "types": "46706449e10e68d8ccccc7754c3b2cf35cba48b2f74a75774b522883856ef28c",
+        "grid": "09d49b41664e1825b69e30b410726065dca46e09907382c8308d79f43a80539b",
+        "functions": "583e691a656bb33adf12098c6e030b18fd2abcc5bc2ba2edc054286976745972"
+      },
+      "after": {
+        "store": "859ba5a1478a32a60148674286f5260ab21b48f7cb1fa7757803275f42564c7f",
+        "kpi": "1f2a3e80117487f392a96b3de1d0e5753e29971097323dac963b600b45b18b1a",
+        "trend": "d67b51458408491333a4ef6e50ee0e2859baadd052fc433654a571ee23b7ed94",
+        "types": "46706449e10e68d8ccccc7754c3b2cf35cba48b2f74a75774b522883856ef28c",
+        "grid": "09d49b41664e1825b69e30b410726065dca46e09907382c8308d79f43a80539b",
+        "functions": "583e691a656bb33adf12098c6e030b18fd2abcc5bc2ba2edc054286976745972"
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "id": "B00",
+      "title": "BI总览重设计",
+      "condition": "六项原指标，月度趋势与高频类型并排，单位下钻",
+      "file": "B00.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "view": "board",
+      "phase": "display-only",
+      "sha256": "b4fea5eed56098348e86b3bfef66ce58336269c49b279982367ac558b6c8d549"
+    },
+    {
+      "id": "B01",
+      "title": "演示视图",
+      "condition": "放大核心数字与标题，收纳维护入口，不改变统计范围",
+      "file": "B01.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "view": "board",
+      "phase": "display-only",
+      "sha256": "734686219d1e5a3069b78e70cb6336b8a9d53c173e649fc6dafee3b88503c697"
+    },
+    {
+      "id": "B02",
+      "title": "单位类别与全部展开",
+      "condition": "使用原类别筛选，仅改变下方单位列表，不改总指标",
+      "file": "B02.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "view": "board",
+      "phase": "display-only",
+      "sha256": "068ae3c96a79876f2fb3621258687a34aac14e6479f27ec9eb183790cae77f47"
+    },
+    {
+      "id": "B03",
+      "title": "单位明细下钻",
+      "condition": "点击原单位卡片，显示原积分与逐月违章明细",
+      "file": "B03.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "view": "board",
+      "phase": "display-only",
+      "sha256": "36e0d47465ff4040b79e1dcb4345cd3449d99ee013ed279426c57ed94697a922"
+    },
+    {
+      "id": "B04",
+      "title": "月份连续切换",
+      "condition": "月份使用原回调，保持原统计结果；重新绘制后仍可继续选择",
+      "file": "B04.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "view": "board",
+      "phase": "display-only",
+      "sha256": "46baeee9a1e2812c18f65ef02f89c8c5426a32fca260516019ff661550af6352"
+    },
+    {
+      "id": "B05",
+      "title": "施工单位汇总",
+      "condition": "保留原施工单位归并、记录与表格",
+      "file": "B05.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "view": "board",
+      "phase": "display-only",
+      "sha256": "4dcaf52750b07549fae1ba1931a8b108d1b96ef5e6a84258f3a7b81dc0801aa9"
+    },
+    {
+      "id": "B06",
+      "title": "数据管理入口",
+      "condition": "原导入、备份、恢复与维护控件集中收纳，逻辑未改",
+      "file": "B06.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "view": "board",
+      "phase": "display-only",
+      "sha256": "70994130c8771dfeab05594683fdd89201fae5dabb36c0afb067ad6e7668f88b"
+    },
+    {
+      "id": "B07",
+      "title": "手机BI总览",
+      "condition": "390px原指标与趋势自适应，无整页横向溢出",
+      "file": "B07.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "board",
+      "phase": "display-only",
+      "sha256": "3180930fb94eb39ca5d76396ca85b37b4969a7267fb31d4ba60eef841a28b0e1"
+    },
+    {
+      "id": "B08",
+      "title": "手机月份与排名",
+      "condition": "月份可连续选择，排名与明细保持原口径",
+      "file": "B08.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "board",
+      "phase": "display-only",
+      "sha256": "f7fedab96b784f7eb2715c02fcd5c4cce5c369309dcca723086df488617c6e4e"
+    },
+    {
+      "id": "B09",
+      "title": "手机单位明细",
+      "condition": "全屏详情、关闭可达；宽表可横向核对",
+      "file": "B09.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "board",
+      "phase": "display-only",
+      "sha256": "31963f154463d6fafd35d9f22df69f71582e7b5d4ec2d4532d4cc3dc24ad52a9"
+    }
+  ],
+  "privateManifestSHA256": "64708f149e14a2498fd7da97a48f629c37f54db968a49d95eaf897f43af6b745",
+  "diagram": {
+    "status": "PASS",
+    "graphs": 7,
+    "screenshotNodes": 39,
+    "labelNodeOverlaps": [],
+    "pageErrors": [],
+    "zoom": true,
+    "conditionTable": true
+  },
+  "newDatabaseOrStorageFields": false,
+  "presentationState": [
+    "bi-presentation",
+    "bi-expanded",
+    "details.open",
+    "data-bi-page",
+    "drawer.on"
+  ],
+  "originalCallbacks": "Original native month callback retained to repair post-render click wiring; no direct data calculations or store writes in presentation module",
+  "chartProjection": {
+    "x": "900/1360",
+    "y": "330/310",
+    "seriesValuesAndTitles": "unchanged",
+    "labelCollisions": "text position only"
+  },
+  "userAcceptance": "pending",
+  "productionChanged": false,
+  "businessCorrectnessAudit": false,
+  "realVoiceBIModelAcceptance": false,
+  "failuresRetained": "Private bi-initial-integrity-failure contains original wrapper injection issue; fixed by actual document boundary insertion and byte preservation"
+}

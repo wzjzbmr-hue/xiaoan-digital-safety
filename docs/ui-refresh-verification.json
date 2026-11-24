@@ -1,23 +1,25 @@
 {
-  "recordedAt": "2026-11-24T17:11:06.164225+00:00",
+  "recordedAt": "2026-11-24T17:36:18.258323+00:00",
   "branch": "design/voice-ui-refresh-20261125",
   "baseCommit": "cb0a170",
   "status": "design_preview_verified_pending_user_review",
-  "scope": "UI only: controlled transcript/answer examples; local actual WebAudio RMS; no actual vendor or enterprise-device certification",
+  "scope": "UI design review plus real original dashboard data-consistency comparisons; synthetic conversation and local actual RMS; no vendor/enterprise certification",
   "sourceSnapshot": {
-    "review/board-theme.css": "05bb7202cffe74d6bd52ea4344fa6f953d50950a6a670234c50fdbb5c44ab2c1",
+    "review/board-presentation.mjs": "e9a0f9b9343e45e85abc3228b19ccc6ea843edfb00ecdd2c8ea899a876789735",
+    "review/board-theme.css": "f5f9bf8fc56953dcbc8fdea8ffaacdf63707efb663ae13c28f68e2b22ad5a2e8",
     "review/index.html": "399c47a9d48c18fd1b01698164bfe64692a220e3c3471e8db3e5144d590123fe",
     "review/orb.mjs": "9eed3203a0fd62960dcccc4e8cdfa47f1a7295c8c6466d0a784264c434409c1f",
     "review/review.css": "c0d023107a5773c2bb3dcff520aa3a3b3077dc700b84355a2137e569f62b0ee9",
     "review/review.mjs": "6b21ace87dd95b475458597cc912213003a86d48042e7152dc23c0f465faa5df",
-    "review/serve.py": "2c39b1b7ffab11f93eea8d713ae66ec89c56628c98f97382072629cdf62dbbdb",
-    "review/test_review.py": "c9c6e3c0215645161a75ef06ab66271682ce15c09ef613041e290c1dbe052644"
+    "review/serve.py": "e6b2e6f67d0e00790d429e041842ce1a260701cf848a89bd3c660f2696a12884",
+    "review/test_review.py": "6e610a4f835b92e6b5a5a5c06e51305534a23588906688c2ecc9e6079975ed59",
+    "review/test_bi_review.py": "f0c122c1bc759f808bd81a6a99bfe09606cdf41c016e05d1cc259745c98806b3"
   },
   "designFiles": {
-    "review/build_review.py": "d74fd42130752085eb4803eba44cca17c8a4ebe287e99d655d8348db4d9a1605",
-    "review/concepts.html": "80fd3b68d92712bcdf45de1621c89059eeb050d9de2e0304c9bc763cc9b41201",
-    "review/model.json": "f55b010f8e0a5f3ae271b60665bd9bd20be51535f7437345d6aee4661f6255e9",
-    "review/README.md": "260c23b5b20aceb982444396b7debeca80b8d8397c5e96ad71e0998b5fbd2ba4"
+    "review/build_review.py": "012ee9559f9a71a77010502d238e12d5abd4ecb94ef3482f4d9c60487bbe44fa",
+    "review/concepts.html": "7863e4c75a46e04edfcc15e82f6a7466e0d7d5711cd1b7e6921778e8a28b901b",
+    "review/model.json": "d63fcf2bd9a937ce3676d46ef534046fb2fbaec9f2426297a9229cc7f1d482ee",
+    "review/README.md": "e3be40c721a3f5f293fa35ea11f958328dc9e1c1a03ad6e62d3d375d82dd8ea6"
   },
   "assertions": [
     {
@@ -127,15 +129,135 @@
     {
       "name": "浏览器无脚本异常",
       "pass": true
+    },
+    {
+      "name": "Original private HTML equals the user supplied ZIP bytes",
+      "pass": true
+    },
+    {
+      "name": "Original inline scripts unchanged byte for byte",
+      "pass": true
+    },
+    {
+      "name": "Overview all data, function bodies and results values equal",
+      "pass": true
+    },
+    {
+      "name": "Chart geometry has only declared constant coordinate projection",
+      "pass": true
+    },
+    {
+      "name": "Collapsed views keep all records in DOM",
+      "pass": true
+    },
+    {
+      "name": "Presentation mode does not mutate data values equal",
+      "pass": true
+    },
+    {
+      "name": "Presentation mode can exit",
+      "pass": true
+    },
+    {
+      "name": "View all only reveals existing rows",
+      "pass": true
+    },
+    {
+      "name": "Expand preserves all totals values equal",
+      "pass": true
+    },
+    {
+      "name": "Unit group remains list-only filter values equal",
+      "pass": true
+    },
+    {
+      "name": "Group filter leaves KPI totals unchanged",
+      "pass": true
+    },
+    {
+      "name": "Drawer preserves unit summary and full table values",
+      "pass": true
+    },
+    {
+      "name": "Drawer returns keyboard focus",
+      "pass": true
+    },
+    {
+      "name": "Closed details cannot trap keyboard focus",
+      "pass": true
+    },
+    {
+      "name": "Month 1 after sequential clicks values equal",
+      "pass": true
+    },
+    {
+      "name": "Month 3 after sequential clicks values equal",
+      "pass": true
+    },
+    {
+      "name": "Month 4 after sequential clicks values equal",
+      "pass": true
+    },
+    {
+      "name": "Keyboard month focus survives rerender",
+      "pass": true
+    },
+    {
+      "name": "Contractor aggregation unchanged values equal",
+      "pass": true
+    },
+    {
+      "name": "Offset accounting unchanged values equal",
+      "pass": true
+    },
+    {
+      "name": "Original import/export controls remain visible",
+      "pass": true
+    },
+    {
+      "name": "Original JSON import and refreshed values unchanged values equal",
+      "pass": true
+    },
+    {
+      "name": "Import still refreshes changed original values",
+      "pass": true
+    },
+    {
+      "name": "Original backup exports the exact current store",
+      "pass": true
+    },
+    {
+      "name": "Original backup exports the exact current store",
+      "pass": true
+    },
+    {
+      "name": "Original persisted reload unchanged values equal",
+      "pass": true
+    },
+    {
+      "name": "Phone overview has no horizontal page overflow",
+      "pass": true
+    },
+    {
+      "name": "Phone monthly view fits viewport",
+      "pass": true
+    },
+    {
+      "name": "Phone detail close remains visible",
+      "pass": true
+    },
+    {
+      "name": "No runtime script errors",
+      "pass": true
     }
   ],
-  "screenshots": 26,
-  "privateCaptureManifestSHA256": "a6ab6fcb010408892d2d6394977273b12de706b940b2389a743c3c0b407f8d26",
-  "privateHTMLSHA256": "4e5a543b6ac1279e207d112fcc989e72a2c6bf6f4e12c57335d9c0ef37fa4ff3",
+  "screenshots": 36,
+  "privateCaptureManifestSHA256": "4977f43cd9d8c0673c7ca11b6c6562ee995605a64940413b3e41075e47a4b3f2",
+  "privateHTMLSHA256": "5594ad64900c04b620f7cb0f0f3629eee085c97aeaaebdaea98d7cd968637eb9",
   "diagram": {
     "status": "PASS",
-    "graphs": 5,
-    "screenshotNodes": 29,
+    "graphs": 7,
+    "screenshotNodes": 39,
     "labelNodeOverlaps": [],
     "pageErrors": [],
     "zoom": true,
@@ -174,6 +296,17 @@
         1024
       ],
       "providerActualModelNotExposed": true
+    },
+    {
+      "artifact": "flare-bi.png",
+      "sha256": "5716534aae662b71fc575822d809a887cfc6c8072874bd39215cd129e28f80b1",
+      "requestedModel": "gpt-image-2.6-flare",
+      "quality": "low",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "providerActualModelNotExposed": true
     }
   ],
   "productionReadOnlyBaseline": {
@@ -193,5 +326,11 @@
     "WeCom and physical clip microphone",
     "S3 WIP final business validation",
     "Production merge not requested for this design iteration"
-  ]
+  ],
+  "biValidation": {
+    "path": "bi-ui-verification.json",
+    "sha256": "f92d5f555f8710b3661bec818c0bd656cc2e87b874e52a6f90bb735b215449de",
+    "dataComparisons": 11,
+    "originalBusinessScriptsUnchanged": true
+  }
 }

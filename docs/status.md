@@ -1,3 +1,5 @@
+> 2026-11-25 BI展示重设计：六指标、趋势/高频类型、单位下钻与维护收纳已完成；原业务脚本和数据保持不变，通过原ZIP/5个脚本块字节与11组结果对照；BI30项、全站UI27项通过，合计36张截图、7组条件状态图。见[BI评审说明](bi-ui-redesign-20261125.md)及bi-ui-verification.json。4396为评审入口，真实供应商联合验收与用户验收未完成，生产未改。
+
 > 2026-11-25用户要求先重设计UI。当前独立worktree xiaoan-next-ui-review，design/voice-ui-refresh-20261125。见[UI设计与迁移评审](ui-refresh-20261125.md)。4396为合成内容设计预览，不采麦/不接付费API；最终27项UI断言、26张截图、5组截图条件图通过自测，见ui-refresh-verification.json。截图与真实业务验收分开。S3施工保存cb0a170，不能沿用旧证据宣称新UI业务通过。flare用于界面概念，sunburst用于动效关键帧，生产未改。
 
 > 2026-11-24麦克风选择增量：语音条上方可选本机输入，通话中切换保留人物/会话/回答，静音选择不重开麦；设备消失不静默换用。当前209项自动测试、4设备UI＋6正常＋4相关异常回归通过，13图可渲染。见[设备选择说明](microphone-selection.md)及[evaluation/microphone-validation.json](evaluation/microphone-validation.json)。旧成绩保留为历史，实体现场、企微、计费与用户验收待验证，生产未改。

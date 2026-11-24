@@ -3,13 +3,15 @@
   "date": "2026-11-25",
   "style": "latest supplied blue/white presentation, restrained green and soft glow",
   "sourceSnapshot": {
-    "board-theme.css": "05bb7202cffe74d6bd52ea4344fa6f953d50950a6a670234c50fdbb5c44ab2c1",
+    "board-presentation.mjs": "e9a0f9b9343e45e85abc3228b19ccc6ea843edfb00ecdd2c8ea899a876789735",
+    "board-theme.css": "f5f9bf8fc56953dcbc8fdea8ffaacdf63707efb663ae13c28f68e2b22ad5a2e8",
     "index.html": "399c47a9d48c18fd1b01698164bfe64692a220e3c3471e8db3e5144d590123fe",
     "orb.mjs": "9eed3203a0fd62960dcccc4e8cdfa47f1a7295c8c6466d0a784264c434409c1f",
     "review.css": "c0d023107a5773c2bb3dcff520aa3a3b3077dc700b84355a2137e569f62b0ee9",
     "review.mjs": "6b21ace87dd95b475458597cc912213003a86d48042e7152dc23c0f465faa5df",
-    "serve.py": "2c39b1b7ffab11f93eea8d713ae66ec89c56628c98f97382072629cdf62dbbdb",
-    "test_review.py": "c9c6e3c0215645161a75ef06ab66271682ce15c09ef613041e290c1dbe052644"
+    "serve.py": "e6b2e6f67d0e00790d429e041842ce1a260701cf848a89bd3c660f2696a12884",
+    "test_review.py": "6e610a4f835b92e6b5a5a5c06e51305534a23588906688c2ecc9e6079975ed59",
+    "test_bi_review.py": "f0c122c1bc759f808bd81a6a99bfe09606cdf41c016e05d1cc259745c98806b3"
   },
   "presenterStatesExtractedFromCode": [
     "audio-error",
@@ -45,7 +47,7 @@
       },
       "view": "home",
       "phase": "ready",
-      "sha256": "068f32e6e532ae6c35a38d2eac90948c7146327de37cedeb7e50b23527d29c7e"
+      "sha256": "b036ffb2f924ee2a92c71a632b1a5fddf59838a904ecf0cec2a05ef29197699b"
     },
     {
       "id": "D01",
@@ -97,7 +99,7 @@
       },
       "view": "voice",
       "phase": "connecting",
-      "sha256": "ca264cb4d96dcdb68ad8439254db3b95c6858314f8d646ed4f0c945a6d314a07"
+      "sha256": "ccf8c2a3815537b6958926306430f08389a14af2db34149260398d0d0ec15198"
     },
     {
       "id": "V01",
@@ -110,7 +112,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "ea1eb94ee61594a3e2083c1b4228acb76c69e5ed136c0ac27edee27ed8a12917"
+      "sha256": "19516a6295cd1fbde383fb05270722ffc0d7f59f04727e6d34ff684b99e57ac8"
     },
     {
       "id": "V02",
@@ -149,7 +151,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "06aa9180a74137abfcee5dacdbecdcd43be154f0ea0e46b76ee30f021b337c36"
+      "sha256": "6e80b1c0368ae81f095038ecd78678718a4e465f99d45f1051bd08b9c0bae0f4"
     },
     {
       "id": "V08",
@@ -162,7 +164,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "240e654835135fba7215a27aefce6a593aeee5299e3eace732e69969bd4cc6f4"
+      "sha256": "d150b8020b7e9fe195a1a6a6c7d31e8cbdf172db4bdcde8a3f5c706291aca0aa"
     },
     {
       "id": "V05",
@@ -175,7 +177,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "4d6067c0c223dbd50765f40aebf6abf2d8fe7a742b8c3da2b6cc6c757b9f1d5a"
+      "sha256": "0ded2454e93b6791ba01464f8cfc1788d967144bc000959ff180e7babc9970cd"
     },
     {
       "id": "V06",
@@ -188,7 +190,7 @@
       },
       "view": "voice",
       "phase": "speaking",
-      "sha256": "510db6f458b037f475998f538d819eb80ef9792622e677eb7ac4b6dfba7ea14b"
+      "sha256": "69e0f85d912178ec116cf8d134c93c744d2dd3982f8f2bfb84b20f3ee5031230"
     },
     {
       "id": "V07",
@@ -201,7 +203,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "49f3190f628cc9429e2c74c3147b72f95c3abc14c381aa83d72895605bdc936f"
+      "sha256": "f4c137cf9828729a2e3f9207ba5e82ade02f4d3e9f865a58c9fc3ad92ffe4294"
     },
     {
       "id": "E00",
@@ -214,7 +216,7 @@
       },
       "view": "voice",
       "phase": "permission",
-      "sha256": "1bf603519cea675ace9b75eb3df50f1187fdc2fce07d3d6d3f9cb685ad2a06e3"
+      "sha256": "843478d8175459ccd5fc585a6c7b692e4e46d28eff592a792152035cc425cea3"
     },
     {
       "id": "E01",
@@ -227,7 +229,7 @@
       },
       "view": "voice",
       "phase": "audio-error",
-      "sha256": "68dbc950ffc57c838f4e7c655ea24c33f8a23ce726158630015c56fa59d3fa9b"
+      "sha256": "ad7090e1d9ac3453e66a6f99356b90cd568a73a320ccdf7e5cf9a2df19d58082"
     },
     {
       "id": "D04",
@@ -253,7 +255,7 @@
       },
       "view": "board",
       "phase": "ready",
-      "sha256": "4e88cf4188d2b4773fe777fc203512ce47646fd2a987d3177d45951ba5ccb90b"
+      "sha256": "ec081d03439bc0699fa0f2cb9c8a924581f23230050aa500b3054bd33a1a2e5b"
     },
     {
       "id": "D06",
@@ -292,7 +294,7 @@
       },
       "view": "home",
       "phase": "ready",
-      "sha256": "b5234f2cdd3d30d96d325eb6e92aebd28fbb7d634fea62e843428373cb6f6c52"
+      "sha256": "ac4e141d21bffa21f58f62bd309e6424efb52e618b67487507d8d4bf3ec63f38"
     },
     {
       "id": "M01",
@@ -318,7 +320,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "78ab012185a6149587288459520038eca2b66947ae30ab7ce86e0e6ba2c9e9de"
+      "sha256": "f210c4e73c518a91e9ae025c4fa32a4eb4b1f62c9a275a651ee3b510936ca2fb"
     },
     {
       "id": "M03",
@@ -331,7 +333,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "1d8a5dfc30a01028deaa6295f3ea8229a1f35586183179e5bb222c25cc95b166"
+      "sha256": "a27adf4dda7b9552098d0de6c08375146c81607108bf931d72359ea87960ab9b"
     },
     {
       "id": "M04",
@@ -370,7 +372,147 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "aa16b55d29e649758f7a9612af51bc28e113aae22ce2df6371fb68cfdbfa81d2"
+      "sha256": "81b6eb162942e613dfb9431fb4b21bb79785dc3d12179dcc910a1a0da2a7e65f"
+    },
+    {
+      "id": "B00",
+      "title": "BI总览重设计",
+      "condition": "六项原指标，月度趋势与高频类型并排，单位下钻",
+      "file": "B00.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "view": "board",
+      "phase": "display-only",
+      "sha256": "b4fea5eed56098348e86b3bfef66ce58336269c49b279982367ac558b6c8d549",
+      "suite": "bi"
+    },
+    {
+      "id": "B01",
+      "title": "演示视图",
+      "condition": "放大核心数字与标题，收纳维护入口，不改变统计范围",
+      "file": "B01.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "view": "board",
+      "phase": "display-only",
+      "sha256": "734686219d1e5a3069b78e70cb6336b8a9d53c173e649fc6dafee3b88503c697",
+      "suite": "bi"
+    },
+    {
+      "id": "B02",
+      "title": "单位类别与全部展开",
+      "condition": "使用原类别筛选，仅改变下方单位列表，不改总指标",
+      "file": "B02.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "view": "board",
+      "phase": "display-only",
+      "sha256": "068ae3c96a79876f2fb3621258687a34aac14e6479f27ec9eb183790cae77f47",
+      "suite": "bi"
+    },
+    {
+      "id": "B03",
+      "title": "单位明细下钻",
+      "condition": "点击原单位卡片，显示原积分与逐月违章明细",
+      "file": "B03.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "view": "board",
+      "phase": "display-only",
+      "sha256": "36e0d47465ff4040b79e1dcb4345cd3449d99ee013ed279426c57ed94697a922",
+      "suite": "bi"
+    },
+    {
+      "id": "B04",
+      "title": "月份连续切换",
+      "condition": "月份使用原回调，保持原统计结果；重新绘制后仍可继续选择",
+      "file": "B04.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "view": "board",
+      "phase": "display-only",
+      "sha256": "46baeee9a1e2812c18f65ef02f89c8c5426a32fca260516019ff661550af6352",
+      "suite": "bi"
+    },
+    {
+      "id": "B05",
+      "title": "施工单位汇总",
+      "condition": "保留原施工单位归并、记录与表格",
+      "file": "B05.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "view": "board",
+      "phase": "display-only",
+      "sha256": "4dcaf52750b07549fae1ba1931a8b108d1b96ef5e6a84258f3a7b81dc0801aa9",
+      "suite": "bi"
+    },
+    {
+      "id": "B06",
+      "title": "数据管理入口",
+      "condition": "原导入、备份、恢复与维护控件集中收纳，逻辑未改",
+      "file": "B06.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "view": "board",
+      "phase": "display-only",
+      "sha256": "70994130c8771dfeab05594683fdd89201fae5dabb36c0afb067ad6e7668f88b",
+      "suite": "bi"
+    },
+    {
+      "id": "B07",
+      "title": "手机BI总览",
+      "condition": "390px原指标与趋势自适应，无整页横向溢出",
+      "file": "B07.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "board",
+      "phase": "display-only",
+      "sha256": "3180930fb94eb39ca5d76396ca85b37b4969a7267fb31d4ba60eef841a28b0e1",
+      "suite": "bi"
+    },
+    {
+      "id": "B08",
+      "title": "手机月份与排名",
+      "condition": "月份可连续选择，排名与明细保持原口径",
+      "file": "B08.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "board",
+      "phase": "display-only",
+      "sha256": "f7fedab96b784f7eb2715c02fcd5c4cce5c369309dcca723086df488617c6e4e",
+      "suite": "bi"
+    },
+    {
+      "id": "B09",
+      "title": "手机单位明细",
+      "condition": "全屏详情、关闭可达；宽表可横向核对",
+      "file": "B09.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "board",
+      "phase": "display-only",
+      "sha256": "31963f154463d6fafd35d9f22df69f71582e7b5d4ec2d4532d4cc3dc24ad52a9",
+      "suite": "bi"
     }
   ],
   "graphs": [
@@ -809,12 +951,173 @@
           610
         ]
       ]
+    },
+    {
+      "id": "g6",
+      "title": "06 BI演示、下钻与数据管理",
+      "note": "原看板真实数据，展示重排。原脚本字节与计算/读写函数保持一致，11组结果对照；不代表数据专业准确性审计。",
+      "height": 1340,
+      "nodes": [
+        [
+          "B00",
+          40,
+          110
+        ],
+        [
+          "B01",
+          460,
+          110
+        ],
+        [
+          "B06",
+          880,
+          110
+        ],
+        [
+          "B02",
+          40,
+          560
+        ],
+        [
+          "B03",
+          460,
+          560
+        ],
+        [
+          "B04",
+          880,
+          560
+        ],
+        [
+          "B05",
+          40,
+          1010
+        ]
+      ],
+      "edges": [
+        [
+          "B00",
+          "B01",
+          "演示视图 / 只调整呈现",
+          "340,245 460,245",
+          400,
+          205
+        ],
+        [
+          "B01",
+          "B00",
+          "退出演示 / 指标不变",
+          "610,380 610,440 240,440 240,380",
+          435,
+          415
+        ],
+        [
+          "B00",
+          "B02",
+          "展开单位 / 选择类别",
+          "140,380 140,560",
+          255,
+          490
+        ],
+        [
+          "B02",
+          "B03",
+          "点击单位卡片",
+          "340,695 460,695",
+          400,
+          655
+        ],
+        [
+          "B03",
+          "B02",
+          "关闭详情 / 回原范围",
+          "610,830 610,900 240,900 240,830",
+          430,
+          875
+        ],
+        [
+          "B00",
+          "B06",
+          "数据管理 / 打开维护入口",
+          "210,110 210,65 1210,65 1210,245 1180,245",
+          850,
+          44
+        ],
+        [
+          "B06",
+          "B04",
+          "切换月度明细 / 选择月份",
+          "1030,380 1030,560",
+          1140,
+          490
+        ],
+        [
+          "B04",
+          "B05",
+          "切换施工单位汇总",
+          "1030,830 1030,950 190,950 190,1010",
+          795,
+          925
+        ]
+      ]
+    },
+    {
+      "id": "g7",
+      "title": "07 手机BI筛选与详情",
+      "note": "390px响应式，月份与排名不横向溢出；详情表格可横向核对，关闭与键盘入口可达。",
+      "height": 700,
+      "phone": true,
+      "nodes": [
+        [
+          "B07",
+          100,
+          100
+        ],
+        [
+          "B08",
+          480,
+          100
+        ],
+        [
+          "B09",
+          860,
+          100
+        ]
+      ],
+      "edges": [
+        [
+          "B07",
+          "B08",
+          "月度明细 / 选择月份",
+          "290,330 480,330",
+          385,
+          290
+        ],
+        [
+          "B08",
+          "B09",
+          "点击单位排名",
+          "670,330 860,330",
+          765,
+          290
+        ],
+        [
+          "B09",
+          "B08",
+          "关闭详情 / 回当月排名",
+          "955,581 955,640 575,640 575,581",
+          765,
+          610
+        ]
+      ]
     }
   ],
   "privateHTML": "work/ui-review-20261125/map.html",
   "verification": {
-    "assertions": 27,
-    "passed": 27,
+    "assertions": 57,
+    "passed": 57,
+    "BIComparisons": 11,
+    "originalBusinessScriptsUnchanged": true,
     "runtimeScriptErrors": [],
     "realRMS": true,
     "syntheticASRAndDialogue": true,

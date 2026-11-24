@@ -28,3 +28,5 @@
 用户于2026-11-24新增麦克风输入设备选择要求。实际控件位于语音条上方，见docs/microphone-selection.md；切换只暂停输入、不重建人物/会话、不取消回答，静音选择不自动开麦。偏好只存浏览器；硬件移除不得静默换设备。测试设备选择时不得再用强制Realtek的测试钩子覆盖UI选择。
 
 2026-11-25最高优先：用户要求先UI评审。review/是独立可点击设计，不得导入正式app。使用用户幻灯片/截图/看板zip与只读核验的c1d7adf视觉参考；设计生图flare，动画关键帧sunburst，运行轨道Canvas/WebAudio。截图节点状态图与代码摘要强一致。先读docs/ui-refresh-20261125.md及review/model.json；不能把合成识别/回答或本地音频动效测试写成真实ASR/RAG/数字人/企微通过。
+
+2026-11-25 BI补充决定：用户要求演示友好重设计但数据逻辑不修改。先读docs/bi-ui-redesign-20261125.md与bi-ui-verification.json。原ZIP/原HTML/原5段脚本应保持字节一致；只在board-presentation.mjs与board-theme.css改展示和事件可用性。任何统计/解析/归并/冲抵/存储变更不属于本UI任务。
