@@ -1,13 +1,13 @@
 {
   "version": "S2-voice-candidate-20261124",
-  "recordedAt": "2026-11-24T14:10:28.655404+00:00",
+  "recordedAt": "2026-11-24T14:46:38.724170+00:00",
   "branch": "feature/voice-kit-integration",
-  "baseCommit": "257061c",
+  "baseCommit": "aff13b5",
   "uiBaseline": "93b92b1",
-  "status": "16_fault_and_6_normal_scenarios_passed",
+  "status": "microphone_increment_and_targeted_regression_passed",
   "fullS2Passed": false,
   "userAcceptance": "pending",
-  "contractDigest": "f60d6adde8302159fe265aebf92936a53792b7efa61dcd0a193bfcaec3101869",
+  "contractDigest": "f749e77ff7dabf5352cfba0e61ffd24c3ae7d2ceb196bbbd87118287ea08e758",
   "sourcePackage": {
     "name": "avatar-interaction-no-voiceprint-20261124.zip",
     "sha256": "3646a9a46049c2cea6362c25071a2a3699b867aa8cd548c11b6a08fffe803f26",
@@ -295,7 +295,7 @@
     ],
     "remainingCases": [],
     "blockedBy": null,
-    "successApplicability": "Latest normal six and controlled-fault sixteen apply to the current sourceSnapshot and verified 38-file runtime archive. Earlier e75ef3f successes remain historical only.",
+    "successApplicability": "Current microphone four, targeted fault four and normal six apply to this sourceSnapshot. Previous sixteen-fault suite is retained as historical before this increment.",
     "previousBalanceBlockedSuite": {
       "run": "rehearsal-next-004",
       "summary": {
@@ -323,11 +323,10 @@
       ]
     },
     "finalSuite": {
-      "run": "rehearsal-next-006",
-      "status": "PASS",
+      "run": "work/avatar-interaction-lab-20261124/runs/microphone-regression-001/normal",
       "summary": {
-        "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/summary.json",
-        "sha256": "ecf524568886483b6ce0de459f7db2652568e3f0d13a9657092e8cb5cede075e"
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/microphone-regression-001/normal/summary.json",
+        "sha256": "5475f93a009267b8598094a7da7c9c15824a9e08e7ba97b29c50e980a577fce7"
       },
       "cases": [
         {
@@ -335,26 +334,29 @@
           "status": "PASS",
           "code": 0,
           "errors": [],
-          "outputPattern": "ToDesk",
-          "defaultOutputChanged": false,
-          "outputPeak": 0.6469770669937134,
-          "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N01/result.json",
-          "sha256": "7f057b2e2b19abcc6dd18a538617658ec3fb65472159f3cc4e6bfbc0d61b88db",
-          "screenshots": 26,
+          "privatePath": "work/avatar-interaction-lab-20261124/runs/microphone-regression-001/normal/NEXT-N01/result.json",
+          "sha256": "71a7b1c1de9e4e992cbbc8b8e3228f9189fa06fa3f778cc3c1dda6d4cb010e40",
+          "assertions": 2,
+          "passedAssertions": 2,
+          "screenshots": 23,
           "videos": [
             {
-              "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N01/video/page@369c28a314cc55ef228457100a9b6f17.webm",
-              "sha256": "536acf107cd084f4d7c68a5d55f37864b05e98f6ccfdd6b9e2ab41be2c8b8a94"
+              "privatePath": "work/avatar-interaction-lab-20261124/runs/microphone-regression-001/normal/NEXT-N01/video/page@26acdbcd4bf4b8912f7f56cef4462082.webm",
+              "sha256": "8592368491dd450052197fe9a4f68e1098c50db8aa64f09d58abf8ccc4ef0b48"
             }
           ],
-          "requests": 1,
           "nativeFinished": 1,
+          "qaRequests": 1,
           "asrEvents": 18,
-          "distinctDrafts": 11,
-          "assertions": 2,
-          "assertionsPassed": 2,
-          "outputDevice": "扬声器 (ToDesk Virtual Audio)",
-          "captureScope": "controlled_media_stream",
+          "output": {
+            "output": "扬声器 (ToDesk Virtual Audio)",
+            "loopback": true,
+            "rate": 48000,
+            "channels": 2,
+            "seconds": 25.1,
+            "rms": 0.05316793926963757,
+            "peak": 0.6465169787406921
+          },
           "hardwareVerified": false
         },
         {
@@ -362,26 +364,29 @@
           "status": "PASS",
           "code": 0,
           "errors": [],
-          "outputPattern": "ToDesk",
-          "defaultOutputChanged": false,
-          "outputPeak": 0.541375458240509,
-          "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N02/result.json",
-          "sha256": "c34b96804ee16b1e1d207c35cfd2c4eb2c2a6446b672dc9d012ac91398a7df9d",
-          "screenshots": 54,
+          "privatePath": "work/avatar-interaction-lab-20261124/runs/microphone-regression-001/normal/NEXT-N02/result.json",
+          "sha256": "7a5273b50c4c8c376ee3d0ba9651f71710c54492104dbb29ed38051d6563cca0",
+          "assertions": 3,
+          "passedAssertions": 3,
+          "screenshots": 53,
           "videos": [
             {
-              "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N02/video/page@b23113782c5f679e47198a11b61d51e3.webm",
-              "sha256": "0c5520e408231d92d262384ac373dd982c6e8b26b11dc25800b9364250c40e7f"
+              "privatePath": "work/avatar-interaction-lab-20261124/runs/microphone-regression-001/normal/NEXT-N02/video/page@5fe3eeb836049129283574e8bf2c6b18.webm",
+              "sha256": "f77e1d1c00428dbd3805e35ef484b1e7c68bf2ae380f01c2fc3fd47a4e0675f8"
             }
           ],
-          "requests": 2,
           "nativeFinished": 1,
+          "qaRequests": 2,
           "asrEvents": 38,
-          "distinctDrafts": 35,
-          "assertions": 3,
-          "assertionsPassed": 3,
-          "outputDevice": "扬声器 (ToDesk Virtual Audio)",
-          "captureScope": "controlled_media_stream",
+          "output": {
+            "output": "扬声器 (ToDesk Virtual Audio)",
+            "loopback": true,
+            "rate": 48000,
+            "channels": 2,
+            "seconds": 46.1,
+            "rms": 0.052009380972505674,
+            "peak": 0.6542357802391052
+          },
           "hardwareVerified": false
         },
         {
@@ -389,26 +394,29 @@
           "status": "PASS",
           "code": 0,
           "errors": [],
-          "outputPattern": "ToDesk",
-          "defaultOutputChanged": false,
-          "outputPeak": 0.7120940685272217,
-          "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N03/result.json",
-          "sha256": "3ac6f70395150d86c523f995cf9c0945d3be7072dad3e0ea0ba2425e406d06ee",
-          "screenshots": 81,
+          "privatePath": "work/avatar-interaction-lab-20261124/runs/microphone-regression-001/normal/NEXT-N03/result.json",
+          "sha256": "5acf26b5a22ecee0e96ea86dac930d55f4fd068d85d337e9f15dab96c81ceebc",
+          "assertions": 4,
+          "passedAssertions": 4,
+          "screenshots": 78,
           "videos": [
             {
-              "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N03/video/page@10a49821f1a3903d36970b03a8591d35.webm",
-              "sha256": "b297c56982674f8451b07add9e49f348f29e47028ed0e3fdb88e2607e38bd188"
+              "privatePath": "work/avatar-interaction-lab-20261124/runs/microphone-regression-001/normal/NEXT-N03/video/page@e1e358d4218bbd22cbab0a7c098bd9e3.webm",
+              "sha256": "8c89d792beb8a64c78431bc031e80e44bf325c01f81b26623b5e25f27966d39d"
             }
           ],
-          "requests": 3,
           "nativeFinished": 2,
-          "asrEvents": 64,
-          "distinctDrafts": 31,
-          "assertions": 4,
-          "assertionsPassed": 4,
-          "outputDevice": "扬声器 (ToDesk Virtual Audio)",
-          "captureScope": "controlled_media_stream",
+          "qaRequests": 3,
+          "asrEvents": 65,
+          "output": {
+            "output": "扬声器 (ToDesk Virtual Audio)",
+            "loopback": true,
+            "rate": 48000,
+            "channels": 2,
+            "seconds": 75.8,
+            "rms": 0.06053262836183196,
+            "peak": 0.6646788120269775
+          },
           "hardwareVerified": false
         },
         {
@@ -416,26 +424,29 @@
           "status": "PASS",
           "code": 0,
           "errors": [],
-          "outputPattern": "ToDesk",
-          "defaultOutputChanged": false,
-          "outputPeak": 2.9693072065128945e-05,
-          "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N04-unavailable/result.json",
-          "sha256": "4545109a263371bc555d2d2ba0a169a255ada3e8734bbbc57770154edb5ea4b1",
+          "privatePath": "work/avatar-interaction-lab-20261124/runs/microphone-regression-001/normal/NEXT-N04-unavailable/result.json",
+          "sha256": "705ee0cdd853805294bf4355aaa1b68c1e04ac8c3cfb9ce1bc2f2db16edc37d3",
+          "assertions": 3,
+          "passedAssertions": 3,
           "screenshots": 12,
           "videos": [
             {
-              "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N04-unavailable/video/page@c5cd05541a5ca4e895832b604921b711.webm",
-              "sha256": "966c3bc26052aed3b55620b3535e82d6371ef481f873b232b4155571e8104738"
+              "privatePath": "work/avatar-interaction-lab-20261124/runs/microphone-regression-001/normal/NEXT-N04-unavailable/video/page@175da2e4a0644e98374417d62037baf0.webm",
+              "sha256": "d50512fcdf97fb3110970ce609047a2ffdbeee119dae4388b9cdbf9925945645"
             }
           ],
-          "requests": 0,
           "nativeFinished": 0,
+          "qaRequests": 0,
           "asrEvents": 8,
-          "distinctDrafts": 3,
-          "assertions": 3,
-          "assertionsPassed": 3,
-          "outputDevice": "扬声器 (ToDesk Virtual Audio)",
-          "captureScope": "controlled_media_stream",
+          "output": {
+            "output": "扬声器 (ToDesk Virtual Audio)",
+            "loopback": true,
+            "rate": 48000,
+            "channels": 2,
+            "seconds": 12.6,
+            "rms": 6.44287209580626e-07,
+            "peak": 2.9693072065128945e-05
+          },
           "hardwareVerified": false
         },
         {
@@ -443,26 +454,29 @@
           "status": "PASS",
           "code": 0,
           "errors": [],
-          "outputPattern": "ToDesk",
-          "defaultOutputChanged": false,
-          "outputPeak": 0.5342539548873901,
-          "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N05/result.json",
-          "sha256": "25fe6d5b134d08cbe4d53fc39328fccc240c7fa8d3591ccde694853b1b22e2f4",
-          "screenshots": 71,
+          "privatePath": "work/avatar-interaction-lab-20261124/runs/microphone-regression-001/normal/NEXT-N05/result.json",
+          "sha256": "37c988de05b344a805dd76aefe31201393ac2c220c65c774ddc9a032e8c47411",
+          "assertions": 5,
+          "passedAssertions": 5,
+          "screenshots": 68,
           "videos": [
             {
-              "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N05/video/page@f4a1ee3b1675ca7d576d08839f67b414.webm",
-              "sha256": "50bf824fd89b9ef3a41f734e198a6d8db15c3fa518abcdae821d4d8afd878ee3"
+              "privatePath": "work/avatar-interaction-lab-20261124/runs/microphone-regression-001/normal/NEXT-N05/video/page@b2d6feb6aa915609af960cfb3e2a0dd4.webm",
+              "sha256": "54c9829f725955c13d6f75b3c71dd37dddf7ca78d92978ff0a592406a79cd017"
             }
           ],
-          "requests": 2,
           "nativeFinished": 1,
-          "asrEvents": 39,
-          "distinctDrafts": 20,
-          "assertions": 5,
-          "assertionsPassed": 5,
-          "outputDevice": "扬声器 (ToDesk Virtual Audio)",
-          "captureScope": "controlled_media_stream",
+          "qaRequests": 2,
+          "asrEvents": 38,
+          "output": {
+            "output": "扬声器 (ToDesk Virtual Audio)",
+            "loopback": true,
+            "rate": 48000,
+            "channels": 2,
+            "seconds": 60.4,
+            "rms": 0.03972624231148624,
+            "peak": 0.651402473449707
+          },
           "hardwareVerified": false
         },
         {
@@ -470,35 +484,32 @@
           "status": "PASS",
           "code": 0,
           "errors": [],
-          "outputPattern": "ToDesk",
-          "defaultOutputChanged": false,
-          "outputPeak": 0.6163980960845947,
-          "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-Q01/result.json",
-          "sha256": "cb81c14e281b5cd3e126ee637394099827aaf97a1c45471773b0c3208e0b7223",
-          "screenshots": 41,
+          "privatePath": "work/avatar-interaction-lab-20261124/runs/microphone-regression-001/normal/NEXT-Q01/result.json",
+          "sha256": "817ae795e00b677b7023c5b0dc4ef24ad51bb84c9982749bd302b1f6c45d4c7b",
+          "assertions": 4,
+          "passedAssertions": 4,
+          "screenshots": 65,
           "videos": [
             {
-              "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-Q01/video/page@7fd1927e1b7d0c2b1ab6af24a1089760.webm",
-              "sha256": "418ef69ee22c5ad04f4806bef8c61dc4b08021f977b4af8d0e265b12081b4476"
+              "privatePath": "work/avatar-interaction-lab-20261124/runs/microphone-regression-001/normal/NEXT-Q01/video/page@19f92b387f3e5c4d8c2a4c3dda3cfb0b.webm",
+              "sha256": "86198c35012e07d5a86b0d61f066fd2ac084dc8bc1095ec9cf025e52682704a4"
             }
           ],
-          "requests": 1,
           "nativeFinished": 1,
-          "asrEvents": 14,
-          "distinctDrafts": 7,
-          "assertions": 4,
-          "assertionsPassed": 4,
-          "outputDevice": "扬声器 (ToDesk Virtual Audio)",
-          "captureScope": "controlled_media_stream",
+          "qaRequests": 1,
+          "asrEvents": 15,
+          "output": {
+            "output": "扬声器 (ToDesk Virtual Audio)",
+            "loopback": true,
+            "rate": 48000,
+            "channels": 2,
+            "seconds": 140.7,
+            "rms": 0.08283444720810705,
+            "peak": 0.7001862525939941
+          },
           "hardwareVerified": false
         }
-      ],
-      "totals": {
-        "cases": 6,
-        "assertions": 21,
-        "screenshots": 285,
-        "videos": 6
-      }
+      ]
     },
     "previousSixCaseSuite": {
       "run": "rehearsal-next-005",
@@ -700,7 +711,185 @@
         "code": 50002,
         "action": "CONNECT"
       }
-    ]
+    ],
+    "previousNormalSuiteBeforeMicrophone": {
+      "run": "rehearsal-next-006",
+      "status": "PASS",
+      "summary": {
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/summary.json",
+        "sha256": "ecf524568886483b6ce0de459f7db2652568e3f0d13a9657092e8cb5cede075e"
+      },
+      "cases": [
+        {
+          "case": "NEXT-N01",
+          "status": "PASS",
+          "code": 0,
+          "errors": [],
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false,
+          "outputPeak": 0.6469770669937134,
+          "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N01/result.json",
+          "sha256": "7f057b2e2b19abcc6dd18a538617658ec3fb65472159f3cc4e6bfbc0d61b88db",
+          "screenshots": 26,
+          "videos": [
+            {
+              "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N01/video/page@369c28a314cc55ef228457100a9b6f17.webm",
+              "sha256": "536acf107cd084f4d7c68a5d55f37864b05e98f6ccfdd6b9e2ab41be2c8b8a94"
+            }
+          ],
+          "requests": 1,
+          "nativeFinished": 1,
+          "asrEvents": 18,
+          "distinctDrafts": 11,
+          "assertions": 2,
+          "assertionsPassed": 2,
+          "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+          "captureScope": "controlled_media_stream",
+          "hardwareVerified": false
+        },
+        {
+          "case": "NEXT-N02",
+          "status": "PASS",
+          "code": 0,
+          "errors": [],
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false,
+          "outputPeak": 0.541375458240509,
+          "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N02/result.json",
+          "sha256": "c34b96804ee16b1e1d207c35cfd2c4eb2c2a6446b672dc9d012ac91398a7df9d",
+          "screenshots": 54,
+          "videos": [
+            {
+              "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N02/video/page@b23113782c5f679e47198a11b61d51e3.webm",
+              "sha256": "0c5520e408231d92d262384ac373dd982c6e8b26b11dc25800b9364250c40e7f"
+            }
+          ],
+          "requests": 2,
+          "nativeFinished": 1,
+          "asrEvents": 38,
+          "distinctDrafts": 35,
+          "assertions": 3,
+          "assertionsPassed": 3,
+          "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+          "captureScope": "controlled_media_stream",
+          "hardwareVerified": false
+        },
+        {
+          "case": "NEXT-N03",
+          "status": "PASS",
+          "code": 0,
+          "errors": [],
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false,
+          "outputPeak": 0.7120940685272217,
+          "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N03/result.json",
+          "sha256": "3ac6f70395150d86c523f995cf9c0945d3be7072dad3e0ea0ba2425e406d06ee",
+          "screenshots": 81,
+          "videos": [
+            {
+              "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N03/video/page@10a49821f1a3903d36970b03a8591d35.webm",
+              "sha256": "b297c56982674f8451b07add9e49f348f29e47028ed0e3fdb88e2607e38bd188"
+            }
+          ],
+          "requests": 3,
+          "nativeFinished": 2,
+          "asrEvents": 64,
+          "distinctDrafts": 31,
+          "assertions": 4,
+          "assertionsPassed": 4,
+          "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+          "captureScope": "controlled_media_stream",
+          "hardwareVerified": false
+        },
+        {
+          "case": "NEXT-N04-unavailable",
+          "status": "PASS",
+          "code": 0,
+          "errors": [],
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false,
+          "outputPeak": 2.9693072065128945e-05,
+          "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N04-unavailable/result.json",
+          "sha256": "4545109a263371bc555d2d2ba0a169a255ada3e8734bbbc57770154edb5ea4b1",
+          "screenshots": 12,
+          "videos": [
+            {
+              "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N04-unavailable/video/page@c5cd05541a5ca4e895832b604921b711.webm",
+              "sha256": "966c3bc26052aed3b55620b3535e82d6371ef481f873b232b4155571e8104738"
+            }
+          ],
+          "requests": 0,
+          "nativeFinished": 0,
+          "asrEvents": 8,
+          "distinctDrafts": 3,
+          "assertions": 3,
+          "assertionsPassed": 3,
+          "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+          "captureScope": "controlled_media_stream",
+          "hardwareVerified": false
+        },
+        {
+          "case": "NEXT-N05",
+          "status": "PASS",
+          "code": 0,
+          "errors": [],
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false,
+          "outputPeak": 0.5342539548873901,
+          "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N05/result.json",
+          "sha256": "25fe6d5b134d08cbe4d53fc39328fccc240c7fa8d3591ccde694853b1b22e2f4",
+          "screenshots": 71,
+          "videos": [
+            {
+              "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N05/video/page@f4a1ee3b1675ca7d576d08839f67b414.webm",
+              "sha256": "50bf824fd89b9ef3a41f734e198a6d8db15c3fa518abcdae821d4d8afd878ee3"
+            }
+          ],
+          "requests": 2,
+          "nativeFinished": 1,
+          "asrEvents": 39,
+          "distinctDrafts": 20,
+          "assertions": 5,
+          "assertionsPassed": 5,
+          "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+          "captureScope": "controlled_media_stream",
+          "hardwareVerified": false
+        },
+        {
+          "case": "NEXT-Q01",
+          "status": "PASS",
+          "code": 0,
+          "errors": [],
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false,
+          "outputPeak": 0.6163980960845947,
+          "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-Q01/result.json",
+          "sha256": "cb81c14e281b5cd3e126ee637394099827aaf97a1c45471773b0c3208e0b7223",
+          "screenshots": 41,
+          "videos": [
+            {
+              "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-Q01/video/page@7fd1927e1b7d0c2b1ab6af24a1089760.webm",
+              "sha256": "418ef69ee22c5ad04f4806bef8c61dc4b08021f977b4af8d0e265b12081b4476"
+            }
+          ],
+          "requests": 1,
+          "nativeFinished": 1,
+          "asrEvents": 14,
+          "distinctDrafts": 7,
+          "assertions": 4,
+          "assertionsPassed": 4,
+          "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+          "captureScope": "controlled_media_stream",
+          "hardwareVerified": false
+        }
+      ],
+      "totals": {
+        "cases": 6,
+        "assertions": 21,
+        "screenshots": 285,
+        "videos": 6
+      }
+    }
   },
   "corrections": [
     "Optional avatar failure preserves ASR/QA",
@@ -720,24 +909,24 @@
   "verification": {
     "serialNode": {
       "privatePath": "xiaoan-next-voice/var/voice-final.tap",
-      "sha256": "80c9221b4d87d6b89d743835e95aebb561661fa0ecf5b2dda57bd179687a848e",
-      "tests": 198,
-      "pass": 198,
+      "sha256": "64efd67432d6907c9b88f5c1c9ac3271705da1ec4c094297ee34bdfecec0b383",
+      "tests": 209,
+      "pass": 209,
       "fail": 0
     },
     "defaultParallelNode": {
       "privatePath": "xiaoan-next-voice/var/voice-final-parallel.tap",
-      "sha256": "eafb2182870a66198abf41518518f6f330eddf2c2b3e1aa716427c8805036364",
-      "tests": 198,
-      "pass": 198,
+      "sha256": "86ae7dfe9c71e976cda317c14fc677e687a0be936c2143924a50ab1149bc2961",
+      "tests": 209,
+      "pass": 209,
       "fail": 0
     },
     "models": {
-      "passed": 12,
-      "total": 12,
+      "passed": 13,
+      "total": 13,
       "errors": []
     },
-    "modelContentSHA256": "ebe0947fd0e4c529fbe770fbc26e93382fab5ea67231dfaa851c62564e7f0ac9",
+    "modelContentSHA256": "a3afa8401836219df4ceff002d8e7b4086f7743533881569bc6acc6d487c9662",
     "geometryByFigure": [
       {
         "figure": 1,
@@ -758,25 +947,27 @@
     "baselineCheck": "Design references passed with --code-root; parent ledger is a frozen design snapshot showing 0 business evidence; actual implementation is recorded in this repository, not certified by that 0-record ledger"
   },
   "runtime": {
-    "runtimeFilesVerified": 38,
+    "runtimeFilesVerified": 39,
     "mismatch": [],
     "logStats": {
       "files": 3,
-      "bytes": 2342375
+      "bytes": 2837655
     },
     "eventKinds": {
-      "voice.state": 6363,
-      "voice.ended": 104,
-      "voice.started": 121,
-      "voice.asr": 609,
-      "run.accepted": 79,
-      "run.cancelled": 38,
-      "evidence.checked": 60,
-      "answer.completed": 60,
-      "voice.output": 40,
-      "metadata.recovery_failed": 6,
-      "metadata.recovery": 27,
-      "http.error": 20,
+      "voice.state": 7747,
+      "voice.ended": 128,
+      "voice.started": 145,
+      "voice.asr": 829,
+      "run.accepted": 91,
+      "run.cancelled": 44,
+      "evidence.checked": 69,
+      "answer.completed": 69,
+      "voice.output": 50,
+      "metadata.recovery_failed": 8,
+      "metadata.recovery": 31,
+      "http.error": 23,
+      "voice.decision": 10,
+      "evidence.rechecked": 1,
       "partial": 493,
       "result": 49,
       "answer-ready": 23
@@ -815,7 +1006,7 @@
     "src/server/conversation-service.mjs": "67977149f326231543c8bb96f6f3fb687f2e0bf5230efbc35509cc37e511b941",
     "src/server/diagnostics.mjs": "68ff7d13b04afde33143f8dc5f9b740d1271e53c53728d44e57c51f4da757ec5",
     "src/server/documents.mjs": "991c80350889626d938c924d4ea1afe2d499458eaaf39801be834ad1e62f5407",
-    "src/server/http.mjs": "e83abb21dfc40cfef370e9b026f91ff8e6489490622ded2a81919369114dee5e",
+    "src/server/http.mjs": "494bb3702b8a3f3a79f0c1c9e0e80b606e8327024e44c217763fef5507e69a5f",
     "src/server/image-analysis.mjs": "0b5f03a8adbf016f600e0bf490bded0c10270ab28ec8a9de5ac8b1e9fa9cea88",
     "src/server/image-annotation.mjs": "c3adbc7534a4e39845874ebf9d1fa039fc136b9c7244c72116c00ee6e6e65f82",
     "src/server/providers.mjs": "d5d95d4a3917f56bbafa9b48ac050e98316cbf5db9017fd63a7be748145ba92f",
@@ -827,32 +1018,33 @@
     "src/ui/voice-state.mjs": "372007cf608ac46dedd89bae256100d90996a1c55acf409d0170812e47d04bb7",
     "src/ui/workspace.mjs": "798697319cb1b46fd8e3b6742a912e6e379ecb63e7ae083dcd6955dae4230c2b",
     "src/voice-kit/adapters/baidu-avatar.js": "dc91a68a9a85fa161876b324b602da8d95a4d447f9adae8d5d2820c4fbdf761d",
-    "src/voice-kit/adapters/websocket-asr.js": "da4374574adba20d2c75ce51f60647a4d688d657ff009cb79a2a1d675372f323",
+    "src/voice-kit/adapters/websocket-asr.js": "07c88874976767f05071026895e5ff3d1ac51501062956f7442f7517155f7aa1",
     "src/voice-kit/mic-capability.js": "2367578466dc96f2d01afc48775fd47a117b20e039260b4249d7b854bd896ead",
-    "src/voice-kit/session.js": "fb10dc3b077a397e69bbc59fdce3d85bf648296738140eb17af7a98db4c81684",
+    "src/voice-kit/session.js": "b67313b6c0c8b07127a766442f034c902479657dc613eb9af6e5f2aa644b1f76",
     "src/voice-kit/speech-policy.js": "b07e8fbb3d8d0a9877c5aba065d5113af87b135ab8a4157a5d9630c86518edd8",
     "src/voice-kit/speech-stream.js": "69a6cf24118c80e9ed4bb0f5401e1615975100188e7add6760c2ca4ca8f52d95",
-    "src/voice-kit/voice-call.js": "858f1532e140f960b7d1c1672dfcf4b163bc0309107205d394683cd20188228d",
+    "src/voice-kit/voice-call.js": "3fc51c5d34b08bf15ff07c2eae0fa490b5f01b1b6d7d627fa8574b60afc026a1",
     "app/answer-format.mjs": "3929d8863c542865507482afb843034207a8f9a667be54128d7e3d6823c6b5e9",
     "app/answer-speech.mjs": "0dd62ac345162cd11d829dd1e0be0e6538430cc146db6629d3a8af5c21fc1719",
     "app/app.css": "608e5d4ace750b50da8e5c561864b7e68589a4c02f7d1293c388037d83a3635b",
-    "app/app.mjs": "a5e0655c948fed59c3c46eabd8c8c640b0e3f64d6c2413c136c988bee6bbaff9",
+    "app/app.mjs": "fc6a761fb10ba43915f7aad2bee898757b61a662db0798b52cf78589482c038e",
     "app/avatar-adapter.mjs": "8f388be4db8649a67238f5823f5e751e1cc9622de328c9b0bc22d60a0b679a4b",
     "app/image-overlay.mjs": "a809aa265c16f70fabfe1991276a949784f27009f7987d64ae5ab4efe7bcd130",
     "app/image-result.mjs": "86214f23e192d17389541d05ea089b2d1f2bd03373eb2a6a7eda41e39eeed3f7",
     "app/index.html": "ff0d04f8a1f11733ce43679e692d25d93a140fcab058031278bd5104202fa300",
+    "app/input-devices.mjs": "e204000265461c49d3ce5c0aac22fc3eea91c84da8bfc3a1707e25b4773a7be2",
     "app/pending-avatar.mjs": "dcc16c3ff2436fabaa8a36a2bddf2110829f21938e4325969dd0fd5ab6bbf28a",
     "app/source-reader.mjs": "71e1520d6a24db98cd7c18f3de57de2bfac856c36ae7cde3a5248f21d698304f",
-    "app/voice-controller.mjs": "5a578d3a8449013309173656de4f6facd7cea8e1dccdde861ae37b3514bba6a5",
-    "app/voice-view.mjs": "55d5da96211c1bc617c061fc1171b930e4433d35c295b8b545828f5e698fe01b",
-    "app/voice.css": "f8d44771456643676aadace2c21cf631fca8756d050cdd2694ac542c39244e8e",
-    "tools/backend-models.mjs": "52c3854f40e433093b47c96876c9888f77c4e1a0fe5c6f5fa2ce29e36a10c287",
+    "app/voice-controller.mjs": "6e84bc1f3cf9b06e5dca37ea3020cbed4138c4d9387ab0a31dd8c9bd1365a5af",
+    "app/voice-view.mjs": "44a44561b14ee6c05e674738c4d37464e3a1ecdb59ed964af92e4a4914dff5a6",
+    "app/voice.css": "b8484025aeefe90ed3f71b8a6da7e5958f305340fe4b148a71c944c6f47840e3",
+    "tools/backend-models.mjs": "ff49947e13e80a30cb66ef66c636e93884a42db4cddda6f88d06c999dec0701d",
     "tools/check-source.mjs": "8927a5a2cf4a853ae2070d314abc937565f815777cc5f32bc86ca37f172d49b0",
     "tools/model-docs.mjs": "3ba339526d3427c3878c97fc35bca31a120c39ca10d4bd7f25df0588340c0abe",
     "tools/prepare-voice-test.mjs": "18168b0b9776bc049addf62b7ce4aa8a86a18f5b3dea64ea847b314143e49d96",
     "tools/preview.mjs": "3f1c3cfc42f0bef310d990b79f9305fb37b6a2f763f7244c9ff9d9c615fd0344",
     "tools/state-review.mjs": "92f99d3bcf885f38111e0b5b38bf5d3f91a8bff14b5fdb66be4d3ce5f9a9ffbf",
-    "tools/voice-models.mjs": "6ac15bd5521c21707867cb4266acd23945fe0179dad39de04fc91409eea0fc8c",
+    "tools/voice-models.mjs": "12e75ff2fd09264d049d4cc45ef9249649c530e343d634d36f571796dd9f2b71",
     "tests/answer-format.test.mjs": "23b1bf63290c02ef08146c6f4e1f1f87fb4371a31e0b258f92efa62e6fb714a0",
     "tests/backend.test.mjs": "597f93a43d9c76db1622ef0618f341da3c0f89945ebe867498066a71100a86a0",
     "tests/backend_browser_qa.py": "c6e27f50a3977275b22ac0eeaff7ef14b5aa7c9c4b4e36b24213caf24448c3ae",
@@ -860,14 +1052,16 @@
     "tests/browser_qa.py": "bf186e44f4645fe7e852b9b2453c10c2f1080d18d8166c8b1e5f522296ec67e9",
     "tests/image-annotation.test.mjs": "aa34064a96781cdd5990168e0f762c50eb9fddad6c98ada363b97b227b5871d5",
     "tests/image-cases.test.mjs": "1b959935de4f11782c54a1c26b6fd625c875dee428a36ca18019a5495c4d8739",
+    "tests/input-devices.test.mjs": "e13367614554c9b65157c034cab5602a7d8065da969ceeb2379a5868d5de918e",
     "tests/live_s1.py": "352c4d36cdc259cc41553ecff24193e9eae93e01d4b53bde42f8e8bbe8051533",
+    "tests/microphone_ui.py": "0e3a1ed1d476b024fe2917ef589a4d891d47391d0fd5934750aecd9dbd202282",
     "tests/model-projection.test.mjs": "d2a444c6c4b880933405cb8d57564a1cddded8da242d35e41e007a8f8269dadb",
     "tests/navigation.test.mjs": "b2dfe1c9aa328a0f61015c942f27fda1f640d9d1cac7e69945f023039ddf70e0",
     "tests/pending-avatar.test.mjs": "b9d723cf34ca9616dfe730942f314562f59088def3134afca384fd40e95d1f37",
     "tests/preview-boundary.test.mjs": "066e659b3f9cbfd6c2aebb8d2b3b4eabf818c4ea47eb0ab2cfa911760da7159d",
     "tests/providers.test.mjs": "8a2ebdcc7d4d0a1d912a40b5d88dc7cf2440219f751992b6bee76d51f0db4414",
     "tests/render.test.mjs": "c8564a8600dd4550197a7b47c443db3576f0eea89e3b1196e20e7f396cabdc18",
-    "tests/scenarios/README.md": "95af30d41c1f5291e324a4aea3cb2b3b852843facbbb9c73cafcd83a0142dedf",
+    "tests/scenarios/README.md": "2e930c827ca4b16b9cedd677de0ec0900be876e62978c7a405fd4dc0dffd45d3",
     "tests/scenarios/voice-adapter.json": "68d0d8996caa96c0a50bd026e1242caf3edf1125cc0f807c566c140ead95afb4",
     "tests/scenarios/voice-ui.json": "43ac0539da722f5a0ef538618eba7d4162a438605ffdb521bbfc14d461a49adb",
     "tests/source-reader.test.mjs": "64e7e15816dee3c523d560b4ab5becb81dce604e16621a4914d028e78c72c287",
@@ -882,7 +1076,7 @@
     "tests/voice-replay.test.mjs": "03592e2f487446bdb06ebb808c5ebcbf0512a98aa2708d1e0fee02fb9332a76b",
     "tests/voice-state.test.mjs": "9e9a8dc89fa3b8f241fad0afe6f1eb1a16072257fd72710e933c04941452ebfa",
     "tests/voice_browser_qa.py": "3a825b9c4ac7589d10be03c3517dfdc3d40723654a7be28e314bef5b6e83546b",
-    "tests/voice_fault_ui.py": "57c2af8fc69b9dedb066b0c3d11984d93fa23f7682b39ee5ab9bbfef9071c352",
+    "tests/voice_fault_ui.py": "248f6106557c2a8d89b15c5ae11323fd1914c7752f0ba36d4bd4d00b4c53f03e",
     "tests/workspace.test.mjs": "f1b129c3a9132dda9831c542c9e155895fcc0e80247726445c6be5af1ca3ccd0",
     "design/styles.css": "f45241f0cc0da469547c42ef4eb2f230acb2b0be2eee8a893506aafcdd39d004"
   },
@@ -898,13 +1092,22 @@
     "result": "6/6 scenarios passed",
     "fullStageOrUserAcceptanceClaimed": false
   },
-  "previousIntegrationEvidence": "docs/evaluation/voice-integration-before-faults.json",
+  "previousIntegrationEvidence": "docs/evaluation/voice-integration-before-microphone.json",
   "expandedFaultVerification": {
     "file": "docs/evaluation/voice-fault-validation.json",
     "sha256": "2b5579315528b693363bc2d9da25f1e692ed7312fe4682474f3bdcce5c37d79f",
     "faultCasesPassed": 16,
     "normalCasesPassed": 6,
-    "userAcceptance": "pending"
+    "userAcceptance": "pending",
+    "applicability": "Historical before microphone increment; current targeted faults recorded separately"
   },
-  "initialImportBaseCommit": "5d85b43"
+  "initialImportBaseCommit": "5d85b43",
+  "microphoneVerification": {
+    "file": "docs/evaluation/microphone-validation.json",
+    "sha256": "f24cff2437eb32ba273004e615d02f3558f5899280fb237d3bc75c8beb22ee80",
+    "microphoneCases": 4,
+    "normalCases": 6,
+    "faultCases": 4,
+    "userAcceptance": "pending"
+  }
 }

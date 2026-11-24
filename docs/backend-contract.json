@@ -12,7 +12,7 @@
   },
   "sourceSnapshot": {
     "algorithm": "sha256",
-    "digest": "f60d6adde8302159fe265aebf92936a53792b7efa61dcd0a193bfcaec3101869",
+    "digest": "f749e77ff7dabf5352cfba0e61ffd24c3ae7d2ceb196bbbd87118287ea08e758",
     "files": [
       {
         "path": "app/answer-format.mjs",
@@ -31,8 +31,8 @@
       },
       {
         "path": "app/app.mjs",
-        "bytes": 51557,
-        "sha256": "a5e0655c948fed59c3c46eabd8c8c640b0e3f64d6c2413c136c988bee6bbaff9"
+        "bytes": 51700,
+        "sha256": "fc6a761fb10ba43915f7aad2bee898757b61a662db0798b52cf78589482c038e"
       },
       {
         "path": "app/avatar-adapter.mjs",
@@ -55,6 +55,11 @@
         "sha256": "ff0d04f8a1f11733ce43679e692d25d93a140fcab058031278bd5104202fa300"
       },
       {
+        "path": "app/input-devices.mjs",
+        "bytes": 2363,
+        "sha256": "e204000265461c49d3ce5c0aac22fc3eea91c84da8bfc3a1707e25b4773a7be2"
+      },
+      {
         "path": "app/pending-avatar.mjs",
         "bytes": 3578,
         "sha256": "dcc16c3ff2436fabaa8a36a2bddf2110829f21938e4325969dd0fd5ab6bbf28a"
@@ -66,18 +71,18 @@
       },
       {
         "path": "app/voice-controller.mjs",
-        "bytes": 4397,
-        "sha256": "5a578d3a8449013309173656de4f6facd7cea8e1dccdde861ae37b3514bba6a5"
+        "bytes": 4998,
+        "sha256": "6e84bc1f3cf9b06e5dca37ea3020cbed4138c4d9387ab0a31dd8c9bd1365a5af"
       },
       {
         "path": "app/voice-view.mjs",
-        "bytes": 6999,
-        "sha256": "55d5da96211c1bc617c061fc1171b930e4433d35c295b8b545828f5e698fe01b"
+        "bytes": 8319,
+        "sha256": "44a44561b14ee6c05e674738c4d37464e3a1ecdb59ed964af92e4a4914dff5a6"
       },
       {
         "path": "app/voice.css",
-        "bytes": 29386,
-        "sha256": "f8d44771456643676aadace2c21cf631fca8756d050cdd2694ac542c39244e8e"
+        "bytes": 29918,
+        "sha256": "b8484025aeefe90ed3f71b8a6da7e5958f305340fe4b148a71c944c6f47840e3"
       },
       {
         "path": "assets/cases/site-worker.png",
@@ -126,8 +131,8 @@
       },
       {
         "path": "src/server/http.mjs",
-        "bytes": 16069,
-        "sha256": "e83abb21dfc40cfef370e9b026f91ff8e6489490622ded2a81919369114dee5e"
+        "bytes": 16160,
+        "sha256": "494bb3702b8a3f3a79f0c1c9e0e80b606e8327024e44c217763fef5507e69a5f"
       },
       {
         "path": "src/server/image-analysis.mjs",
@@ -176,8 +181,8 @@
       },
       {
         "path": "src/voice-kit/adapters/websocket-asr.js",
-        "bytes": 5848,
-        "sha256": "da4374574adba20d2c75ce51f60647a4d688d657ff009cb79a2a1d675372f323"
+        "bytes": 10174,
+        "sha256": "07c88874976767f05071026895e5ff3d1ac51501062956f7442f7517155f7aa1"
       },
       {
         "path": "src/voice-kit/mic-capability.js",
@@ -186,8 +191,8 @@
       },
       {
         "path": "src/voice-kit/session.js",
-        "bytes": 11022,
-        "sha256": "fb10dc3b077a397e69bbc59fdce3d85bf648296738140eb17af7a98db4c81684"
+        "bytes": 11418,
+        "sha256": "b67313b6c0c8b07127a766442f034c902479657dc613eb9af6e5f2aa644b1f76"
       },
       {
         "path": "src/voice-kit/speech-policy.js",
@@ -201,18 +206,18 @@
       },
       {
         "path": "src/voice-kit/voice-call.js",
-        "bytes": 19052,
-        "sha256": "858f1532e140f960b7d1c1672dfcf4b163bc0309107205d394683cd20188228d"
+        "bytes": 19100,
+        "sha256": "3fc51c5d34b08bf15ff07c2eae0fa490b5f01b1b6d7d627fa8574b60afc026a1"
       },
       {
         "path": "tools/backend-models.mjs",
-        "bytes": 37280,
-        "sha256": "52c3854f40e433093b47c96876c9888f77c4e1a0fe5c6f5fa2ce29e36a10c287"
+        "bytes": 37336,
+        "sha256": "ff49947e13e80a30cb66ef66c636e93884a42db4cddda6f88d06c999dec0701d"
       },
       {
         "path": "tools/voice-models.mjs",
-        "bytes": 8990,
-        "sha256": "6ac15bd5521c21707867cb4266acd23945fe0179dad39de04fc91409eea0fc8c"
+        "bytes": 10981,
+        "sha256": "12e75ff2fd09264d049d4cc45ef9249649c530e343d634d36f571796dd9f2b71"
       }
     ]
   },
@@ -290,6 +295,10 @@
       "responsibility": "批准S0布局的实际DOM与独立局部更新；保持人物iframe、常驻丰富聊天和实时输入条"
     },
     {
+      "file": "app/input-devices.mjs",
+      "responsibility": "浏览器音频输入枚举、devicechange、选择提交/回退及本机偏好；不采集音频或调用人物"
+    },
+    {
       "file": "app/voice-controller.mjs",
       "responsibility": "同一conversation接入编排、取消/重播、ASR日志与许可释放"
     },
@@ -334,12 +343,12 @@
     "http": {
       "path": "src/server/http.mjs",
       "symbol": "createApplication",
-      "line": 71
+      "line": 72
     },
     "owner": {
       "path": "src/server/http.mjs",
       "symbol": "owner cookie boundary",
-      "line": 113
+      "line": 114
     },
     "service": {
       "path": "src/server/conversation-service.mjs",
@@ -397,7 +406,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 71
+        "line": 72
       }
     },
     {
@@ -409,7 +418,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 71
+        "line": 72
       }
     },
     {
@@ -421,7 +430,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 71
+        "line": 72
       }
     },
     {
@@ -433,7 +442,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 71
+        "line": 72
       }
     },
     {
@@ -445,7 +454,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 71
+        "line": 72
       }
     },
     {
@@ -457,7 +466,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 71
+        "line": 72
       }
     },
     {
@@ -469,7 +478,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 71
+        "line": 72
       }
     },
     {
@@ -481,7 +490,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 71
+        "line": 72
       }
     },
     {
@@ -493,7 +502,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 71
+        "line": 72
       }
     },
     {
@@ -505,7 +514,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 71
+        "line": 72
       }
     },
     {
@@ -517,7 +526,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 71
+        "line": 72
       }
     },
     {
@@ -529,7 +538,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 71
+        "line": 72
       }
     },
     {
@@ -541,7 +550,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 71
+        "line": 72
       }
     },
     {
@@ -553,7 +562,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 71
+        "line": 72
       }
     },
     {
@@ -565,7 +574,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 71
+        "line": 72
       }
     },
     {
@@ -577,7 +586,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 71
+        "line": 72
       }
     },
     {
@@ -589,7 +598,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 71
+        "line": 72
       }
     },
     {
@@ -601,7 +610,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 71
+        "line": 72
       }
     }
   ],
@@ -1254,6 +1263,22 @@
   },
   "voiceDictionary": [
     {
+      "field": "devices {selectedId,items:[{id,label}],loading,switching,error} / currentId",
+      "meaning": "浏览器临时目录；selectedId在切换中为待选目标，currentId为已成功提交的偏好；静音不代表有活动轨道；丢失设备显示不可用，不静默换用其他麦克风"
+    },
+    {
+      "field": "localStorage xiaoan.microphone.device",
+      "meaning": "只保存本浏览器成功选择的设备ID，跨会话/显式重入沿用；不入SQLite或发给RAG/人物；浏览器清理、权限变化可能使ID失效"
+    },
+    {
+      "field": "ASR setDevice(deviceId) / acquireMicrophone",
+      "meaning": "只暂停输入与清未提交草稿，保留当前回答和人物；新流采集最长25秒，旧流保留到新ASR就绪；新socket隔离旧半句，失败回退旧流；挂断/静音取消并关闭迟到流"
+    },
+    {
+      "field": "ASR startup temporary 1013 retry",
+      "meaning": "仅在ready前对临时容量关闭做300/700/1500/3000毫秒限次重试；可取消，其他错误不重试；取消不请求旧半句final；不是后台问答轮询"
+    },
+    {
       "field": "mediaSession {sessionId,owner,conversationId,createdAt,active,sockets}",
       "meaning": "进程内Map；660秒过期在访问时清理；容量达到32时优先逐出已结束许可；一个owner一个许可；与SQLite会话多次进入关联；重启丢弃，不恢复通话"
     },
@@ -1315,6 +1340,11 @@
       "title": "同轮可选标注状态与用户反馈",
       "kind": "stateDiagram-v2",
       "source": "stateDiagram-v2\n  [*] --> disabled: 未启用或未装配\n  [*] --> reviewing: 有图且已装配\n  reviewing --> located: 有有效坐标且run仍有效\n  reviewing --> no_regions: 复核成功但无可靠位置\n  reviewing --> unavailable: 协议故障或40秒超时\n  reviewing --> discarded: 取消或旧run失效\n  located --> [*]: 当前answer_done带图 持久化快照\n  no_regions --> [*]: 保留文字与原图 说明未定位\n  unavailable --> [*]: 保留原观察和文字 说明未定位\n  disabled --> [*]: 保持原问答\n  discarded --> [*]: 不保存标注 不补发旧答案"
+    },
+    "S2-S05": {
+      "title": "麦克风选择、回退与取消",
+      "kind": "stateDiagram-v2",
+      "source": "stateDiagram-v2\n [*] --> ready: 读取本机目录与偏好\n ready --> switching: 通话中选择设备\n ready --> stored: 静音或结束时选择\n switching --> ready: 新流与新ASR就绪 提交偏好\n switching --> rollback: 采集或ASR失败\n rollback --> ready: 恢复旧流 显示失败原因\n rollback --> input_error: 原输入也不可用\n switching --> cancelled: 静音或挂断\n cancelled --> ready: 保留原偏好 不重开麦\n stored --> ready: 仅存偏好 下次显式开麦使用\n ready --> missing: 已选设备从列表消失\n missing --> ready: 明确选择可用设备并重连\n note right of switching\n 只暂停输入 不打断回答\n 清未提交半句 更换ASR代际\n 采集25秒上限 迟到轨道关闭\n end note"
     },
     "S2-S04": {
       "title": "人物准备超时与恢复（不门禁ASR）",
@@ -1578,6 +1608,7 @@
       ],
       "code": [
         "app/voice-view.mjs",
+        "app/input-devices.mjs",
         "app/voice-controller.mjs",
         "app/avatar-adapter.mjs",
         "app/answer-speech.mjs",
@@ -1597,7 +1628,9 @@
         "tests/voice-deadline.test.mjs",
         "tests/voice-replay.test.mjs",
         "tests/voice-http.test.mjs",
-        "tests/voice_fault_ui.py"
+        "tests/voice_fault_ui.py",
+        "tests/input-devices.test.mjs",
+        "tests/microphone_ui.py"
       ],
       "meaning": "部分实际与替身场景；完整阶段和用户验收未通过"
     }

@@ -355,3 +355,9 @@ body:has(.voice-experience) #toast { bottom: auto; top: 150px; pointer-events: n
 .voice-experience [hidden]{display:none!important}
 
 .voice-history-surface{max-height:calc(100vh - 180px);overflow:auto;overscroll-behavior:contain}
+
+.voice-input-settings{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px;color:#51617a;font-size:12px}
+.voice-input-settings label{white-space:nowrap}
+.voice-input-settings select{min-width:0;max-width:min(270px,calc(100vw - 130px));border:1px solid #c9d2df;border-radius:6px;background:#fff;color:#1e3150;padding:4px 8px;font:inherit}
+.voice-input-settings select:focus-visible{outline:2px solid #245ed5;outline-offset:2px}
+.voice-input-settings [data-voice-device-status]{color:#9d4937;overflow-wrap:anywhere}

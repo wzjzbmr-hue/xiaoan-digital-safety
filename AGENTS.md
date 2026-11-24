@@ -24,3 +24,5 @@
 常规实现与可逆检查直接执行。新增费用、范围缩减、关键用户行为改变或生产发布须提供具体可审阅结果，按已有授权办理。
 
 2026-11-24续接：feature/voice-kit-integration 为S2隔离候选。原S0设计不变，实际UI在app/。先读docs/voice-integration.md和docs/evaluation/voice-integration-validation.json；models/verification须随实际源码摘要更新。不能把示例BI合同测试当真实BI通过。4394候选与4391原预览/旧生产分开。
+
+用户于2026-11-24新增麦克风输入设备选择要求。实际控件位于语音条上方，见docs/microphone-selection.md；切换只暂停输入、不重建人物/会话、不取消回答，静音选择不自动开麦。偏好只存浏览器；硬件移除不得静默换设备。测试设备选择时不得再用强制Realtek的测试钩子覆盖UI选择。

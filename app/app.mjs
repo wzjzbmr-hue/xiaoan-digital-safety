@@ -1042,6 +1042,7 @@ app.addEventListener('click',event=> {
   if(!node||node.disabled||node.dataset.action==='send')return;
   Promise.resolve(actions[node.dataset.action]?.(node)).catch(showError);
 });
+app.addEventListener('change',event=>{if(event.target.matches('[data-voice-device]'))void voiceController?.selectInput(event.target.value);});
 app.addEventListener('input',event=> {
   if(event.target.id==='composer') {
     markDraft(state.currentId,event.target.value);

@@ -80,6 +80,13 @@ export class InteractionSession extends EventTarget {
   interrupt(){this.call.barge();}
   setMuted(muted){this.call.setMuted(!!muted);}
   toggleMic(){if(!this.call.active)return this.start();if(this.textOnly){this.textOnly=false;this.call.setMuted(false);}else this.setMuted(!this.call.muted);}
+  async setInputDevice(deviceId){
+    if(!this.call.active)return;
+    const recognition=this.call.recognition;if(!recognition)return;
+    if(typeof recognition.setDevice!=='function')throw new Error('当前识别适配器不支持通话中切换麦克风。');
+    const release=this.pauseInput('正在切换麦克风…');
+    try{await recognition.setDevice(deviceId);}finally{release();}
+  }
   pauseInput(message='输入已暂停'){return this.call.holdInput(message);}
   clearCurrent(){this.call.barge();this.draft='';this.submitted='';this.answer='';this.publish();}
   retry(){const item=this.turns.at(-1);return item?.status==='error'?this.ask(item.question):false;}

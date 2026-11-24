@@ -27,6 +27,7 @@ const staticFiles = new Map([
   ['/src/shared/image-geometry.mjs', ['src/shared/image-geometry.mjs', 'text/javascript; charset=utf-8']],
   ['/app/answer-speech.mjs', ['app/answer-speech.mjs', 'text/javascript; charset=utf-8']],
   ['/app/avatar-adapter.mjs', ['app/avatar-adapter.mjs', 'text/javascript; charset=utf-8']],
+  ['/app/input-devices.mjs', ['app/input-devices.mjs', 'text/javascript; charset=utf-8']],
   ['/app/voice-controller.mjs', ['app/voice-controller.mjs', 'text/javascript; charset=utf-8']],
   ['/app/pending-avatar.mjs', ['app/pending-avatar.mjs', 'text/javascript; charset=utf-8']],
   ['/app/voice-view.mjs', ['app/voice-view.mjs', 'text/javascript; charset=utf-8']],

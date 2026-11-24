@@ -1,5 +1,6 @@
 export const voiceModules=[
  ['app/voice-view.mjs','批准S0布局的实际DOM与独立局部更新；保持人物iframe、常驻丰富聊天和实时输入条'],
+ ['app/input-devices.mjs','浏览器音频输入枚举、devicechange、选择提交/回退及本机偏好；不采集音频或调用人物'],
  ['app/voice-controller.mjs','同一conversation接入编排、取消/重播、ASR日志与许可释放'],
  ['app/avatar-adapter.mjs','人物供应商的单一装配位置；页面不直接依赖百度协议'],
  ['app/answer-speech.mjs','仅移除应用来源页脚与末尾布局空白，保留完整文字回答'],
@@ -19,6 +20,10 @@ export const voiceRoutes=[
  ['WS','/api/voice/asr?sessionId=...','PCM16LE/16kHz/mono','ready/partial/result/error(JSON)','现有owner cookie+活动许可+匹配本机Host/Origin；拒绝额外query；每许可1连接/全局2连接'],
 ].map(([method,path,request,response,permission])=>({method,path,request,response,permission}));
 export const voiceDictionary=[
+ {field:'devices {selectedId,items:[{id,label}],loading,switching,error} / currentId',meaning:'浏览器临时目录；selectedId在切换中为待选目标，currentId为已成功提交的偏好；静音不代表有活动轨道；丢失设备显示不可用，不静默换用其他麦克风'},
+ {field:'localStorage xiaoan.microphone.device',meaning:'只保存本浏览器成功选择的设备ID，跨会话/显式重入沿用；不入SQLite或发给RAG/人物；浏览器清理、权限变化可能使ID失效'},
+ {field:'ASR setDevice(deviceId) / acquireMicrophone',meaning:'只暂停输入与清未提交草稿，保留当前回答和人物；新流采集最长25秒，旧流保留到新ASR就绪；新socket隔离旧半句，失败回退旧流；挂断/静音取消并关闭迟到流'},
+ {field:'ASR startup temporary 1013 retry',meaning:'仅在ready前对临时容量关闭做300/700/1500/3000毫秒限次重试；可取消，其他错误不重试；取消不请求旧半句final；不是后台问答轮询'},
  {field:'mediaSession {sessionId,owner,conversationId,createdAt,active,sockets}',meaning:'进程内Map；660秒过期在访问时清理；容量达到32时优先逐出已结束许可；一个owner一个许可；与SQLite会话多次进入关联；重启丢弃，不恢复通话'},
  {field:'voice snapshot {phase,active,ready,busy,muted,media,audioBlocked,draft,submitted,answer,history,counts}',meaning:'浏览器内存；页面状态投影；不把input-muted当作output-muted，不把文字完成当作媒体完成'},
  {field:'draft / revision',meaning:'最新ASR修订全文/客户端诊断序号；同句partial替换而非重复追加；断句合并由输入策略处理；只在实际提交时进入原turn链路'},
@@ -30,6 +35,24 @@ export const voiceDictionary=[
  {field:'ASR_SERVICE_URL / BAIDU_PARAMS_FILE / frameOrigins',meaning:'部署私有配置/适配器声明；前者ws/wss不得带凭据和query，后者非公开文件；CSP只允许声明的固定HTTPS origin；不承诺换URL即兼容第二厂商'},
 ];
 export const voiceModels={
+ 'S2-S05':{title:'麦克风选择、回退与取消',kind:'stateDiagram-v2',source:`stateDiagram-v2
+ [*] --> ready: 读取本机目录与偏好
+ ready --> switching: 通话中选择设备
+ ready --> stored: 静音或结束时选择
+ switching --> ready: 新流与新ASR就绪 提交偏好
+ switching --> rollback: 采集或ASR失败
+ rollback --> ready: 恢复旧流 显示失败原因
+ rollback --> input_error: 原输入也不可用
+ switching --> cancelled: 静音或挂断
+ cancelled --> ready: 保留原偏好 不重开麦
+ stored --> ready: 仅存偏好 下次显式开麦使用
+ ready --> missing: 已选设备从列表消失
+ missing --> ready: 明确选择可用设备并重连
+ note right of switching
+ 只暂停输入 不打断回答
+ 清未提交半句 更换ASR代际
+ 采集25秒上限 迟到轨道关闭
+ end note`},
  'S2-S04':{title:'人物准备超时与恢复（不门禁ASR）',kind:'stateDiagram-v2',source:`stateDiagram-v2
  [*] --> signing: 明确进入语音
  signing --> connecting: 收到有效受限URL

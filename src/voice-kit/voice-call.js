@@ -238,7 +238,7 @@ export class VoiceCall extends EventTarget{
     const key=Symbol(),generation=this.generation;this.inputHolds.add(key);
     this.clock.clearTimeout(this.sentenceTimer);this.text='';this.recognition?.setPaused?.(true);
     this.emit('transcript',{text:'',final:false});this.emit('microphone',{listening:false});
-    if(this.active){this.holdIdleFor(135000);this.state('input-paused',message);}
+    if(this.active){this.holdIdleFor(135000);this.state(this.busy?this.phase:'input-paused',message);}
     let released=false;
     return ()=>{
       if(released)return;released=true;
@@ -248,7 +248,7 @@ export class VoiceCall extends EventTarget{
       this.releaseIdleHold();this.lastActivity=this.now();this.recognition?.resetResults?.();
       this.recognition?.setPaused?.(false);
       if(this.recognition?.inputAvailable===false){this.state('input-error','语音输入未恢复，请重试输入连接；文字提问仍可使用。');return;}
-      this.state(this.muted?'muted':this.busy?'speaking':'listening',this.muted?'麦克风已静音':this.busy?'数字人正在回应':'语音输入已恢复');
+      this.state(this.muted?'muted':this.busy?(this.didSpeak?'speaking':'thinking'):'listening',this.muted?'麦克风已静音':this.busy?'数字人正在回应':'语音输入已恢复');
       this.emit('microphone',{listening:!!this.recognition&&this.shouldListen()});this.listen();
     };
   }

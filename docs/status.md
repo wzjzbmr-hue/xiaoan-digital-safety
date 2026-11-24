@@ -1,3 +1,5 @@
+> 2026-11-24麦克风选择增量：语音条上方可选本机输入，通话中切换保留人物/会话/回答，静音选择不重开麦；设备消失不静默换用。当前209项自动测试、4设备UI＋6正常＋4相关异常回归通过，13图可渲染。见[设备选择说明](microphone-selection.md)及[evaluation/microphone-validation.json](evaluation/microphone-validation.json)。旧成绩保留为历史，实体现场、企微、计费与用户验收待验证，生产未改。
+
 > 2026-11-24异常补测完成：当前代码16类受控故障/恢复＋6项真实正常UI场景均通过，198项自动回归通过，12图可渲染。修复明确拒绝提示、签名无限等待、结束许可误占容量、主动重播回声。真实/注入/实体边界见[补测记录](voice-fault-testing.md)与[evaluation/voice-fault-validation.json](evaluation/voice-fault-validation.json)。实体夹领麦/房间AEC、企微、计费账单及用户验收仍待验证；真实BI未实现，生产未改。
 
 > 2026-11-24恢复测试：百度额度恢复后，e75ef3f运行代码的六项真实语音UI场景全部通过；输入Realtek、输出ToDesk均逐场核对。此前余额不足为保留的历史失败，已不阻塞当前自测。完整阶段/实体环境/账单与用户验收仍待完成，真实BI未实现。见[本次复测](voice-integration.md#余额恢复后复测2026-11-24)。

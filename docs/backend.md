@@ -1,6 +1,6 @@
 # S1＋S2候选｜实际后端、数据与交互模型
 
-由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：f60d6adde8302159fe265aebf92936a53792b7efa61dcd0a193bfcaec3101869。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
+由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：f749e77ff7dabf5352cfba0e61ffd24c3ae7d2ceb196bbbd87118287ea08e758。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
 
 当前是同一Node进程中的模块化实现，SQLite本地持久化。没有独立问答任务队列、轮询ready、确认交付或确认播报流程。S2实时识别/百度数字人已在隔离候选接入；S3真实BI、完整S4通用图片及网络搜索未接；指定PNG案例已接真实视觉端口，属限定增量；首版没有声纹控件或运行依赖。此文件不宣称完整S1或真实供应商效果通过。
 
@@ -26,6 +26,7 @@
 | src/server/store.mjs | SQLite事务、owner归属、Manifest、幂等、生成终态与重启恢复 |
 | src/server/diagnostics.mjs | 受限私有诊断文本日志，失败旁路 |
 | app/voice-view.mjs | 批准S0布局的实际DOM与独立局部更新；保持人物iframe、常驻丰富聊天和实时输入条 |
+| app/input-devices.mjs | 浏览器音频输入枚举、devicechange、选择提交/回退及本机偏好；不采集音频或调用人物 |
 | app/voice-controller.mjs | 同一conversation接入编排、取消/重播、ASR日志与许可释放 |
 | app/avatar-adapter.mjs | 人物供应商的单一装配位置；页面不直接依赖百度协议 |
 | app/answer-speech.mjs | 仅移除应用来源页脚与末尾布局空白，保留完整文字回答 |
@@ -125,7 +126,7 @@ sequenceDiagram
 | POST | /api/voice/events | {sessionId,events:[{kind,type?,text?,phase?,runId?,messageId?,decision?}]} | {accepted} | owner；最多20事件；白名单字段；记录失败不阻塞业务；不代表无损保存 |
 | WS | /api/voice/asr?sessionId=... | PCM16LE/16kHz/mono | ready/partial/result/error(JSON) | 现有owner cookie+活动许可+匹配本机Host/Origin；拒绝额外query；每许可1连接/全局2连接 |
 
-当前开发服务只接受本机localhost/127.0.0.1及匹配的Origin；静态资源为显式白名单。JSON写入按Content-Type/大小校验，cancel请求不使用正文。预置图片GET不创建owner cookie；其他API的owner来自服务端随机生成、HttpOnly/SameSite=Strict、30天有效的xiaoan_owner cookie，SQLite操作按所属会话校验；跨owner与不存在统一404。它是浏览器持有的隔离凭证，不是登录、账号或企业权限体系；丢失cookie没有账号找回入口。凭据留服务端，公共API不返回Manifest，普通资源列表不含text；已采用引用的片段/相邻/父段可由其owner阅读，小资料可能包含完整原文。证据：[src/server/http.mjs:113](../src/server/http.mjs#L113)。
+当前开发服务只接受本机localhost/127.0.0.1及匹配的Origin；静态资源为显式白名单。JSON写入按Content-Type/大小校验，cancel请求不使用正文。预置图片GET不创建owner cookie；其他API的owner来自服务端随机生成、HttpOnly/SameSite=Strict、30天有效的xiaoan_owner cookie，SQLite操作按所属会话校验；跨owner与不存在统一404。它是浏览器持有的隔离凭证，不是登录、账号或企业权限体系；丢失cookie没有账号找回入口。凭据留服务端，公共API不返回Manifest，普通资源列表不含text；已采用引用的片段/相邻/父段可由其owner阅读，小资料可能包含完整原文。证据：[src/server/http.mjs:114](../src/server/http.mjs#L114)。
 
 流为同一次POST的text/event-stream，事件封套type/runId/seq/payload；连接内seq从1递增，与run持久seq分开。15秒心跳是注释，不伪造进度；EOF本身不构成answer_done。提供器须确认其业务完成（当前文本适配以[DONE]收口），截断按协议失败处理。
 
@@ -236,6 +237,10 @@ stateDiagram-v2
 
 | 字段/实体 | 含义及生命周期 |
 | --- | --- |
+| devices {selectedId,items:[{id,label}],loading,switching,error} / currentId | 浏览器临时目录；selectedId在切换中为待选目标，currentId为已成功提交的偏好；静音不代表有活动轨道；丢失设备显示不可用，不静默换用其他麦克风 |
+| localStorage xiaoan.microphone.device | 只保存本浏览器成功选择的设备ID，跨会话/显式重入沿用；不入SQLite或发给RAG/人物；浏览器清理、权限变化可能使ID失效 |
+| ASR setDevice(deviceId) / acquireMicrophone | 只暂停输入与清未提交草稿，保留当前回答和人物；新流采集最长25秒，旧流保留到新ASR就绪；新socket隔离旧半句，失败回退旧流；挂断/静音取消并关闭迟到流 |
+| ASR startup temporary 1013 retry | 仅在ready前对临时容量关闭做300/700/1500/3000毫秒限次重试；可取消，其他错误不重试；取消不请求旧半句final；不是后台问答轮询 |
 | mediaSession {sessionId,owner,conversationId,createdAt,active,sockets} | 进程内Map；660秒过期在访问时清理；容量达到32时优先逐出已结束许可；一个owner一个许可；与SQLite会话多次进入关联；重启丢弃，不恢复通话 |
 | voice snapshot {phase,active,ready,busy,muted,media,audioBlocked,draft,submitted,answer,history,counts} | 浏览器内存；页面状态投影；不把input-muted当作output-muted，不把文字完成当作媒体完成 |
 | draft / revision | 最新ASR修订全文/客户端诊断序号；同句partial替换而非重复追加；断句合并由输入策略处理；只在实际提交时进入原turn链路 |
@@ -245,6 +250,29 @@ stateDiagram-v2
 | counts {submitted,renderStarted,renderFinished} | 媒体命令提交次数/匹配的原生开始/完成次数；submitted可一轮多次，不能当问答轮数或播报完成 |
 | voice log {owner,conversationId,mediaSessionId,eventType?,text?,phase?,runId?,messageId?,decision?} | 复用私有日志30天/100MB；客户端队列上限100条，每批20，text最多8000字符；无原音；当前失败不重试并有缺口 |
 | ASR_SERVICE_URL / BAIDU_PARAMS_FILE / frameOrigins | 部署私有配置/适配器声明；前者ws/wss不得带凭据和query，后者非公开文件；CSP只允许声明的固定HTTPS origin；不承诺换URL即兼容第二厂商 |
+
+麦克风选择、回退与取消（S2-S05）
+
+```mermaid
+stateDiagram-v2
+ [*] --> ready: 读取本机目录与偏好
+ ready --> switching: 通话中选择设备
+ ready --> stored: 静音或结束时选择
+ switching --> ready: 新流与新ASR就绪 提交偏好
+ switching --> rollback: 采集或ASR失败
+ rollback --> ready: 恢复旧流 显示失败原因
+ rollback --> input_error: 原输入也不可用
+ switching --> cancelled: 静音或挂断
+ cancelled --> ready: 保留原偏好 不重开麦
+ stored --> ready: 仅存偏好 下次显式开麦使用
+ ready --> missing: 已选设备从列表消失
+ missing --> ready: 明确选择可用设备并重连
+ note right of switching
+ 只暂停输入 不打断回答
+ 清未提交半句 更换ASR代际
+ 采集25秒上限 迟到轨道关闭
+ end note
+```
 
 人物准备超时与恢复（不门禁ASR）（S2-S04）
 
