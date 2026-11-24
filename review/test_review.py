@@ -40,12 +40,14 @@ with sync_playwright()as pw:
   scenario(p,'fallback');shot(p,'V05','独立虚拟形象','渲染不支持或人物失败但音频可用的目标降级状态预演')
   check('语音替代形象同步采用闪电',p.locator('.stage .orb-glyph svg path').count()==1 and p.locator('.stage .orb-glyph').inner_text()=='')
   check('替代形象无虚假LIVE提示','LIVE'not in p.locator('.voice-room').inner_text()and p.locator('.stage.human').count()==0)
-  scenario(p,'speaking');p.wait_for_function("()=>Number(document.documentElement.dataset.actualRms)>.01",timeout=20000);shot(p,'V06','真实音频驱动轨道','同源合成音频实际播放，RMS使轨道形态变化')
-  peaks=[]
-  for _ in range(12):peaks.append(p.evaluate('Number(document.documentElement.dataset.actualRms||0)'));p.wait_for_timeout(100)
+  scenario(p,'speaking');p.wait_for_function("()=>Number(document.documentElement.dataset.actualRms)>.01",timeout=20000);shot(p,'V06','真实音频驱动球体呼吸','同源合成音频实际播放，RMS使球体平滑呼吸，椭圆轨道不变形')
+  peaks=[];scales=[];rates=[]
+  for _ in range(12):peaks.append(p.evaluate('Number(document.documentElement.dataset.actualRms||0)'));scales.append(float(p.locator('.stage [data-orb]').get_attribute('data-breath-scale')));rates.append(float(p.locator('.stage [data-orb]').get_attribute('data-breath-hz')));p.wait_for_timeout(100)
   check('音波来自实际播放而非随机动画',max(peaks)>.01 and len(set(peaks))>5)
+  check('球体呼吸幅度克制且跟随实际声音变化',max(scales)>1.001 and max(scales)<=1.1 and len(set(scales))>5)
+  check('呼吸频率平滑受限且随声音变化',min(rates)>=.65 and max(rates)<=1.55 and len(set(rates))>2)
   p.locator('[data-action=interrupt]').click();p.wait_for_timeout(150);shot(p,'V07','中断与文字保留','点击打断，释放本地输出并归零音波')
-  check('停止声音立即归零且只有一路输出',p.evaluate("Number(document.querySelector('[data-orb]').dataset.outputRms)===0&&window.__reviewAudio.created===window.__reviewAudio.closed"))
+  check('停止声音立即归零且只有一路输出',p.evaluate("Number(document.querySelector('[data-orb]').dataset.outputRms)===0&&window.__reviewAudio.created===window.__reviewAudio.closed&&Number(document.querySelector('[data-orb]').dataset.breathScale)===1"))
   scenario(p,'permission');shot(p,'E00','麦克风权限未开放','拒权状态预演；不显示正在聆听，提供重试/文字入口')
   check('未授权不假装正在聆听','权限未开放'in p.locator('[data-input-state]').inner_text()and p.locator('[data-action=retry-input]').is_visible());p.locator('[data-action=retry-input]').click()
   scenario(p,'audio-error');shot(p,'E01','不支持声音播放','音频能力不可用状态预演，保留文字与重试入口')

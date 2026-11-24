@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-11-24T17:45:33.415020+00:00",
+  "recordedAt": "2026-11-24T17:51:37.757669+00:00",
   "branch": "design/voice-ui-refresh-20261125",
   "baseCommit": "cb0a170",
   "status": "design_preview_verified_pending_user_review",
@@ -8,18 +8,18 @@
     "review/board-presentation.mjs": "e9a0f9b9343e45e85abc3228b19ccc6ea843edfb00ecdd2c8ea899a876789735",
     "review/board-theme.css": "f5f9bf8fc56953dcbc8fdea8ffaacdf63707efb663ae13c28f68e2b22ad5a2e8",
     "review/index.html": "399c47a9d48c18fd1b01698164bfe64692a220e3c3471e8db3e5144d590123fe",
-    "review/orb.mjs": "3f1157cc77e796ebc086fd82eb5f2d7e70b4e00dfb27056a695437e45838ad9c",
-    "review/review.css": "9bd7bdf96b043ecb1e62fcf8e356400d71be93705beefae9e34979a8240dc6e0",
+    "review/orb.mjs": "3aca8f70427624e3d8d729bd9be8c28909d53930ec9d02285b5ea67d790dd15f",
+    "review/review.css": "166c21d54736fb5328867420c57b531b08bc039955358d9be992fa21b4060ea0",
     "review/review.mjs": "6b21ace87dd95b475458597cc912213003a86d48042e7152dc23c0f465faa5df",
     "review/serve.py": "59fc3dd200e985f14474401deb0fd8d673f991ee5915330fc0d99cdce8afca0f",
-    "review/test_review.py": "a34d2393f25a3c3affb50849c7ea48c1e68a67992bd4761c701cf9fbc307b857",
+    "review/test_review.py": "540ae2966cd0dfe57b4b5e47f00649a36016e5a9f5253bceb87423b6508d04c9",
     "review/test_bi_review.py": "f0c122c1bc759f808bd81a6a99bfe09606cdf41c016e05d1cc259745c98806b3"
   },
   "designFiles": {
-    "review/build_review.py": "012ee9559f9a71a77010502d238e12d5abd4ecb94ef3482f4d9c60487bbe44fa",
-    "review/concepts.html": "aead5fc75e9ee09f6111d5cfd58555985cbce99adc1fd6ae45e7e3ca404b445d",
-    "review/model.json": "b8e593e1cb7507d9fde5fb5c6c513e0ba0c1dae4ddc1b952b5cab7a79f7b929e",
-    "review/README.md": "2973b4c88ff1a24efaef138a6bacca166bd6bef0aaee3442d8e7e818c92efae0"
+    "review/build_review.py": "41f1fa35af9e621c4870fe85c34e684bdc6c87f77fb4d0c3ded1eaa6f2c29efe",
+    "review/concepts.html": "f2b590cafdc2ab842afb9d2b0c0fbfc04da4f552dedf9ac1a4bd09cd70b8149e",
+    "review/model.json": "f2ddbf111173464fc8a602d859ecb392a51351d971b9d2678cfe0a389bab3eca",
+    "review/README.md": "8242e4769e193f604557a06c4ac872cb4eb8de4b5348092ab07c8dc1c67a58c1"
   },
   "assertions": [
     {
@@ -72,6 +72,14 @@
     },
     {
       "name": "音波来自实际播放而非随机动画",
+      "pass": true
+    },
+    {
+      "name": "球体呼吸幅度克制且跟随实际声音变化",
+      "pass": true
+    },
+    {
+      "name": "呼吸频率平滑受限且随声音变化",
       "pass": true
     },
     {
@@ -260,8 +268,8 @@
     }
   ],
   "screenshots": 36,
-  "privateCaptureManifestSHA256": "f1a17b3c430eac44bcf8da3fd6aa41881d7d557b3d9a48558e4de79faf76ba43",
-  "privateHTMLSHA256": "a958f8d971046f0cb3d39da232a03f7dec7b8d7644d613180359648ef78b4c1d",
+  "privateCaptureManifestSHA256": "d2f51572e8cb75fe70722645277558ff0921f924a484d8a7f866edbf34e25cc8",
+  "privateHTMLSHA256": "6223caf545a4dd85b3ed8d2b633d69879421df5ba1214fbf7092cd70d1f66701",
   "diagram": {
     "status": "PASS",
     "graphs": 7,
@@ -349,9 +357,18 @@
   ],
   "biValidation": {
     "path": "bi-ui-verification.json",
-    "sha256": "7b61908c17051f80a50a1f074c2f324b1b16d48228c3ee4fcf017d17249b7941",
+    "sha256": "e6d4ddc03480788ae5a9fbce8929671d437c92c3fe7b6a50fae47a57741cdc67",
     "dataComparisons": 11,
     "originalBusinessScriptsUnchanged": true
   },
-  "visualDecision": "White lightning replaces central Chinese character in home/loading/fallback orb; Xia o an name retained. Actual audio energy and reduced motion preserved."
+  "visualDecision": "Actual output envelope changes only sphere and lightning breathing scale and frequency; orbit geometry stays elliptical. Interrupt resets scale. Reduced motion disables breathing.",
+  "motionStudyAttempt": {
+    "requestedModel": "gpt-image-2.6-sunburst",
+    "quality": "low",
+    "size": "1536x1024",
+    "status": "connection_failed_no_artifact",
+    "automaticRetry": false,
+    "billingVerified": false,
+    "note": "No image returned; no repeated request because remote usage cannot be confirmed."
+  }
 }

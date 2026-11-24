@@ -6,11 +6,11 @@
     "board-presentation.mjs": "e9a0f9b9343e45e85abc3228b19ccc6ea843edfb00ecdd2c8ea899a876789735",
     "board-theme.css": "f5f9bf8fc56953dcbc8fdea8ffaacdf63707efb663ae13c28f68e2b22ad5a2e8",
     "index.html": "399c47a9d48c18fd1b01698164bfe64692a220e3c3471e8db3e5144d590123fe",
-    "orb.mjs": "3f1157cc77e796ebc086fd82eb5f2d7e70b4e00dfb27056a695437e45838ad9c",
-    "review.css": "9bd7bdf96b043ecb1e62fcf8e356400d71be93705beefae9e34979a8240dc6e0",
+    "orb.mjs": "3aca8f70427624e3d8d729bd9be8c28909d53930ec9d02285b5ea67d790dd15f",
+    "review.css": "166c21d54736fb5328867420c57b531b08bc039955358d9be992fa21b4060ea0",
     "review.mjs": "6b21ace87dd95b475458597cc912213003a86d48042e7152dc23c0f465faa5df",
     "serve.py": "59fc3dd200e985f14474401deb0fd8d673f991ee5915330fc0d99cdce8afca0f",
-    "test_review.py": "a34d2393f25a3c3affb50849c7ea48c1e68a67992bd4761c701cf9fbc307b857",
+    "test_review.py": "540ae2966cd0dfe57b4b5e47f00649a36016e5a9f5253bceb87423b6508d04c9",
     "test_bi_review.py": "f0c122c1bc759f808bd81a6a99bfe09606cdf41c016e05d1cc259745c98806b3"
   },
   "presenterStatesExtractedFromCode": [
@@ -47,7 +47,7 @@
       },
       "view": "home",
       "phase": "ready",
-      "sha256": "3bdb2dbe7761bb5f337e829817dcc4fdd4be4328332cf4e4104d78177a167bfa"
+      "sha256": "c7d99bb93fd7151e233e65acbbfb6f20d8536afd77bcb794a47f557aa0802364"
     },
     {
       "id": "D01",
@@ -99,7 +99,7 @@
       },
       "view": "voice",
       "phase": "connecting",
-      "sha256": "c75cd93b2c29fae9dae5f8b55d3e772bc1a457e2f5e5f06d9a31768f19ab32d5"
+      "sha256": "819bcbde3ba94f4268b85b91ca0baadcd8cefb76c62ec25791ae6a9392fdedde"
     },
     {
       "id": "V01",
@@ -151,7 +151,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "8036b146595fa4ee60404b0dc17755b62aa35237604aa6ee1f1e12af07eb2f4e"
+      "sha256": "6e80b1c0368ae81f095038ecd78678718a4e465f99d45f1051bd08b9c0bae0f4"
     },
     {
       "id": "V08",
@@ -177,12 +177,12 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "7c28aabc1a3d5680fcbc3ea220ff270ec8ee70eabd8434e29a7e9c8a2aa0c910"
+      "sha256": "495cdb541cc32979d5abf966845c03964598992e5be47b66393ad67fde530db5"
     },
     {
       "id": "V06",
-      "title": "真实音频驱动轨道",
-      "condition": "同源合成音频实际播放，RMS使轨道形态变化",
+      "title": "真实音频驱动球体呼吸",
+      "condition": "同源合成音频实际播放，RMS使球体平滑呼吸，椭圆轨道不变形",
       "file": "V06.png",
       "viewport": {
         "width": 1440,
@@ -190,7 +190,7 @@
       },
       "view": "voice",
       "phase": "speaking",
-      "sha256": "f648ca325802c1d2e29ae63b8b68df7c8ddb3b37aadb4caa13c5641b4b184666"
+      "sha256": "409f447e94dee1751fd37946d93f80649ad41cdcf3757309eac6c273f54ef697"
     },
     {
       "id": "V07",
@@ -203,7 +203,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "1f7416cbab353ddb4240e1af18a7103cdc7d5e1eb41488a2c3831366fe500806"
+      "sha256": "478a1c770d2f8a6c53f26c9b366ee19cbe66dfb97f3a22b6451de49f33a45727"
     },
     {
       "id": "E00",
@@ -216,7 +216,7 @@
       },
       "view": "voice",
       "phase": "permission",
-      "sha256": "fb671331deb164302065f26d901330f0898793cf14b54c2c2029d5701c6a245b"
+      "sha256": "9ecc3c4369d13a6552a79108198caca2beae31b40811f9122d78d66a73ce4b8d"
     },
     {
       "id": "E01",
@@ -229,7 +229,7 @@
       },
       "view": "voice",
       "phase": "audio-error",
-      "sha256": "9a072903a1afa8560581e33cc8a39e38763d9de093f701298535f6aa3d079d4c"
+      "sha256": "1ead941c7de170bcc742a1e497e9d300681a41e28a69b0f569c664f9e196a509"
     },
     {
       "id": "D04",
@@ -294,7 +294,7 @@
       },
       "view": "home",
       "phase": "ready",
-      "sha256": "e9d272123c1aabc9f84c77dc8916aa17fc9cee0376420a059117f4941dda84e9"
+      "sha256": "1df4c34dc82d509d670384f8cab71c345b2b27c72c2f969de421702a18305432"
     },
     {
       "id": "M01",
@@ -372,7 +372,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "5498fea8910c45b1b624aed012aa06455c0381f6ace92fa35e9503a9d84ba37e"
+      "sha256": "a94220fee4e8e9bf89b88e3827fb07513dd855c88768cf1a4f920b8f780a0dde"
     },
     {
       "id": "B00",
@@ -790,8 +790,8 @@
     },
     {
       "id": "g4",
-      "title": "04 有声形变、中断与故障恢复",
-      "note": "动效设计取自sunburst，能量来自本机合成音频实际播放。没有声音时不以文字或随机数伪造音波。",
+      "title": "04 语音呼吸、中断与故障恢复",
+      "note": "动效设计取自sunburst，球体大小及呼吸频率由实际音频包络驱动，轨道保持椭圆；无声不伪造播报。",
       "height": 920,
       "nodes": [
         [
@@ -1114,8 +1114,8 @@
   ],
   "privateHTML": "work/ui-review-20261125/map.html",
   "verification": {
-    "assertions": 59,
-    "passed": 59,
+    "assertions": 61,
+    "passed": 61,
     "BIComparisons": 11,
     "originalBusinessScriptsUnchanged": true,
     "runtimeScriptErrors": [],
