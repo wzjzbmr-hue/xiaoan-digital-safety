@@ -1,6 +1,6 @@
 # S1＋S2＋S3候选｜实际后端、数据与交互模型
 
-由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：c8621d024ad8ed900f616b6451cd8c1c5078c9730bb88641eae60e7f7ab8407f。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
+由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：0058cc7f5478a69d2f046bf4dd14c692ba3998f5996a8dbba574dd760fc70d28。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
 
 当前是同一Node进程中的模块化实现，SQLite本地持久化。没有独立问答任务队列、轮询ready、确认交付或确认播报流程。S2实时识别/百度数字人已在隔离候选接入；S3真实BI、完整S4通用图片及网络搜索未接；指定PNG案例已接真实视觉端口，属限定增量；首版没有声纹控件或运行依赖。此文件不宣称完整S1或真实供应商效果通过。
 
@@ -132,7 +132,7 @@ sequenceDiagram
 | POST | /api/voice/events | {sessionId,events:[{kind,type?,text?,phase?,runId?,messageId?,decision?}]} | {accepted} | owner；最多20事件；白名单字段；记录失败不阻塞业务；不代表无损保存 |
 | WS | /api/voice/asr?sessionId=... | PCM16LE/16kHz/mono | ready/partial/result/error(JSON) | 现有owner cookie+活动许可+匹配本机Host/Origin；拒绝额外query；每许可1连接/全局2连接 |
 
-当前开发服务只接受本机localhost/127.0.0.1及匹配的Origin；静态资源为显式白名单。JSON写入按Content-Type/大小校验，cancel请求不使用正文。预置图片GET不创建owner cookie；其他API的owner来自服务端随机生成、HttpOnly/SameSite=Strict、30天有效的xiaoan_owner cookie，SQLite操作按所属会话校验；跨owner与不存在统一404。它是浏览器持有的隔离凭证，不是登录、账号或企业权限体系；丢失cookie没有账号找回入口。凭据留服务端，公共API不返回Manifest，普通资源列表不含text；已采用引用的片段/相邻/父段可由其owner阅读，小资料可能包含完整原文。证据：[src/server/http.mjs:121](../src/server/http.mjs#L121)。
+当前开发服务只接受本机localhost/127.0.0.1及匹配的Origin；静态资源为显式白名单。JSON写入按Content-Type/大小校验，cancel请求不使用正文。预置图片GET不创建owner cookie；其他API的owner来自服务端随机生成、HttpOnly/SameSite=Strict、30天有效的xiaoan_owner cookie，SQLite操作按所属会话校验；跨owner与不存在统一404。它是浏览器持有的隔离凭证，不是登录、账号或企业权限体系；丢失cookie没有账号找回入口。凭据留服务端，公共API不返回Manifest，普通资源列表不含text；已采用引用的片段/相邻/父段可由其owner阅读，小资料可能包含完整原文。证据：[src/server/http.mjs:125](../src/server/http.mjs#L125)。
 
 流为同一次POST的text/event-stream，事件封套type/runId/seq/payload；连接内seq从1递增，与run持久seq分开。15秒心跳是注释，不伪造进度；EOF本身不构成answer_done。提供器须确认其业务完成（当前文本适配以[DONE]收口），截断按协议失败处理。
 

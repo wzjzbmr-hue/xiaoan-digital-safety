@@ -18,6 +18,10 @@ import {createQwenAnnotationProvider} from './annotation-provider.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const staticFiles = new Map([
+  ['/app/presentation.css', ['app/presentation.css', 'text/css; charset=utf-8']],
+  ['/app/presentation.mjs', ['app/presentation.mjs', 'text/javascript; charset=utf-8']],
+  ['/app/orb-presenter.mjs', ['app/orb-presenter.mjs', 'text/javascript; charset=utf-8']],
+  ['/app/concept-scene.svg', ['app/concept-scene.svg', 'image/svg+xml']],
   ['/app/', ['app/index.html', 'text/html; charset=utf-8']],
   ['/app/app.mjs', ['app/app.mjs', 'text/javascript; charset=utf-8']],
   ['/app/source-reader.mjs', ['app/source-reader.mjs', 'text/javascript; charset=utf-8']],

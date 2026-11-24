@@ -1,3 +1,4 @@
+import {reviewedImageReply} from './image-answer.mjs';
 import {biReceipt} from './bi-service.mjs';
 import {randomUUID} from 'node:crypto';
 import {AppError, LIMITS} from './contracts.mjs';
@@ -119,7 +120,9 @@ export function createConversationService({store, textProvider, retrievalProvide
         }
         if(imageAnalysis && retrievalStatus!=='unavailable')await emit('notice',{code:'GENERATING_IMAGE_ANSWER',userMessage:'正在结合图片观察与检索结果回答。'},run.id);
         const filter = createAnswerFilter();
-        for await (const chunk of textProvider.stream({messages: buildMessages(run.manifest, sources, retrievalStatus, imageAnalysis), signal: controller.signal})) {
+        const reviewedReply=reviewedImageReply(imageAnalysis);
+        const answerChunks=reviewedReply!==null?[reviewedReply]:textProvider.stream({messages: buildMessages(run.manifest, sources, retrievalStatus, imageAnalysis), signal: controller.signal});
+        for await (const chunk of answerChunks) {
           controller.signal.throwIfAborted();
           const text = filter.push(chunk);
           if (text && store.appendRun(owner, run.id, text).changed) await emit('delta', {text}, run.id);

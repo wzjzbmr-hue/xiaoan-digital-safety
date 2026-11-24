@@ -12,7 +12,7 @@
   },
   "sourceSnapshot": {
     "algorithm": "sha256",
-    "digest": "c8621d024ad8ed900f616b6451cd8c1c5078c9730bb88641eae60e7f7ab8407f",
+    "digest": "0058cc7f5478a69d2f046bf4dd14c692ba3998f5996a8dbba574dd760fc70d28",
     "files": [
       {
         "path": "app/answer-format.mjs",
@@ -31,8 +31,8 @@
       },
       {
         "path": "app/app.mjs",
-        "bytes": 54552,
-        "sha256": "b33e66bfd6392aedf66fe03c440e611529f486adc285e4c345134de884d9fcc2"
+        "bytes": 55062,
+        "sha256": "f5420780c4d9f5c269047ae455340e44e4274b43602bbeafab8050bbbcba1dca"
       },
       {
         "path": "app/avatar-adapter.mjs",
@@ -51,8 +51,13 @@
       },
       {
         "path": "app/bi.css",
-        "bytes": 5676,
-        "sha256": "a18d4aebac393679cb1b33e987b29b8c9abc279b3910ed3be7b0a4299f35b689"
+        "bytes": 6001,
+        "sha256": "01b7cc5365a4427aa2f7717638bfc7862cc98c7fd8183ebf7cb4f2cff408c865"
+      },
+      {
+        "path": "app/concept-scene.svg",
+        "bytes": 2062,
+        "sha256": "5bb16bb1fb792aff7c8df842ad5263a489507da2dcf3b663a9cf721137ae3d9b"
       },
       {
         "path": "app/image-overlay.mjs",
@@ -66,8 +71,8 @@
       },
       {
         "path": "app/index.html",
-        "bytes": 732,
-        "sha256": "75553b05f91d4035e5b7600e6db1393cdc047b4703426777f02caa76256be69f"
+        "bytes": 784,
+        "sha256": "8aef1a84987b379075a367a1df429f970456716da7bda6de2f224bd7b7fb04c8"
       },
       {
         "path": "app/input-devices.mjs",
@@ -75,9 +80,24 @@
         "sha256": "e204000265461c49d3ce5c0aac22fc3eea91c84da8bfc3a1707e25b4773a7be2"
       },
       {
+        "path": "app/orb-presenter.mjs",
+        "bytes": 5909,
+        "sha256": "53a05a7e1f8e1aa28db8a21f3c32409d4a429de376d0352cba8a82754a462ce8"
+      },
+      {
         "path": "app/pending-avatar.mjs",
         "bytes": 3578,
         "sha256": "dcc16c3ff2436fabaa8a36a2bddf2110829f21938e4325969dd0fd5ab6bbf28a"
+      },
+      {
+        "path": "app/presentation.css",
+        "bytes": 13836,
+        "sha256": "0891467ddcc164a0a8adaf8a13d657a42667194a3992cb492726b57d55c026c9"
+      },
+      {
+        "path": "app/presentation.mjs",
+        "bytes": 1495,
+        "sha256": "e38f2426c9b034352e41841a3ce6d6529f0a86a15919ac0ff1c0f31c3b0c6af8"
       },
       {
         "path": "app/source-reader.mjs",
@@ -91,8 +111,8 @@
       },
       {
         "path": "app/voice-view.mjs",
-        "bytes": 8370,
-        "sha256": "dd7ce5dee6dc4e8a3c38faa340b566f3079e6f76982043c55663c29a124bbb9b"
+        "bytes": 9064,
+        "sha256": "de06dbed86d07900c2f346a3dd20b28f7bbaecc6114aa7f112f940abcec5c5e0"
       },
       {
         "path": "app/voice.css",
@@ -111,13 +131,13 @@
       },
       {
         "path": "src/server/annotation-provider.mjs",
-        "bytes": 3789,
-        "sha256": "7921783d8d360927e3b52ee8a6d6acf3759eeaae125ae558ccaf5f5cf16e77de"
+        "bytes": 4080,
+        "sha256": "fb4be163277b38e862ef372732aa39a3c7b3721e2b4206c7594b03548af775ca"
       },
       {
         "path": "src/server/answer-stream.mjs",
-        "bytes": 6492,
-        "sha256": "b78769a0c932e0e9de0b1435970cf3adbdeb99562191fe28ee2887c192930d84"
+        "bytes": 6773,
+        "sha256": "2ea46a3ec1d850a024408a0d434b3a191ec5352acabc4ca3c6e96833aa4a0ef0"
       },
       {
         "path": "src/server/avatar-provider.mjs",
@@ -131,8 +151,8 @@
       },
       {
         "path": "src/server/bi-service.mjs",
-        "bytes": 5376,
-        "sha256": "d350f6499f96adbd1d16bf53306c2f99914cd4fb1217ace33435a53f793bc0fa"
+        "bytes": 5499,
+        "sha256": "c85fe8897e84eba30a0a7e268c6e6d986048c83139e5ea9333bbdc56d5090f4e"
       },
       {
         "path": "src/server/contracts.mjs",
@@ -141,8 +161,8 @@
       },
       {
         "path": "src/server/conversation-service.mjs",
-        "bytes": 17354,
-        "sha256": "092a105c227d2b5aeb4339f3617aa87186b2de1774b8acbfc8bcde0f07d26cde"
+        "bytes": 17550,
+        "sha256": "9d52b85ea988621cfc50d96768edf63d0f0e38729c5a803af3f266806eef0465"
       },
       {
         "path": "src/server/diagnostics.mjs",
@@ -156,8 +176,8 @@
       },
       {
         "path": "src/server/http.mjs",
-        "bytes": 17137,
-        "sha256": "66a94b0d0798c8cdf40056fe6550ef69e0d495a92ea65650661598de45c5f1b3"
+        "bytes": 17473,
+        "sha256": "c0e50f3a0d2d179b047d1bb02368afc02c531c167d71907b73cec96123334f69"
       },
       {
         "path": "src/server/image-analysis.mjs",
@@ -168,6 +188,11 @@
         "path": "src/server/image-annotation.mjs",
         "bytes": 5750,
         "sha256": "c3adbc7534a4e39845874ebf9d1fa039fc136b9c7244c72116c00ee6e6e65f82"
+      },
+      {
+        "path": "src/server/image-answer.mjs",
+        "bytes": 1252,
+        "sha256": "923097ed27cd51c7e4ae56cd97a3f30a6562842c93a58499b36ab9e8557da6ba"
       },
       {
         "path": "src/server/providers.mjs",
@@ -393,17 +418,17 @@
     "http": {
       "path": "src/server/http.mjs",
       "symbol": "createApplication",
-      "line": 78
+      "line": 82
     },
     "owner": {
       "path": "src/server/http.mjs",
       "symbol": "owner cookie boundary",
-      "line": 121
+      "line": 125
     },
     "service": {
       "path": "src/server/conversation-service.mjs",
       "symbol": "createConversationService",
-      "line": 21
+      "line": 22
     },
     "store": {
       "path": "src/server/store.mjs",
@@ -443,7 +468,7 @@
     "recovery": {
       "path": "app/app.mjs",
       "symbol": "recover",
-      "line": 680
+      "line": 651
     }
   },
   "routes": [
@@ -456,7 +481,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 78
+        "line": 82
       }
     },
     {
@@ -468,7 +493,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 78
+        "line": 82
       }
     },
     {
@@ -480,7 +505,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 78
+        "line": 82
       }
     },
     {
@@ -492,7 +517,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 78
+        "line": 82
       }
     },
     {
@@ -504,7 +529,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 78
+        "line": 82
       }
     },
     {
@@ -516,7 +541,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 78
+        "line": 82
       }
     },
     {
@@ -528,7 +553,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 78
+        "line": 82
       }
     },
     {
@@ -540,7 +565,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 78
+        "line": 82
       }
     },
     {
@@ -552,7 +577,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 78
+        "line": 82
       }
     },
     {
@@ -564,7 +589,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 78
+        "line": 82
       }
     },
     {
@@ -576,7 +601,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 78
+        "line": 82
       }
     },
     {
@@ -588,7 +613,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 78
+        "line": 82
       }
     },
     {
@@ -600,7 +625,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 78
+        "line": 82
       }
     },
     {
@@ -619,7 +644,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 78
+        "line": 82
       }
     },
     {
@@ -631,7 +656,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 78
+        "line": 82
       }
     },
     {
@@ -643,7 +668,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 78
+        "line": 82
       }
     },
     {
@@ -655,7 +680,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 78
+        "line": 82
       }
     },
     {
@@ -667,7 +692,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 78
+        "line": 82
       }
     }
   ],

@@ -1,3 +1,4 @@
+import {syncPresentation} from './presentation.mjs';
 import {createBIController} from './bi-controller.mjs';
 import {renderBIPanel,renderBIMessage} from './bi-view.mjs';
 import {renderVoiceShell,patchVoiceShell} from './voice-view.mjs';
@@ -17,6 +18,7 @@ const e=v=>String(v??'').replace(/[&<>"']/g,c=>( {
 }[c]));
 const shape=b=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
 const icons= {
+  bolt:shape('<path d="m13 2-9 12h7l-1 8 10-13h-8l1-7Z" fill="currentColor" stroke="none"/>'),
   home:shape('<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3Z"/>'),
   chat:shape('<path d="M21 11a9 9 0 0 1-9 9H5l-3 2V11a9 9 0 1 1 19 0Z"/><path d="M7 9h10m-10 4h6"/>'),
   mic:shape('<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>'),
@@ -53,7 +55,7 @@ const current=()=>state.conversations.get(state.currentId);
 let voiceController=null,voiceSnapshot={},voiceConversationId=null;
 const voiceActive=()=>state.view==='voice'&&!!voiceController;
 function stopVoice(){if(bi.state().visible)bi.close();voiceController?.stop();voiceController=null;voiceSnapshot={};voiceConversationId=null;}
-function updateVoice(){if(state.view!=='voice')return;const c=current(),last=[...(c?.messages||[])].reverse().find(m=>m.role==='assistant');patchVoiceShell(app,voiceSnapshot,{answer:last?.text||'',turns:c?.messages.filter(m=>m.role==='user').length||0});}
+function updateVoice(){if(state.view!=='voice')return;const c=current(),last=[...(c?.messages||[])].reverse().find(m=>m.role==='assistant');patchVoiceShell(app,voiceSnapshot,{answer:last?.text||'',turns:c?.messages.filter(m=>m.role==='user').length||0});syncPresentation(app,voiceSnapshot);updateComposer();}
 async function startVoice(){
  if(voiceActive())return;
  if(!state.status?.capabilities?.voice){info('语音功能暂不可用','实时识别未配置，可继续文字提问。');return;}
@@ -281,7 +283,7 @@ function starterQuestions() {
 }
 function brand() {
   return `<button type="button" class="brand" data-action="home" aria-label="小安工作台，返回HOME">
-<span class="brand-mark">${icons.layers}</span>
+<span class="brand-mark">${icons.bolt}</span>
 <span>小安工作台</span>
 </button>`;
 }
@@ -296,49 +298,9 @@ function statusBar() {
 </div>`;
 }
 function home() {
-  return `<main class="home-page" data-home-page>
-<header class="home-topbar">${brand()}${nav('home-navigation')}</header>
-<div class="home-content">
-<section class="home-introduction">
-<span class="home-eyebrow">电力安全监察 · 数字人语音交互</span>
-<h1>与小安对话，<br>让回答有据可查。</h1>
-<p class="home-description">围绕电力安全规程提问，查看原文依据，也可以从施工现场图片开始识别风险。${state.status?.capabilities?.voice?'可进入全屏语音交互，边说边修订识别结果。':'数字人语音功能正在接入。'}</p>
-<div class="home-entry-actions">
-<div class="app-voice-entry-group"><button class="home-voice-entry" type="button" data-action="voice">${icons.mic}进入全屏语音交互${icons.arrow}</button>${state.status?.capabilities?.voice?'':'<span class="app-voice-development">开发中</span>'}</div>
-<button class="home-text-entry" type="button" data-action="workspace">${icons.chat}${current()?.messages.length?'继续当前问答':'使用文字问答'}</button>
-</div>
-<div class="home-voice-cost">
-<p>正式数字人服务按使用时长计费，只在主动进入语音后连接，退出即结束。</p>
-<span>普通页面不申请麦克风、不连接数字人。点击语音入口后才开始连接。</span>
-</div>
-</section>
-${starterQuestions()}
-<section class="home-capabilities">
-<header>
-<div>
-<span class="section-kicker">同一会话 · 连续上下文</span>
-<h2>从你的任务开始</h2>
-</div>
-<span>当前功能</span>
-</header>
-<div class="starter-grid app-home-cards">${[
- ['workspace','book','规程提问与溯源','自由提问，核对回答所附原文','文字问答'],
- ['document','file','围绕文档持续提问','添加TXT或Markdown资料，继续同一会话','当前可用'],
- ['image-case','image','施工现场违章识别',IMAGE_CASE.question,'图片案例'],
- ['open-bi','chart','BI控制与分析','打开看板，筛选单位和月份，继续同一会话分析','当前可用']
- ].map(([action,glyph,title,description,tag])=>`<button class="starter-card ${action.startsWith('future')?'future':''}" type="button" data-action="${action}">
-<span class="starter-icon">${icons[glyph]}</span>
-<span class="starter-title">${title}</span>
-<span class="starter-description">${description}</span>
-<small>${tag}</small>
-</button>`).join('')}</div>
-</section>
-<footer class="home-footer">
-<span>小安工作台 · 电力安全监察RAG</span>
-<span>普通页面不启动数字人</span>
-</footer>
-</div>
-</main>`;
+ return `<div class="workspace-shell presentation-home" data-home-page>${sidebar()}<main class="main-workspace"><header class="workspace-header"><span>工作台 / 首页</span><span class="presentation-domain">电力安全监察</span></header><div class="presentation-home-scroll"><section class="presentation-hero"><div data-presentation-orb data-framing="wide" class="presentation-home-orb"></div><h1>你好，我是小安</h1><p>电力安全监察，让每一次回答有据可依</p><div class="home-entry-actions"><button class="home-voice-entry" type="button" data-action="voice">${icons.mic}开始语音对话</button><button class="home-text-entry" type="button" data-action="workspace">${icons.chat}文字提问</button></div><p class="presentation-cost">进入语音后才连接数字人，退出即结束；文字问答不启动媒体。</p>${starterQuestions()}</section><section class="starter-grid app-home-cards">${[
+ ['workspace','book','规程问答与溯源','自由提问，点击引用核对原文'],['document','file','文档分析','添加资料，持续在同一会话提问'],['image-case','image','图片违章识别','查看现场风险与对应标注'],['open-bi','chart','BI看板分析','点击或语音打开，继续同一会话']
+ ].map(([action,glyph,title,description])=>`<button class="starter-card" type="button" data-action="${action}"><span class="starter-icon">${icons[glyph]}</span><span class="starter-title">${title}</span><span class="starter-description">${description}</span>${icons.arrow}</button>`).join('')}</section><p class="presentation-home-foot">依据可核验 · AI建议需结合现场复核</p></div></main></div>`;
 }
 function sidebar() {
   return `<aside class="sidebar" aria-label="会话与导航">${brand()}<button class="new-chat-button" type="button" data-action="new-chat" title="新建会话" aria-label="新建会话">${icons.plus}<span>新会话</span>
@@ -393,7 +355,7 @@ function messageParts(m) {
     sources:sourceList(m),
     annotation:(m.status==='completed'?renderImageResult(m):'')+renderBIMessage(m),
     footer:`<span class="app-message-status status-${e(m.status)}">${e(messageStatus(m))}</span>
-<span class="message-tools">${failed&&m.runId?`<button class="text-button" type="button" data-action="retry" data-run="${e(m.runId)}" data-message="${e(m.id)}">${icons.retry}重试原问题</button>`:''}${m.text?`<button class="icon-button" type="button" data-action="copy" data-message="${e(m.id)}" title="复制回答" aria-label="复制回答">${icons.copy}</button>`:''}</span>`,
+<span class="message-tools">${state.view==='voice'&&m.status==='completed'&&m.text?`<button type="button" class="text-button" data-action="voice-replay" data-message="${e(m.id)}" title="重播这条真实回答">重播</button>`:''}${failed&&m.runId?`<button class="text-button" type="button" data-action="retry" data-run="${e(m.runId)}" data-message="${e(m.id)}">${icons.retry}重试原问题</button>`:''}${m.text?`<button class="icon-button" type="button" data-action="copy" data-message="${e(m.id)}" title="复制回答" aria-label="复制回答">${icons.copy}</button>`:''}</span>`,
     suggestions:m.suggestions?.length?`<div class="suggestions">
 <p>继续提问</p>
 <div>${m.suggestions.slice(0,3).map(q=>`<button type="button" data-action="suggestion" data-question="${e(q)}">
@@ -525,6 +487,14 @@ function overlay() {
 </aside>
 </div>`;
 }
+let locatedEvidence='';
+function locateEvidence(){
+ const o=state.overlay,key=o?.type==='source'?o.runId+':'+o.source.id+':'+o.source.verification:'';
+ if(!key){locatedEvidence='';return;}
+ if(key===locatedEvidence)return;
+ const mark=app.querySelector('.evidence-text mark');if(!mark)return;
+ locatedEvidence=key;requestAnimationFrame(()=>{if(mark.isConnected)mark.scrollIntoView({block:'center',behavior:'instant'});});
+}
 function render() {
   const focused=document.activeElement,caret=focused?.id==='composer'?[focused.selectionStart,focused.selectionEnd]:null;
   const previousId=app.querySelector('[data-conversation-surface]')?.dataset.conversationSurface;
@@ -537,7 +507,7 @@ function render() {
   }
   if(state.view==='voice'){
     if(!app.querySelector('[data-voice-surface]'))app.innerHTML=`<div class="app-surface">${renderVoiceShell(current()||{messages:[]},{escapeHtml:e,icons,renderMessage})}</div><div data-voice-overlays></div>`;
-    app.querySelector('.app-surface').inert=!!state.overlay;app.querySelector('[data-voice-overlays]').innerHTML=overlay();syncMessages(state.currentId);updateVoice();patchBI();if(state.overlay)app.querySelector('[role="dialog"] button')?.focus({preventScroll:true});document.title='语音对话 · 小安工作台';return;
+    app.querySelector('.app-surface').inert=!!state.overlay;app.querySelector('[data-voice-overlays]').innerHTML=overlay();syncMessages(state.currentId);updateVoice();patchBI();if(state.overlay)app.querySelector('[role="dialog"] button')?.focus({preventScroll:true});locateEvidence();document.title='语音对话 · 小安工作台';return;
   }
   app.innerHTML=statusBar()+`<div class="app-surface" ${state.overlay?'inert':''}>${state.view==='home'?home():workspace()}</div>${overlay()}`;
   for(const node of app.querySelectorAll('[data-message-id]')) {
@@ -560,9 +530,10 @@ function render() {
   if(state.overlay)app.querySelector('[role="dialog"] button')?.focus( {
     preventScroll:true
   });
+  locateEvidence();
   updateComposer();
   paintDraft();
-  document.title=(state.view==='home'?'HOME':'文字问答')+' · 小安工作台';
+  syncPresentation(app,{});document.title=(state.view==='home'?'HOME':'文字问答')+' · 小安工作台';
 }
 function updateComposer() {
   const c=current(),input=document.getElementById('composer'),button=document.getElementById('send-button');
@@ -759,7 +730,7 @@ function applyEvent(id,a,event) {
       m.sources=p.sources||[];
       m.provenance=p.provenance;
       m.status='completed';
-      m.suggestionsStatus='pending';
+      m.suggestionsStatus=p.provenance?.kind==='bi-control'?'not_applicable':'pending';
       a.answerDone=true;
       if(!a.voiceContext?.signal.aborted)a.voiceContext?.onUpdate(m.text);
     }
@@ -978,7 +949,7 @@ const actions= {
   'voice-recover':()=>voiceController?.recover(),
   'voice-reconnect':()=>{stopVoice();return startVoice();},
   'voice-reconnect-media':()=>voiceController?.reconnectMedia(),
-  'voice-replay':()=>{const m=[...(current()?.messages||[])].reverse().find(m=>m.role==='assistant'&&m.status==='completed');if(m)return voiceController?.replay(m);},
+  'voice-replay':n=>{const m=n.dataset.message?current()?.messages.find(m=>m.id===n.dataset.message&&m.role==='assistant'&&m.status==='completed'):[...(current()?.messages||[])].reverse().find(m=>m.role==='assistant'&&m.status==='completed');if(m)return voiceController?.replay(m);},
   'voice-history':()=>{state.overlay={type:'voice-history'};render();},
   'open-bi':openBI,
   'close-bi':()=>bi.close(),
@@ -1006,7 +977,7 @@ const actions= {
     picker.click();
   },
   'remove-resource':n=>removeResource(n.dataset.conversation,n.dataset.id),
-  stop:()=>cancel(state.currentId),
+  stop:()=>{if(voiceActive())voiceController.interrupt();return cancel(state.currentId);},
   suggestion:n=>voiceActive()?voiceController.ask(n.dataset.question):startTurn(n.dataset.question),
   retry:n=> {
     const c=current(),m=c.messages.find(x=>x.id===n.dataset.message),u=c.messages.find(x=>x.runId===n.dataset.run&&x.role==='user');
@@ -1096,6 +1067,7 @@ app.addEventListener('compositionend',()=> {
 app.addEventListener('submit',event=> {
   if(event.target.id!=='composer-form')return;
   event.preventDefault();
+  if(!composing&&voiceActive()){const text=current()?.draft||'';if(text.trim()&&voiceController.ask(text)===true){markDraft(state.currentId,'');document.getElementById('composer').value='';void persistDraft(state.currentId);updateComposer();return;}}
   if(!composing)startTurn(current()?.draft||'', {
     clearDraft:true
   }).catch(showError);
@@ -1105,7 +1077,7 @@ app.addEventListener('keydown',event=> {
     event.preventDefault();
     const b=document.getElementById('send-button');
     if(b.disabled)return;
-    if(b.dataset.action==='stop')cancel(state.currentId).catch(showError);
+    if(b.dataset.action==='stop')Promise.resolve(actions.stop()).catch(showError);
     else event.target.form.requestSubmit();
   }
 });
