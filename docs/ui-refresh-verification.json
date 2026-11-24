@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-11-24T17:36:18.258323+00:00",
+  "recordedAt": "2026-11-24T17:45:33.415020+00:00",
   "branch": "design/voice-ui-refresh-20261125",
   "baseCommit": "cb0a170",
   "status": "design_preview_verified_pending_user_review",
@@ -8,20 +8,24 @@
     "review/board-presentation.mjs": "e9a0f9b9343e45e85abc3228b19ccc6ea843edfb00ecdd2c8ea899a876789735",
     "review/board-theme.css": "f5f9bf8fc56953dcbc8fdea8ffaacdf63707efb663ae13c28f68e2b22ad5a2e8",
     "review/index.html": "399c47a9d48c18fd1b01698164bfe64692a220e3c3471e8db3e5144d590123fe",
-    "review/orb.mjs": "9eed3203a0fd62960dcccc4e8cdfa47f1a7295c8c6466d0a784264c434409c1f",
-    "review/review.css": "c0d023107a5773c2bb3dcff520aa3a3b3077dc700b84355a2137e569f62b0ee9",
+    "review/orb.mjs": "3f1157cc77e796ebc086fd82eb5f2d7e70b4e00dfb27056a695437e45838ad9c",
+    "review/review.css": "9bd7bdf96b043ecb1e62fcf8e356400d71be93705beefae9e34979a8240dc6e0",
     "review/review.mjs": "6b21ace87dd95b475458597cc912213003a86d48042e7152dc23c0f465faa5df",
-    "review/serve.py": "e6b2e6f67d0e00790d429e041842ce1a260701cf848a89bd3c660f2696a12884",
-    "review/test_review.py": "6e610a4f835b92e6b5a5a5c06e51305534a23588906688c2ecc9e6079975ed59",
+    "review/serve.py": "59fc3dd200e985f14474401deb0fd8d673f991ee5915330fc0d99cdce8afca0f",
+    "review/test_review.py": "a34d2393f25a3c3affb50849c7ea48c1e68a67992bd4761c701cf9fbc307b857",
     "review/test_bi_review.py": "f0c122c1bc759f808bd81a6a99bfe09606cdf41c016e05d1cc259745c98806b3"
   },
   "designFiles": {
     "review/build_review.py": "012ee9559f9a71a77010502d238e12d5abd4ecb94ef3482f4d9c60487bbe44fa",
-    "review/concepts.html": "7863e4c75a46e04edfcc15e82f6a7466e0d7d5711cd1b7e6921778e8a28b901b",
-    "review/model.json": "d63fcf2bd9a937ce3676d46ef534046fb2fbaec9f2426297a9229cc7f1d482ee",
-    "review/README.md": "e3be40c721a3f5f293fa35ea11f958328dc9e1c1a03ad6e62d3d375d82dd8ea6"
+    "review/concepts.html": "aead5fc75e9ee09f6111d5cfd58555985cbce99adc1fd6ae45e7e3ca404b445d",
+    "review/model.json": "b8e593e1cb7507d9fde5fb5c6c513e0ba0c1dae4ddc1b952b5cab7a79f7b929e",
+    "review/README.md": "2973b4c88ff1a24efaef138a6bacca166bd6bef0aaee3442d8e7e818c92efae0"
   },
   "assertions": [
+    {
+      "name": "首页采用闪电形象且保留小安名称",
+      "pass": true
+    },
     {
       "name": "首页只有语音主按钮重点且无媒体框",
       "pass": true
@@ -56,6 +60,10 @@
     },
     {
       "name": "语音退出看板不退出通话",
+      "pass": true
+    },
+    {
+      "name": "语音替代形象同步采用闪电",
       "pass": true
     },
     {
@@ -252,8 +260,8 @@
     }
   ],
   "screenshots": 36,
-  "privateCaptureManifestSHA256": "4977f43cd9d8c0673c7ca11b6c6562ee995605a64940413b3e41075e47a4b3f2",
-  "privateHTMLSHA256": "5594ad64900c04b620f7cb0f0f3629eee085c97aeaaebdaea98d7cd968637eb9",
+  "privateCaptureManifestSHA256": "f1a17b3c430eac44bcf8da3fd6aa41881d7d557b3d9a48558e4de79faf76ba43",
+  "privateHTMLSHA256": "a958f8d971046f0cb3d39da232a03f7dec7b8d7644d613180359648ef78b4c1d",
   "diagram": {
     "status": "PASS",
     "graphs": 7,
@@ -307,6 +315,18 @@
         1024
       ],
       "providerActualModelNotExposed": true
+    },
+    {
+      "artifact": "sunburst-lightning.png",
+      "sha256": "4e064613202a6662e82eeaf6816bbb0a9dbaa72530358f6d6d6daeaaac87b4a5",
+      "requestedModel": "gpt-image-2.6-sunburst",
+      "quality": "low",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "providerActualModelNotExposed": true,
+      "purpose": "Updated six-state lightning orbit following latest user-approved reference"
     }
   ],
   "productionReadOnlyBaseline": {
@@ -329,8 +349,9 @@
   ],
   "biValidation": {
     "path": "bi-ui-verification.json",
-    "sha256": "f92d5f555f8710b3661bec818c0bd656cc2e87b874e52a6f90bb735b215449de",
+    "sha256": "7b61908c17051f80a50a1f074c2f324b1b16d48228c3ee4fcf017d17249b7941",
     "dataComparisons": 11,
     "originalBusinessScriptsUnchanged": true
-  }
+  },
+  "visualDecision": "White lightning replaces central Chinese character in home/loading/fallback orb; Xia o an name retained. Actual audio energy and reduced motion preserved."
 }

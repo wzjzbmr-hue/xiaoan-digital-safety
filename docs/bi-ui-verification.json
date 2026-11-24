@@ -1,13 +1,13 @@
 {
-  "recordedAt": "2026-11-24T17:36:18.258323+00:00",
-  "baseCommit": "8318df2",
+  "recordedAt": "2026-11-24T17:45:33.415020+00:00",
+  "baseCommit": "df19623",
   "branch": "design/voice-ui-refresh-20261125",
   "status": "display_redesign_verified_user_review_pending",
   "scope": "UI only; original provided dashboard computation, data and import/export retained; isolated browser contexts",
   "sourceSnapshot": {
     "review/board-theme.css": "f5f9bf8fc56953dcbc8fdea8ffaacdf63707efb663ae13c28f68e2b22ad5a2e8",
     "review/board-presentation.mjs": "e9a0f9b9343e45e85abc3228b19ccc6ea843edfb00ecdd2c8ea899a876789735",
-    "review/serve.py": "e6b2e6f67d0e00790d429e041842ce1a260701cf848a89bd3c660f2696a12884",
+    "review/serve.py": "59fc3dd200e985f14474401deb0fd8d673f991ee5915330fc0d99cdce8afca0f",
     "review/test_bi_review.py": "f0c122c1bc759f808bd81a6a99bfe09606cdf41c016e05d1cc259745c98806b3"
   },
   "originalArchiveSHA256": "83f1793dceda4c5748ea9a94f061095f8a57f0d16e5e0f53fbd304345ec08afe",
@@ -523,7 +523,7 @@
       },
       "view": "board",
       "phase": "display-only",
-      "sha256": "f7fedab96b784f7eb2715c02fcd5c4cce5c369309dcca723086df488617c6e4e"
+      "sha256": "c359efeb22f3f9d87c9e580de01c97b8fcd20e015d6cb53c884717a1ebc61e40"
     },
     {
       "id": "B09",
@@ -539,7 +539,7 @@
       "sha256": "31963f154463d6fafd35d9f22df69f71582e7b5d4ec2d4532d4cc3dc24ad52a9"
     }
   ],
-  "privateManifestSHA256": "64708f149e14a2498fd7da97a48f629c37f54db968a49d95eaf897f43af6b745",
+  "privateManifestSHA256": "5fc32b04ce2ea86878024e0c4af390f0d2ed33bd6fbbc7ae903935a88990ebc9",
   "diagram": {
     "status": "PASS",
     "graphs": 7,

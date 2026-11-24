@@ -2,7 +2,7 @@ from pathlib import Path
 import http.server,functools,argparse
 ROOT=Path(__file__).resolve().parent
 PRIVATE=ROOT.parents[1]/'work/ui-review-20261125'
-REFERENCES={'/reference/board/original.html':PRIVATE/'board/dashboard.html','/reference/flare-bi.png':PRIVATE/'flare-bi.png','/map.html':PRIVATE/'map.html','/reference/person.jpg':PRIVATE/'flare-voice.png','/reference/site.png':Path('C:/Users/popka/Documents/test.png'),'/reference/speech.wav':PRIVATE/'speech.wav','/reference/flare-voice.png':PRIVATE/'flare-voice.png','/reference/flare-home.png':PRIVATE/'flare-home.png','/reference/sunburst-motion.png':PRIVATE/'sunburst-motion.png'}
+REFERENCES={'/reference/sunburst-lightning.png':PRIVATE/'sunburst-lightning.png','/reference/board/original.html':PRIVATE/'board/dashboard.html','/reference/flare-bi.png':PRIVATE/'flare-bi.png','/map.html':PRIVATE/'map.html','/reference/person.jpg':PRIVATE/'flare-voice.png','/reference/site.png':Path('C:/Users/popka/Documents/test.png'),'/reference/speech.wav':PRIVATE/'speech.wav','/reference/flare-voice.png':PRIVATE/'flare-voice.png','/reference/flare-home.png':PRIVATE/'flare-home.png','/reference/sunburst-motion.png':PRIVATE/'sunburst-motion.png'}
 class Handler(http.server.SimpleHTTPRequestHandler):
  def __init__(self,*a,**k):super().__init__(*a,directory=str(ROOT),**k)
  def do_GET(self):

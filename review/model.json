@@ -6,11 +6,11 @@
     "board-presentation.mjs": "e9a0f9b9343e45e85abc3228b19ccc6ea843edfb00ecdd2c8ea899a876789735",
     "board-theme.css": "f5f9bf8fc56953dcbc8fdea8ffaacdf63707efb663ae13c28f68e2b22ad5a2e8",
     "index.html": "399c47a9d48c18fd1b01698164bfe64692a220e3c3471e8db3e5144d590123fe",
-    "orb.mjs": "9eed3203a0fd62960dcccc4e8cdfa47f1a7295c8c6466d0a784264c434409c1f",
-    "review.css": "c0d023107a5773c2bb3dcff520aa3a3b3077dc700b84355a2137e569f62b0ee9",
+    "orb.mjs": "3f1157cc77e796ebc086fd82eb5f2d7e70b4e00dfb27056a695437e45838ad9c",
+    "review.css": "9bd7bdf96b043ecb1e62fcf8e356400d71be93705beefae9e34979a8240dc6e0",
     "review.mjs": "6b21ace87dd95b475458597cc912213003a86d48042e7152dc23c0f465faa5df",
-    "serve.py": "e6b2e6f67d0e00790d429e041842ce1a260701cf848a89bd3c660f2696a12884",
-    "test_review.py": "6e610a4f835b92e6b5a5a5c06e51305534a23588906688c2ecc9e6079975ed59",
+    "serve.py": "59fc3dd200e985f14474401deb0fd8d673f991ee5915330fc0d99cdce8afca0f",
+    "test_review.py": "a34d2393f25a3c3affb50849c7ea48c1e68a67992bd4761c701cf9fbc307b857",
     "test_bi_review.py": "f0c122c1bc759f808bd81a6a99bfe09606cdf41c016e05d1cc259745c98806b3"
   },
   "presenterStatesExtractedFromCode": [
@@ -47,7 +47,7 @@
       },
       "view": "home",
       "phase": "ready",
-      "sha256": "b036ffb2f924ee2a92c71a632b1a5fddf59838a904ecf0cec2a05ef29197699b"
+      "sha256": "3bdb2dbe7761bb5f337e829817dcc4fdd4be4328332cf4e4104d78177a167bfa"
     },
     {
       "id": "D01",
@@ -99,7 +99,7 @@
       },
       "view": "voice",
       "phase": "connecting",
-      "sha256": "ccf8c2a3815537b6958926306430f08389a14af2db34149260398d0d0ec15198"
+      "sha256": "c75cd93b2c29fae9dae5f8b55d3e772bc1a457e2f5e5f06d9a31768f19ab32d5"
     },
     {
       "id": "V01",
@@ -151,7 +151,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "6e80b1c0368ae81f095038ecd78678718a4e465f99d45f1051bd08b9c0bae0f4"
+      "sha256": "8036b146595fa4ee60404b0dc17755b62aa35237604aa6ee1f1e12af07eb2f4e"
     },
     {
       "id": "V08",
@@ -164,7 +164,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "d150b8020b7e9fe195a1a6a6c7d31e8cbdf172db4bdcde8a3f5c706291aca0aa"
+      "sha256": "7ae220b6e416f13c615434640c3eedf3e1ac4c9a0c8f8f4c169f015046cf1e80"
     },
     {
       "id": "V05",
@@ -177,7 +177,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "0ded2454e93b6791ba01464f8cfc1788d967144bc000959ff180e7babc9970cd"
+      "sha256": "7c28aabc1a3d5680fcbc3ea220ff270ec8ee70eabd8434e29a7e9c8a2aa0c910"
     },
     {
       "id": "V06",
@@ -190,7 +190,7 @@
       },
       "view": "voice",
       "phase": "speaking",
-      "sha256": "69e0f85d912178ec116cf8d134c93c744d2dd3982f8f2bfb84b20f3ee5031230"
+      "sha256": "f648ca325802c1d2e29ae63b8b68df7c8ddb3b37aadb4caa13c5641b4b184666"
     },
     {
       "id": "V07",
@@ -203,7 +203,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "f4c137cf9828729a2e3f9207ba5e82ade02f4d3e9f865a58c9fc3ad92ffe4294"
+      "sha256": "1f7416cbab353ddb4240e1af18a7103cdc7d5e1eb41488a2c3831366fe500806"
     },
     {
       "id": "E00",
@@ -216,7 +216,7 @@
       },
       "view": "voice",
       "phase": "permission",
-      "sha256": "843478d8175459ccd5fc585a6c7b692e4e46d28eff592a792152035cc425cea3"
+      "sha256": "fb671331deb164302065f26d901330f0898793cf14b54c2c2029d5701c6a245b"
     },
     {
       "id": "E01",
@@ -229,7 +229,7 @@
       },
       "view": "voice",
       "phase": "audio-error",
-      "sha256": "ad7090e1d9ac3453e66a6f99356b90cd568a73a320ccdf7e5cf9a2df19d58082"
+      "sha256": "9a072903a1afa8560581e33cc8a39e38763d9de093f701298535f6aa3d079d4c"
     },
     {
       "id": "D04",
@@ -294,7 +294,7 @@
       },
       "view": "home",
       "phase": "ready",
-      "sha256": "ac4e141d21bffa21f58f62bd309e6424efb52e618b67487507d8d4bf3ec63f38"
+      "sha256": "e9d272123c1aabc9f84c77dc8916aa17fc9cee0376420a059117f4941dda84e9"
     },
     {
       "id": "M01",
@@ -320,7 +320,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "f210c4e73c518a91e9ae025c4fa32a4eb4b1f62c9a275a651ee3b510936ca2fb"
+      "sha256": "78ab012185a6149587288459520038eca2b66947ae30ab7ce86e0e6ba2c9e9de"
     },
     {
       "id": "M03",
@@ -364,7 +364,7 @@
     {
       "id": "M06",
       "title": "手机替代形象与静音",
-      "condition": "云渲染不支持的UI预演，安字轨道仍保留；输入静音明确反馈",
+      "condition": "云渲染不支持的UI预演，闪电轨道仍保留；输入静音明确反馈",
       "file": "M06.png",
       "viewport": {
         "width": 390,
@@ -372,7 +372,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "81b6eb162942e613dfb9431fb4b21bb79785dc3d12179dcc910a1a0da2a7e65f"
+      "sha256": "5498fea8910c45b1b624aed012aa06455c0381f6ace92fa35e9503a9d84ba37e"
     },
     {
       "id": "B00",
@@ -497,7 +497,7 @@
       },
       "view": "board",
       "phase": "display-only",
-      "sha256": "f7fedab96b784f7eb2715c02fcd5c4cce5c369309dcca723086df488617c6e4e",
+      "sha256": "c359efeb22f3f9d87c9e580de01c97b8fcd20e015d6cb53c884717a1ebc61e40",
       "suite": "bi"
     },
     {
@@ -1114,8 +1114,8 @@
   ],
   "privateHTML": "work/ui-review-20261125/map.html",
   "verification": {
-    "assertions": 57,
-    "passed": 57,
+    "assertions": 59,
+    "passed": 59,
     "BIComparisons": 11,
     "originalBusinessScriptsUnchanged": true,
     "runtimeScriptErrors": [],

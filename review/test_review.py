@@ -19,6 +19,7 @@ with sync_playwright()as pw:
  p=context.new_page();p.on('pageerror',lambda e:result['errors'].append(str(e)));p.on('request',lambda r:result['requests'].append(r.url))
  try:
   p.goto('http://127.0.0.1:4396/');ready(p);p.wait_for_timeout(200);shot(p,'D00','首页','首次进入；未点击语音')
+  check('首页采用闪电形象且保留小安名称',p.locator('.home-orb .orb-glyph svg path').count()==1 and p.locator('.orb-glyph').inner_text()=='' and '小安' in p.locator('[data-orb]').get_attribute('aria-label'))
   check('首页只有语音主按钮重点且无媒体框',p.locator('.hero-actions .primary').inner_text()=='开始语音对话'and p.locator('.human-preview,iframe').count()==0)
   p.locator('.starters [data-action=question]').first.click();p.wait_for_selector('.source-chip');shot(p,'D01','文字问答','点击冷启动问题，当前会话生成合成UI答复')
   check('正常结果恰好三个可点建议',p.locator('.suggestions button').count()==3)
@@ -37,6 +38,7 @@ with sync_playwright()as pw:
   ask(p,'分析当前看板');p.wait_for_selector('.voice-chat .context-chart');shot(p,'V08','语音内图表结果','当前会话问看板，图表在极简历史内展示；合成结果标识常显');check('语音历史可展示完整图表',p.locator('.voice-chat .context-chart').is_visible());
   count=p.locator('.message.user').count();ask(p,'退出看板');check('语音退出看板不退出通话',p.locator('.voice-room').count()==1 and p.locator('.bi-open').count()==0 and p.locator('.message.user').count()>count)
   scenario(p,'fallback');shot(p,'V05','独立虚拟形象','渲染不支持或人物失败但音频可用的目标降级状态预演')
+  check('语音替代形象同步采用闪电',p.locator('.stage .orb-glyph svg path').count()==1 and p.locator('.stage .orb-glyph').inner_text()=='')
   check('替代形象无虚假LIVE提示','LIVE'not in p.locator('.voice-room').inner_text()and p.locator('.stage.human').count()==0)
   scenario(p,'speaking');p.wait_for_function("()=>Number(document.documentElement.dataset.actualRms)>.01",timeout=20000);shot(p,'V06','真实音频驱动轨道','同源合成音频实际播放，RMS使轨道形态变化')
   peaks=[]
@@ -66,7 +68,7 @@ with sync_playwright()as pw:
   p.locator('[data-action=close-bi]').click();p.locator('.voice-chat .source-chip').last.click();shot(p,'M04','手机原文详情','手机常驻历史中打开原文，不退出通话');p.keyboard.press('Escape')
   p.locator('[data-action=mute]').click();revision=p.locator('.voice-room').get_attribute('data-asr-revision');p.locator('[data-action=simulate]').click();p.wait_for_timeout(600);shot(p,'M05','手机静音','静音阻断输入，不清理消息')
   check('静音不提交新识别',p.locator('.voice-room').get_attribute('data-asr-revision')==revision)
-  scenario(p,'fallback');shot(p,'M06','手机替代形象与静音','云渲染不支持的UI预演，安字轨道仍保留；输入静音明确反馈');check('手机替代形象可见且静音反馈一致',p.locator('.stage .orb-glyph').is_visible()and '静音'in p.locator('[data-stage-title]').inner_text());
+  scenario(p,'fallback');shot(p,'M06','手机替代形象与静音','云渲染不支持的UI预演，闪电轨道仍保留；输入静音明确反馈');check('手机替代形象可见且静音反馈一致',p.locator('.stage .orb-glyph').is_visible()and '静音'in p.locator('[data-stage-title]').inner_text());
   p.locator('[data-action=end]').click();check('结束后无活动音频',p.evaluate('window.__reviewAudio.created===window.__reviewAudio.closed'))
   p.emulate_media(reduced_motion='reduce');p.locator('.mobile-nav [data-action=home]').click();p.wait_for_timeout(300);frame=p.locator('[data-orb]').get_attribute('data-frame');p.wait_for_timeout(300);check('减少动态偏好停止持续动画',p.locator('[data-orb]').get_attribute('data-frame')==frame)
   check('无云模型/音视频请求',all(u.startswith('http://127.0.0.1:4396/')or u.startswith('data:')for u in result['requests']))
