@@ -39,3 +39,7 @@ npm run check
 完整测试入口与范围：[实际后端模型](docs/backend.md) · [当前施工状态](docs/status.md) · [S1验证记录](docs/backend-verification.json) · [开发导航](docs/README.md)。获准真实样本可显式运行`python tests/live_s1.py --allow-live --base-url http://127.0.0.1:4384`，报告只保存统计，不保存原文、回答或凭据；这是3次真实调用，不属于普通离线测试。
 
 诊断文本日志在私有目录，启动/每小时/写入清理，30天、100MB上限，不保存通话原音。日志失败不阻断问答。日志保留期不自动作用于SQLite业务正文；备份、删除政策和正式部署在交付阶段明确。
+
+## S2独立语音候选（2026-11-24）
+
+分支 feature/voice-kit-integration；实际全屏语音入口复用批准设计与原会话。见 [接入、配置与差距](docs/voice-integration.md) 和 [实际模型](docs/backend.md)。普通文字页不建立数字人连接；真实BI尚未接入，不把旧设计预演当实现。

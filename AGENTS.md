@@ -22,3 +22,5 @@
 - 不提交真实密钥、业务原文、录音、声纹或私有聊天。日志政策为私有30天/100MB且不保存通话原音。
 
 常规实现与可逆检查直接执行。新增费用、范围缩减、关键用户行为改变或生产发布须提供具体可审阅结果，按已有授权办理。
+
+2026-11-24续接：feature/voice-kit-integration 为S2隔离候选。原S0设计不变，实际UI在app/。先读docs/voice-integration.md和docs/evaluation/voice-integration-validation.json；models/verification须随实际源码摘要更新。不能把示例BI合同测试当真实BI通过。4394候选与4391原预览/旧生产分开。

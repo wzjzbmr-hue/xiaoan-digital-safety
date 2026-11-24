@@ -1,3 +1,4 @@
+import {voiceModels,voiceRoutes,voiceModules,voiceDictionary} from './voice-models.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
@@ -25,7 +26,7 @@ async function filesIn(directory) {
   }
   return result.sort();
 }
-const sourceFiles = [...await filesIn('src/server'), ...await filesIn('src/shared'), ...await filesIn('app'), 'assets/cases/site-worker.png', 'tools/backend-models.mjs', 'design/styles.css'].sort();
+const sourceFiles = [...await filesIn('src/server'), ...await filesIn('src/shared'), ...await filesIn('src/voice-kit'), ...await filesIn('app'), 'assets/cases/site-worker.png', 'tools/backend-models.mjs', 'tools/voice-models.mjs', 'design/styles.css'].sort();
 const sources = [];
 for (const file of sourceFiles) {
   const bytes = await readFile(path.join(root, file)); sourceText.set(file, bytes.toString('utf8'));
@@ -208,6 +209,9 @@ models['S4-S01']={title:'同轮可选标注状态与用户反馈',kind:'stateDia
   unavailable --> [*]: 保留原观察和文字 说明未定位
   disabled --> [*]: 保持原问答
   discarded --> [*]: 不保存标注 不补发旧答案`};
+Object.assign(models,voiceModels);
+routes.push(...voiceRoutes.map(route=>({...route,source:refs.http})));
+modules.push(...voiceModules);
 const er = ['erDiagram'];
 for (const item of schema.tables) {
   er.push('  ' + item.name + ' {');
@@ -231,20 +235,20 @@ const traceability = [
   {requirements:['R16'],tests:['T01','T22'],acceptance:['A01','A11'],code:['tools/backend-models.mjs'],testFiles:[]},
 ].map(item => ({...item,stage:item.requirements.includes('R11')?'S1+S4限定案例':'S1',meaning:'相关范围映射，非整项已通过；T22完整运维与其他阶段变体仍另行验收'}));
 const contract = {
-  version:'S1-actual-1',kind:'actual_implementation_projection',stage:'S1',
+  version:'S1-S2-actual-2',kind:'actual_implementation_projection',stage:'S1+S2候选',
   verification:{generator:'schema/constants/snapshot consistency only',tests:'linked, not executed by this generator',realProviders:'not certified here',userAcceptance:'not claimed',fullS1Passed:false,evidenceLocation:'status.md / verification.json；各自记录版本及真实或替身边界'},
   sourceSnapshot:{algorithm:'sha256',digest:sha(JSON.stringify(sources)),files:sources},
   modules,references:refs,routes,limits:LIMITS,runStatuses:RUN_STATUSES,stream:{transport:'POST response SSE',envelope:['type','runId','seq','payload'],events:STREAM_EVENTS,sequenceScope:'Each HTTP connection starts from 1; store run.seq is independent'},
-  actualSchema:schema,models,traceability,
-  boundaries:{identity:'owner cookie capability; no account/enterprise identity',input:'Manifest freezes question/resources including original text and versions/history plus optional image reference',retry:'new runId from original Manifest; new healthy compatible provider may be used',cancel:'application authority invalidates run before async provider cleanup; remote cost termination not guaranteed',recovery:'single explicit submission-key/run lookup, never normal ready polling',uploads:'txt/md normalized text up to LIMITS.uploadBytes; HTTP maximum 20 active resources',citations:'literal substring verified; not automatic semantic or legal validation; absent locator/version/parent are not fabricated',suggestions:'exactly three valid distinct strings or independent failed state; malformed/oversized metadata does not fail valid text',knowledge:'local uploads/retrieval/model provenance; searchedWeb=false',unconnected:['ASR','avatar','TTS','BI','web search','voiceprint'],noFallback:'formal app never imports design fixtures and never falls back to prerecorded answers'},
+  actualSchema:schema,voiceDictionary,models,traceability:[...traceability,{requirements:['R07','R08','R09','R12','R15','R16'],stage:'S2候选',tests:['T13','T14','T15','T16','T22','T23'],acceptance:['A07','A08','A11'],code:voiceModules.map(m=>m.file),testFiles:['tests/voice-gateway.test.mjs','tests/voice-interaction.test.mjs','tests/voice-media-failure.test.mjs','tests/pending-avatar.test.mjs','tests/voice-http.test.mjs'],meaning:'部分实际与替身场景；完整阶段和用户验收未通过'}],
+  boundaries:{identity:'owner cookie capability; no account/enterprise identity',input:'Manifest freezes question/resources including original text and versions/history plus optional image reference',retry:'new runId from original Manifest; new healthy compatible provider may be used',cancel:'application authority invalidates run before async provider cleanup; remote cost termination not guaranteed',recovery:'single explicit submission-key/run lookup, never normal ready polling',uploads:'txt/md normalized text up to LIMITS.uploadBytes; HTTP maximum 20 active resources',citations:'literal substring verified; not automatic semantic or legal validation; absent locator/version/parent are not fabricated',suggestions:'exactly three valid distinct strings or independent failed state; malformed/oversized metadata does not fail valid text',knowledge:'local uploads/retrieval/model provenance; searchedWeb=false',unconnected:['independent TTS','BI','web search','voiceprint'],noFallback:'formal app never imports design fixtures and never falls back to prerecorded answers'},
 };
 const refLink = ref => '[' + ref.path + ':' + ref.line + '](../' + ref.path + '#L' + ref.line + ')';
 const dictionary = schema.tables.map(item => '### ' + item.name + '\n\n' + table(['字段','SQLite类型','NOT NULL（PRAGMA）','PK序号','默认SQL','DB枚举','含义'], item.columns.map(column => [column.name,column.type,column.notNull,column.primaryKeyOrder,column.defaultSql,column.databaseEnum ? JSON.stringify(column.databaseEnum) : '未声明CHECK枚举',column.description])) + '\n\n唯一索引：' + item.indexes.filter(index => index.unique).map(index => '(' + index.columns.join(', ') + ')').join('；') + '。').join('\n\n');
-const output = `# S1｜实际后端、数据与交互模型
+const output = `# S1＋S2候选｜实际后端、数据与交互模型
 
 由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：${contract.sourceSnapshot.digest}。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
 
-当前是同一Node进程中的模块化实现，SQLite本地持久化。没有独立问答任务队列、轮询ready、确认交付或确认播报流程。S2语音/数字人、S3真实BI、完整S4通用图片及网络搜索均未接；指定PNG案例已接真实视觉端口，属限定增量；首版没有声纹控件或运行依赖。此文件不宣称完整S1或真实供应商效果通过。
+当前是同一Node进程中的模块化实现，SQLite本地持久化。没有独立问答任务队列、轮询ready、确认交付或确认播报流程。S2实时识别/百度数字人已在隔离候选接入；S3真实BI、完整S4通用图片及网络搜索未接；指定PNG案例已接真实视觉端口，属限定增量；首版没有声纹控件或运行依赖。此文件不宣称完整S1或真实供应商效果通过。
 
 ## 实际组件与当前轮流程
 
@@ -306,6 +310,14 @@ ${diagram(models['S4-S01'].source)}
 - 视觉、检索、生成共用一个run/controller；停止先撤销本地run有效性，迟到视觉观察不能继续检索/生成。识图期间notice依次为ANALYZING_IMAGE/RETRIEVING_IMAGE_EVIDENCE/可选LOCATING_IMAGE_RISKS/GENERATING_IMAGE_ANSWER，不设后台任务/ready轮询。刷新恢复原图附件、原run和已完成标注；当前不提供通用图片上传/解绑。
 - Vision配置只在HTTP装配读取VISION_API_URL/VISION_API_KEY/VISION_MODEL/VISION_ENABLE_THINKING；TEXT_ENABLE_THINKING单独控制文本端口；空配置不发送思考参数；当前OpenAI兼容图像消息与JSON观察格式留在providers内部，可替换本地协议兼容服务。UI不读取模型名或密钥。
 
+## S2实际语音契约与独立状态
+
+${table(['字段/实体','含义及生命周期'],voiceDictionary.map(v=>[v.field,v.meaning]))}
+
+${Object.entries(voiceModels).map(([id,m])=>m.title+'（'+id+'）\n\n'+diagram(m.source)).join('\n\n')}
+
+语音签名由服务端AvatarProvider返回必要的受限iframe URL；仅在用户进入语音时请求。frameOrigins进入固定HTTPS CSP允许列表，不允许任意第三方或通配符。ASR WS上游不含查询参数，不接声纹服务。ASR先启动，人物签名/连接并行等待；人物失败只影响播报，文字与ASR继续。界面、语音识别、媒体、生成和原生播报是并行状态，phase不是全部状态。详见[语音接入记录](voice-integration.md)。
+
 ## 实际持久ER与字段字典
 
 ${models['S1-E01'].title}（S1-E01；从真实DDL外键生成；不是长期目标ER）。
@@ -325,15 +337,15 @@ ${table(['数据','归属和保留','当前限制'],[
  ['诊断文本日志','私有目录；30天/100MB（100000000字节），启动、每小时及写入时清理最旧片段；不存通话原音','日志失败旁路；保留期仅指日志，不自动作用于SQLite会话正文']
  ])}
 
-诊断记录受理、回答、取消和错误关联；密钥脱敏且HTTP不暴露日志目录。当前尚无真实ASR，不能宣称已记录真实partial/final。日志故障不回滚问答结果。实际文件权限需按部署系统核验，不能仅以创建mode外推全部平台安全。证据：${refLink(refs.diagnostics)}。
+诊断记录受理、回答、取消和错误关联；密钥脱敏且HTTP不暴露日志目录。S2客户端上报真实ASR partial/final与状态，关联owner/conversation/mediaSession；音频字节不入产品日志。客户端队列100条、每批20条、失败当前不重试，页面退出和容量溢出可能丢日志，不能宣称全量无损审计。日志故障不回滚问答结果。实际文件权限需按部署系统核验，不能仅以创建mode外推全部平台安全。证据：${refLink(refs.diagnostics)}。
 
 ## 追踪、验证与目标差距
 
 ${table(['R需求','阶段','相关T（不是全变体通过）','相关A','代码与测试入口'],traceability.map(item=>[item.requirements.join('/'),item.stage,item.tests.join('/'),item.acceptance.join('/'),[...item.code,...item.testFiles].join(', ')]))}
 
-此工具只执行内存DDL/PRAGMA、契约导入和产物一致性检查，不调用供应商、不读取真实业务资料、不运行完整测试。上述路径表示追踪关联；测试替身、本机集成、真实厂商和用户验收须在status.md/verification.json分别记录版本与源码摘要。S1尚需真实模型/知识库供数、自由问法、引用语义、建议相关性及用户验收；不能把本文件、HTTP200或旧S0预览通过当完整S1通过。S2媒体及计费释放、S3 BI、S4完整视觉/任意图片上传、扫描/PDF、搜索与其他后置能力仍未接。
+此工具只执行内存DDL/PRAGMA、契约导入和产物一致性检查，不调用供应商、不读取真实业务资料、不运行完整测试。上述路径表示追踪关联；测试替身、本机集成、真实厂商和用户验收须在status.md/verification.json分别记录版本与源码摘要。S1尚需真实模型/知识库供数、自由问法、引用语义、建议相关性及用户验收；不能把本文件、HTTP200或旧S0预览通过当完整S1通过。S2计费账单/实体设备与完整联合验收、S3 BI、S4完整视觉/任意图片上传、扫描/PDF、搜索与其他后置能力仍未接。
 
-执行 node tools/backend-models.mjs --write 生成本文和backend-contract.json；--check只比对不改文件。sourceSnapshot自动包含src/server/**、src/shared/**、app/**、指定PNG、本工具及design/styles.css；代码增删/内容变化会使旧产物检查失败。字段/外键/唯一键来自实际SQL，事件/状态/限制来自代码导出；流程和路由语义仍需随代码变更人工复核，不宣称自动证明全部行为正确。
+执行 node tools/backend-models.mjs --write 生成本文和backend-contract.json；--check只比对不改文件。sourceSnapshot自动包含src/server/**、src/shared/**、src/voice-kit/**、app/**、指定PNG、本工具及design/styles.css；代码增删/内容变化会使旧产物检查失败。字段/外键/唯一键来自实际SQL，事件/状态/限制来自代码导出；流程和路由语义仍需随代码变更人工复核，不宣称自动证明全部行为正确。
 `;
 if (mode === '--write') await mkdir(path.join(root, 'docs'), {recursive:true});
 for (const [file, content] of [['docs/backend.md', output.trim() + '\n'], ['docs/backend-contract.json', JSON.stringify(contract, null, 2) + '\n']]) {

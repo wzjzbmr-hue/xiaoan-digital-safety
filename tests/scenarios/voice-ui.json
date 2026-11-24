@@ -1,0 +1,736 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "id": "NEXT-N01",
+      "name": "主讲分三段说完一个问题：短随机停顿",
+      "group": "without_voiceprint",
+      "max_seconds": 420,
+      "max_screenshots": 220,
+      "steps": [
+        {
+          "op": "click",
+          "selector": ".home-voice-entry"
+        },
+        {
+          "op": "wait",
+          "timeout": 110,
+          "expect": {
+            "active": true,
+            "ready": true,
+            "busy": false
+          }
+        },
+        {
+          "op": "mark",
+          "name": "q"
+        },
+        {
+          "op": "audio",
+          "file": "@fixtures/rehearsal/short-pause-question-2026112407.wav",
+          "role": "主讲 A",
+          "id": "short-question"
+        },
+        {
+          "op": "wait",
+          "timeout": 110,
+          "expect": {
+            "turns": {
+              "gte": 1
+            },
+            "busy": false
+          }
+        },
+        {
+          "op": "assert",
+          "name": "只提交一条完整问题，不能在最后一段说完前抢答",
+          "since": "q",
+          "requestsDelta": 1,
+          "expect": {
+            "active": true,
+            "answer": {
+              "regex": "工作票"
+            },
+            "lastQuestion": {
+              "regex": "工作票.*作用"
+            },
+            "counts.renderFinished": {
+              "gte": 1
+            }
+          },
+          "no_request_before": {
+            "audio": "short-question"
+          }
+        },
+        {
+          "op": "wait_audio"
+        },
+        {
+          "op": "click",
+          "selector": "[data-action=end-voice]"
+        },
+        {
+          "op": "assert",
+          "name": "该场景结束释放输入和人物",
+          "expect": {
+            "active": false,
+            "level": 0
+          }
+        }
+      ],
+      "expect_audio_output": true
+    },
+    {
+      "id": "NEXT-N02",
+      "name": "观众长停顿提出条件问题并临时纠正意图",
+      "group": "without_voiceprint",
+      "max_seconds": 420,
+      "max_screenshots": 220,
+      "steps": [
+        {
+          "op": "click",
+          "selector": ".home-voice-entry"
+        },
+        {
+          "op": "wait",
+          "timeout": 110,
+          "expect": {
+            "active": true,
+            "ready": true,
+            "busy": false
+          }
+        },
+        {
+          "op": "mark",
+          "name": "q"
+        },
+        {
+          "op": "audio",
+          "file": "@fixtures/rehearsal/long-pause-correction-2026112407.wav",
+          "role": "观众 B",
+          "id": "long-question"
+        },
+        {
+          "op": "sleep",
+          "seconds": 20.35
+        },
+        {
+          "op": "wait",
+          "timeout": 110,
+          "expect": {
+            "turns": {
+              "gte": 1
+            },
+            "busy": false
+          }
+        },
+        {
+          "op": "assert",
+          "name": "条件句补完整前不抢答，完整问题后的改口允许产生第二轮",
+          "since": "q",
+          "minRequestsDelta": 1,
+          "maxRequestsDelta": 2,
+          "soft": true,
+          "expect": {
+            "lastQuestion": {
+              "regex": "落实.*开工"
+            },
+            "counts.renderFinished": {
+              "gte": 1
+            }
+          },
+          "no_request_before": {
+            "audio": "long-question",
+            "offset": 7.44
+          }
+        },
+        {
+          "op": "assert",
+          "name": "纠正后的问题仍可得到回应",
+          "expect": {
+            "active": true,
+            "busy": false,
+            "requests.count": {
+              "gte": 1
+            }
+          }
+        },
+        {
+          "op": "wait_audio"
+        },
+        {
+          "op": "click",
+          "selector": "[data-action=end-voice]"
+        },
+        {
+          "op": "assert",
+          "name": "该场景结束释放输入和人物",
+          "expect": {
+            "active": false,
+            "level": 0
+          }
+        }
+      ],
+      "expect_audio_output": true
+    },
+    {
+      "id": "NEXT-N03",
+      "name": "三人现场交谈、附和、明确打断与再次换人",
+      "group": "without_voiceprint",
+      "max_seconds": 420,
+      "max_screenshots": 220,
+      "steps": [
+        {
+          "op": "click",
+          "selector": ".home-voice-entry"
+        },
+        {
+          "op": "wait",
+          "timeout": 110,
+          "expect": {
+            "active": true,
+            "ready": true,
+            "busy": false
+          }
+        },
+        {
+          "op": "audio",
+          "file": "@fixtures/corners/question.wav",
+          "role": "主讲 A"
+        },
+        {
+          "op": "wait",
+          "timeout": 110,
+          "expect": {
+            "counts.renderStarted": {
+              "gte": 1
+            }
+          }
+        },
+        {
+          "op": "mark",
+          "name": "background"
+        },
+        {
+          "op": "mix",
+          "sources": [
+            {
+              "file": "@fixtures/corners/noise-a.wav",
+              "gain": 0.3,
+              "lane": "audience-b",
+              "role": "观众 B"
+            },
+            {
+              "file": "@fixtures/rehearsal/third-chatter.wav",
+              "gain": 0.25,
+              "lane": "audience-c",
+              "role": "观众 C"
+            }
+          ]
+        },
+        {
+          "op": "sleep",
+          "seconds": 1.78
+        },
+        {
+          "op": "audio",
+          "file": "@fixtures/corners/backchannel.wav",
+          "role": "观众 B"
+        },
+        {
+          "op": "sleep",
+          "seconds": 1
+        },
+        {
+          "op": "assert",
+          "name": "旁聊与附和不能抢走当前回答",
+          "since": "background",
+          "requestsDelta": 0,
+          "soft": true,
+          "expect": {
+            "busy": true
+          }
+        },
+        {
+          "op": "mark",
+          "name": "barge"
+        },
+        {
+          "op": "audio",
+          "file": "@fixtures/rehearsal/third-switch.wav",
+          "role": "观众 C"
+        },
+        {
+          "op": "wait",
+          "timeout": 110,
+          "expect": {
+            "turns": {
+              "gte": 2
+            },
+            "busy": false
+          }
+        },
+        {
+          "op": "assert",
+          "name": "明确换题后只提交新的问题",
+          "since": "barge",
+          "requestsDelta": 1,
+          "minNativeInterruptDelta": 1,
+          "soft": true,
+          "expect": {
+            "lastQuestion": {
+              "regex": "风险预控"
+            },
+            "counts.renderFinished": {
+              "gte": 1
+            }
+          }
+        },
+        {
+          "op": "audio",
+          "file": "@fixtures/corners/stop.wav",
+          "role": "主讲 A"
+        },
+        {
+          "op": "sleep",
+          "seconds": 2
+        },
+        {
+          "op": "mark",
+          "name": "third"
+        },
+        {
+          "op": "audio",
+          "file": "@fixtures/corners/question-b.wav",
+          "role": "观众 B"
+        },
+        {
+          "op": "wait",
+          "timeout": 110,
+          "expect": {
+            "turns": {
+              "gte": 3
+            },
+            "busy": false
+          }
+        },
+        {
+          "op": "assert",
+          "name": "停止口令不作为问题，下一位观众可正常提问",
+          "since": "third",
+          "requestsDelta": 1,
+          "soft": true,
+          "expect": {
+            "active": true
+          }
+        },
+        {
+          "op": "wait_audio"
+        },
+        {
+          "op": "click",
+          "selector": "[data-action=end-voice]"
+        },
+        {
+          "op": "assert",
+          "name": "该场景结束释放输入和人物",
+          "expect": {
+            "active": false,
+            "level": 0
+          }
+        }
+      ],
+      "expect_audio_output": true
+    },
+    {
+      "id": "NEXT-N04-unavailable",
+      "name": "真实BI未接入时明确反馈且不破坏通话（不是BI业务验收）",
+      "max_seconds": 180,
+      "steps": [
+        {
+          "op": "click",
+          "selector": ".home-voice-entry"
+        },
+        {
+          "op": "wait",
+          "expect": {
+            "active": true,
+            "ready": true
+          },
+          "timeout": 90
+        },
+        {
+          "op": "click",
+          "selector": ".voice-room-header [data-action=future-bi]"
+        },
+        {
+          "op": "assert",
+          "name": "未接入入口不创建另一次人物连接",
+          "expect": {
+            "active": true,
+            "frames": 1,
+            "avatarSigns": 1
+          }
+        },
+        {
+          "op": "click",
+          "selector": "[role=dialog] [data-action=close-overlay]"
+        },
+        {
+          "op": "audio",
+          "file": "@fixtures/corners/bi-reopen.wav"
+        },
+        {
+          "op": "wait_audio"
+        },
+        {
+          "op": "wait",
+          "expect": {
+            "error": {
+              "regex": "BI看板尚未接入"
+            },
+            "active": true,
+            "busy": false
+          },
+          "timeout": 90
+        },
+        {
+          "op": "assert",
+          "name": "不可用命令不伪造已打开，也不发普通问答",
+          "requestsDelta": 0,
+          "expect": {
+            "active": true,
+            "bi": false
+          }
+        },
+        {
+          "op": "click",
+          "selector": "[data-action=end-voice]"
+        },
+        {
+          "op": "assert",
+          "name": "退出释放语音",
+          "expect": {
+            "active": false,
+            "level": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "NEXT-N05",
+      "name": "自身播报回送、静音、恢复、挂断时迟到输入与重连",
+      "group": "without_voiceprint",
+      "max_seconds": 420,
+      "max_screenshots": 220,
+      "steps": [
+        {
+          "op": "click",
+          "selector": ".home-voice-entry"
+        },
+        {
+          "op": "wait",
+          "timeout": 110,
+          "expect": {
+            "active": true,
+            "ready": true,
+            "busy": false
+          }
+        },
+        {
+          "op": "audio",
+          "file": "@fixtures/corners/question.wav",
+          "role": "主讲 A"
+        },
+        {
+          "op": "wait",
+          "timeout": 110,
+          "expect": {
+            "counts.renderStarted": {
+              "gte": 1
+            }
+          }
+        },
+        {
+          "op": "mark",
+          "name": "echo"
+        },
+        {
+          "op": "feedback",
+          "enabled": true
+        },
+        {
+          "op": "sleep",
+          "seconds": 5
+        },
+        {
+          "op": "feedback",
+          "enabled": false
+        },
+        {
+          "op": "assert",
+          "name": "自身声音回送不生成第二个问题",
+          "since": "echo",
+          "requestsDelta": 0,
+          "soft": true,
+          "expect": {}
+        },
+        {
+          "op": "click",
+          "selector": "[data-action=voice-interrupt]"
+        },
+        {
+          "op": "wait",
+          "timeout": 110,
+          "expect": {
+            "busy": false
+          }
+        },
+        {
+          "op": "click",
+          "selector": "[data-action=voice-mute]"
+        },
+        {
+          "op": "mark",
+          "name": "muted"
+        },
+        {
+          "op": "audio",
+          "file": "@fixtures/corners/question-b.wav",
+          "role": "观众 B"
+        },
+        {
+          "op": "sleep",
+          "seconds": 5
+        },
+        {
+          "op": "assert",
+          "name": "静音时无请求且语音条为零",
+          "since": "muted",
+          "requestsDelta": 0,
+          "expect": {
+            "muted": true,
+            "level": 0
+          }
+        },
+        {
+          "op": "click",
+          "selector": "[data-action=voice-mute]"
+        },
+        {
+          "op": "wait",
+          "timeout": 110,
+          "expect": {
+            "ready": true,
+            "muted": false,
+            "busy": false
+          }
+        },
+        {
+          "op": "audio",
+          "file": "@fixtures/rehearsal/third-question.wav",
+          "role": "观众 C"
+        },
+        {
+          "op": "wait",
+          "timeout": 110,
+          "expect": {
+            "turns": {
+              "gte": 2
+            },
+            "busy": false
+          }
+        },
+        {
+          "op": "mark",
+          "name": "ending"
+        },
+        {
+          "op": "audio",
+          "file": "@fixtures/rehearsal/host-part-1.wav",
+          "role": "主讲 A"
+        },
+        {
+          "op": "sleep",
+          "seconds": 0.2
+        },
+        {
+          "op": "click",
+          "selector": "[data-action=end-voice]"
+        },
+        {
+          "op": "audio",
+          "file": "@fixtures/rehearsal/host-part-2.wav",
+          "role": "主讲 A"
+        },
+        {
+          "op": "sleep",
+          "seconds": 4
+        },
+        {
+          "op": "assert",
+          "name": "挂断后的尾音不能发送新问题",
+          "since": "ending",
+          "requestsDelta": 0,
+          "expect": {
+            "active": false,
+            "level": 0
+          }
+        },
+        {
+          "op": "click",
+          "selector": "nav[aria-label=\"主导航\"] [data-action=voice]"
+        },
+        {
+          "op": "wait",
+          "timeout": 110,
+          "expect": {
+            "active": true,
+            "ready": true,
+            "busy": false,
+            "media.state": "connected"
+          }
+        },
+        {
+          "op": "assert",
+          "name": "重连清理临时草稿并保留同一聊天历史",
+          "expect": {
+            "draft": "",
+            "submitted": "",
+            "answer": "",
+            "active": true,
+            "ready": true,
+            "canonicalTurns": {
+              "gte": 2
+            }
+          }
+        },
+        {
+          "op": "wait_audio"
+        },
+        {
+          "op": "click",
+          "selector": "[data-action=end-voice]"
+        },
+        {
+          "op": "assert",
+          "name": "该场景结束释放输入和人物",
+          "expect": {
+            "active": false,
+            "level": 0
+          }
+        }
+      ],
+      "expect_audio_output": true
+    },
+    {
+      "id": "NEXT-Q01",
+      "name": "历史与引用操作不中断人物且使用同一问答会话",
+      "max_seconds": 220,
+      "expect_audio_output": true,
+      "steps": [
+        {
+          "op": "click",
+          "selector": ".home-voice-entry"
+        },
+        {
+          "op": "wait",
+          "expect": {
+            "active": true,
+            "ready": true
+          },
+          "timeout": 90
+        },
+        {
+          "op": "audio",
+          "file": "@fixtures/corners/question.wav"
+        },
+        {
+          "op": "wait_audio"
+        },
+        {
+          "op": "wait",
+          "expect": {
+            "sourcesCount": {
+              "gte": 1
+            },
+            "media.state": "connected"
+          },
+          "timeout": 100
+        },
+        {
+          "op": "click",
+          "selector": ".voice-mini-chat .source-chip >> nth=0"
+        },
+        {
+          "op": "assert",
+          "name": "引用阅读不销毁人物或重建连接",
+          "expect": {
+            "frames": 1,
+            "avatarSigns": 1,
+            "avatarLoads": 1,
+            "active": true
+          }
+        },
+        {
+          "op": "click",
+          "selector": "[role=dialog] [data-action=close-overlay]"
+        },
+        {
+          "op": "click",
+          "selector": ".voice-room-header [data-action=voice-history]"
+        },
+        {
+          "op": "assert",
+          "name": "历史阅读仍保留同一媒体连接",
+          "expect": {
+            "frames": 1,
+            "avatarSigns": 1,
+            "avatarLoads": 1,
+            "active": true
+          }
+        },
+        {
+          "op": "click",
+          "selector": "[role=dialog] [data-action=close-overlay]"
+        },
+        {
+          "op": "wait",
+          "expect": {
+            "busy": false,
+            "counts.renderFinished": {
+              "gte": 1
+            }
+          },
+          "timeout": 110
+        },
+        {
+          "op": "assert",
+          "name": "完整回答已播报且只有一次真实问答",
+          "requestsDelta": 1,
+          "expect": {
+            "frames": 1,
+            "avatarLoads": 1,
+            "canonicalTurns": 1
+          }
+        },
+        {
+          "op": "click",
+          "selector": "[data-action=end-voice]"
+        },
+        {
+          "op": "assert",
+          "name": "返回文字页后释放输入",
+          "expect": {
+            "active": false,
+            "level": 0
+          }
+        }
+      ],
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      }
+    }
+  ]
+}

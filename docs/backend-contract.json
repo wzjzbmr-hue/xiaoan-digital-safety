@@ -1,7 +1,7 @@
 {
-  "version": "S1-actual-1",
+  "version": "S1-S2-actual-2",
   "kind": "actual_implementation_projection",
-  "stage": "S1",
+  "stage": "S1+S2候选",
   "verification": {
     "generator": "schema/constants/snapshot consistency only",
     "tests": "linked, not executed by this generator",
@@ -12,12 +12,17 @@
   },
   "sourceSnapshot": {
     "algorithm": "sha256",
-    "digest": "b1527a67ee2830af2a302c247bda18270b12eb7b08d5a9fa18976d7046526ae4",
+    "digest": "2ad56338ef5209f5b1e0aecad01af69e63950bc5b78371945132c11cb58483dd",
     "files": [
       {
         "path": "app/answer-format.mjs",
         "bytes": 530,
         "sha256": "3929d8863c542865507482afb843034207a8f9a667be54128d7e3d6823c6b5e9"
+      },
+      {
+        "path": "app/answer-speech.mjs",
+        "bytes": 213,
+        "sha256": "0dd62ac345162cd11d829dd1e0be0e6538430cc146db6629d3a8af5c21fc1719"
       },
       {
         "path": "app/app.css",
@@ -26,8 +31,13 @@
       },
       {
         "path": "app/app.mjs",
-        "bytes": 46973,
-        "sha256": "9771f3ae54969406989a305c60d4ed987bf3d12c7c5fa662ec6906788eef090f"
+        "bytes": 51522,
+        "sha256": "155b1d2b2461c38650a245a588a7cee9a65265317eaa605a1113ef11557df4e9"
+      },
+      {
+        "path": "app/avatar-adapter.mjs",
+        "bytes": 438,
+        "sha256": "8f388be4db8649a67238f5823f5e751e1cc9622de328c9b0bc22d60a0b679a4b"
       },
       {
         "path": "app/image-overlay.mjs",
@@ -41,13 +51,33 @@
       },
       {
         "path": "app/index.html",
-        "bytes": 645,
-        "sha256": "790ccb20b697808636e396236ebeac13dee73e767aad04f668b91b216ead5225"
+        "bytes": 690,
+        "sha256": "ff0d04f8a1f11733ce43679e692d25d93a140fcab058031278bd5104202fa300"
+      },
+      {
+        "path": "app/pending-avatar.mjs",
+        "bytes": 2644,
+        "sha256": "b520e470e949a576c72a0fb043146883dc80c8c1af6501bc764eed95942e10b8"
       },
       {
         "path": "app/source-reader.mjs",
         "bytes": 6525,
         "sha256": "71e1520d6a24db98cd7c18f3de57de2bfac856c36ae7cde3a5248f21d698304f"
+      },
+      {
+        "path": "app/voice-controller.mjs",
+        "bytes": 4377,
+        "sha256": "5b85be2ce6672edec84a46a2ae9ed19de8a4d105e47b88a1bd4f016b43de6fff"
+      },
+      {
+        "path": "app/voice-view.mjs",
+        "bytes": 6999,
+        "sha256": "55d5da96211c1bc617c061fc1171b930e4433d35c295b8b545828f5e698fe01b"
+      },
+      {
+        "path": "app/voice.css",
+        "bytes": 29386,
+        "sha256": "f8d44771456643676aadace2c21cf631fca8756d050cdd2694ac542c39244e8e"
       },
       {
         "path": "assets/cases/site-worker.png",
@@ -68,6 +98,11 @@
         "path": "src/server/answer-stream.mjs",
         "bytes": 6201,
         "sha256": "20e7d16a52aa89e2db61447f82df2b36f327f37e6a4bf2717e09f3dcd62e7a6d"
+      },
+      {
+        "path": "src/server/avatar-provider.mjs",
+        "bytes": 1087,
+        "sha256": "f651c88280784307d9f92ac5c499b09fea2a9ad488497b224dd45464b3dc4a2e"
       },
       {
         "path": "src/server/contracts.mjs",
@@ -91,8 +126,8 @@
       },
       {
         "path": "src/server/http.mjs",
-        "bytes": 13404,
-        "sha256": "ed99b33fe9b14f8a021e31cd466d3d759f1f8fcb1f2ba1323e43f262b0c4f82d"
+        "bytes": 16069,
+        "sha256": "e83abb21dfc40cfef370e9b026f91ff8e6489490622ded2a81919369114dee5e"
       },
       {
         "path": "src/server/image-analysis.mjs",
@@ -115,6 +150,11 @@
         "sha256": "62bb302772adf03b3d7c2069b74cc314966f22154d06479d8dd6e6227e74cf26"
       },
       {
+        "path": "src/server/voice-gateway.mjs",
+        "bytes": 5529,
+        "sha256": "ae0fb5ea8786eec95afa5c0d0a58afdaa3506a61a1f7aa1fcbe0382e9375b036"
+      },
+      {
         "path": "src/shared/demo-cases.mjs",
         "bytes": 1156,
         "sha256": "3db0907c8806c54e2c4572a6b44839e09a185d196664784117fd34a9162c2203"
@@ -130,9 +170,49 @@
         "sha256": "2080f38cdf4a044d2ebb314840f007ffe3d7bc85e227bdc2c75de6f5412ee1bc"
       },
       {
+        "path": "src/voice-kit/adapters/baidu-avatar.js",
+        "bytes": 12509,
+        "sha256": "dc91a68a9a85fa161876b324b602da8d95a4d447f9adae8d5d2820c4fbdf761d"
+      },
+      {
+        "path": "src/voice-kit/adapters/websocket-asr.js",
+        "bytes": 5848,
+        "sha256": "da4374574adba20d2c75ce51f60647a4d688d657ff009cb79a2a1d675372f323"
+      },
+      {
+        "path": "src/voice-kit/mic-capability.js",
+        "bytes": 3389,
+        "sha256": "2367578466dc96f2d01afc48775fd47a117b20e039260b4249d7b854bd896ead"
+      },
+      {
+        "path": "src/voice-kit/session.js",
+        "bytes": 10045,
+        "sha256": "69f5cde28ba40d12bf0800e46ac027fb14456e574f963abf9175d7d07a45c860"
+      },
+      {
+        "path": "src/voice-kit/speech-policy.js",
+        "bytes": 4286,
+        "sha256": "b07e8fbb3d8d0a9877c5aba065d5113af87b135ab8a4157a5d9630c86518edd8"
+      },
+      {
+        "path": "src/voice-kit/speech-stream.js",
+        "bytes": 1183,
+        "sha256": "69a6cf24118c80e9ed4bb0f5401e1615975100188e7add6760c2ca4ca8f52d95"
+      },
+      {
+        "path": "src/voice-kit/voice-call.js",
+        "bytes": 19052,
+        "sha256": "858f1532e140f960b7d1c1672dfcf4b163bc0309107205d394683cd20188228d"
+      },
+      {
         "path": "tools/backend-models.mjs",
-        "bytes": 35404,
-        "sha256": "447ba2b4417e9ba8375f0d282956263ec5fa22b9b3a4db5585883d32bb67035b"
+        "bytes": 37192,
+        "sha256": "fcf2cb15677b6cfafd96200004d6d1d13e68a4cbf5a8462d1253d8384e4287b2"
+      },
+      {
+        "path": "tools/voice-models.mjs",
+        "bytes": 7923,
+        "sha256": "f880c0ebdce8ad2aaef310c95202de65bcc9d6d9207728cc8f275471aa52ae0a"
       }
     ]
   },
@@ -204,18 +284,62 @@
     {
       "file": "src/server/diagnostics.mjs",
       "responsibility": "受限私有诊断文本日志，失败旁路"
+    },
+    {
+      "file": "app/voice-view.mjs",
+      "responsibility": "批准S0布局的实际DOM与独立局部更新；保持人物iframe、常驻丰富聊天和实时输入条"
+    },
+    {
+      "file": "app/voice-controller.mjs",
+      "responsibility": "同一conversation接入编排、取消/重播、ASR日志与许可释放"
+    },
+    {
+      "file": "app/avatar-adapter.mjs",
+      "responsibility": "人物供应商的单一装配位置；页面不直接依赖百度协议"
+    },
+    {
+      "file": "app/answer-speech.mjs",
+      "responsibility": "仅移除应用来源页脚与末尾布局空白，保留完整文字回答"
+    },
+    {
+      "file": "app/pending-avatar.mjs",
+      "responsibility": "并行连接人物；等待真实就绪才交付；取消隔离迟到签名"
+    },
+    {
+      "file": "src/voice-kit/session.js",
+      "responsibility": "输入/本轮生成/媒体的协调；原生完成与回答完成分别确认"
+    },
+    {
+      "file": "src/voice-kit/voice-call.js",
+      "responsibility": "输入保护、短停顿合并、关键词插话、静音/挂断与资源生命周期"
+    },
+    {
+      "file": "src/voice-kit/adapters/websocket-asr.js",
+      "responsibility": "PCM16k单声道与partial/result协议、音频设备和WS清理"
+    },
+    {
+      "file": "src/voice-kit/adapters/baidu-avatar.js",
+      "responsibility": "唯一音视频输出、原生requestId关联、打断与销毁"
+    },
+    {
+      "file": "src/server/voice-gateway.mjs",
+      "responsibility": "内存语音许可、owner/Origin校验、无声纹WS中继和受限旁路日志"
+    },
+    {
+      "file": "src/server/avatar-provider.mjs",
+      "responsibility": "服务端读取私有参数、构造百度受限URL；frameOrigins声明"
     }
   ],
   "references": {
     "http": {
       "path": "src/server/http.mjs",
       "symbol": "createApplication",
-      "line": 56
+      "line": 71
     },
     "owner": {
       "path": "src/server/http.mjs",
       "symbol": "owner cookie boundary",
-      "line": 97
+      "line": 113
     },
     "service": {
       "path": "src/server/conversation-service.mjs",
@@ -260,7 +384,7 @@
     "recovery": {
       "path": "app/app.mjs",
       "symbol": "recover",
-      "line": 639
+      "line": 661
     }
   },
   "routes": [
@@ -273,7 +397,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 56
+        "line": 71
       }
     },
     {
@@ -285,7 +409,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 56
+        "line": 71
       }
     },
     {
@@ -297,7 +421,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 56
+        "line": 71
       }
     },
     {
@@ -309,7 +433,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 56
+        "line": 71
       }
     },
     {
@@ -321,7 +445,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 56
+        "line": 71
       }
     },
     {
@@ -333,7 +457,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 56
+        "line": 71
       }
     },
     {
@@ -345,7 +469,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 56
+        "line": 71
       }
     },
     {
@@ -357,7 +481,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 56
+        "line": 71
       }
     },
     {
@@ -369,7 +493,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 56
+        "line": 71
       }
     },
     {
@@ -381,7 +505,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 56
+        "line": 71
       }
     },
     {
@@ -393,7 +517,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 56
+        "line": 71
       }
     },
     {
@@ -405,7 +529,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 56
+        "line": 71
       }
     },
     {
@@ -417,7 +541,67 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 56
+        "line": 71
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/voice/session",
+      "request": "{conversationId}",
+      "response": "{sessionId,asrPath,avatarAvailable}",
+      "permission": "同一owner现存会话；新许可撤销旧媒体；不新建业务会话；未配置503/容量429",
+      "source": {
+        "path": "src/server/http.mjs",
+        "symbol": "createApplication",
+        "line": 71
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/voice/session/:id/avatar",
+      "request": "{}",
+      "response": "{url}",
+      "permission": "owner+活动媒体许可；人物适配未装配503；迟到签名丢弃",
+      "source": {
+        "path": "src/server/http.mjs",
+        "symbol": "createApplication",
+        "line": 71
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/voice/session/:id",
+      "request": "无",
+      "response": "{ok:true}",
+      "permission": "owner；撤销许可并关闭ASR套接字；浏览器另行销毁iframe",
+      "source": {
+        "path": "src/server/http.mjs",
+        "symbol": "createApplication",
+        "line": 71
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/voice/events",
+      "request": "{sessionId,events:[{kind,type?,text?,phase?,runId?,messageId?,decision?}]}",
+      "response": "{accepted}",
+      "permission": "owner；最多20事件；白名单字段；记录失败不阻塞业务；不代表无损保存",
+      "source": {
+        "path": "src/server/http.mjs",
+        "symbol": "createApplication",
+        "line": 71
+      }
+    },
+    {
+      "method": "WS",
+      "path": "/api/voice/asr?sessionId=...",
+      "request": "PCM16LE/16kHz/mono",
+      "response": "ready/partial/result/error(JSON)",
+      "permission": "现有owner cookie+活动许可+匹配本机Host/Origin；拒绝额外query；每许可1连接/全局2连接",
+      "source": {
+        "path": "src/server/http.mjs",
+        "symbol": "createApplication",
+        "line": 71
       }
     }
   ],
@@ -1068,6 +1252,44 @@
       }
     ]
   },
+  "voiceDictionary": [
+    {
+      "field": "mediaSession {sessionId,owner,conversationId,createdAt,active,sockets}",
+      "meaning": "进程内Map；660秒过期在访问时清理；一个owner一个许可；与SQLite会话多次进入关联；重启丢弃，不恢复通话"
+    },
+    {
+      "field": "voice snapshot {phase,active,ready,busy,muted,media,audioBlocked,draft,submitted,answer,history,counts}",
+      "meaning": "浏览器内存；页面状态投影；不把input-muted当作output-muted，不把文字完成当作媒体完成"
+    },
+    {
+      "field": "draft / revision",
+      "meaning": "最新ASR修订全文/客户端诊断序号；同句partial替换而非重复追加；断句合并由输入策略处理；只在实际提交时进入原turn链路"
+    },
+    {
+      "field": "ASR ready / partial / result / error",
+      "meaning": "WebSocket适配协议；PCM只发送实时识别服务，不入产品日志；ready前不伪称可识别"
+    },
+    {
+      "field": "job {generation,controller,item,requestId}",
+      "meaning": "当前输入代际/AbortSignal与媒体原生requestID；插话/挂断先失效，再清理，迟到响应不接管新轮"
+    },
+    {
+      "field": "turn item {id,question,answer,status,speech,sources,error?}",
+      "meaning": "语音会话瞬态最近20轮；status=streaming/done/error/interrupted；speech=pending/speaking/finished/error/not-started/interrupted；权威历史仍为SQLite原会话消息"
+    },
+    {
+      "field": "counts {submitted,renderStarted,renderFinished}",
+      "meaning": "媒体命令提交次数/匹配的原生开始/完成次数；submitted可一轮多次，不能当问答轮数或播报完成"
+    },
+    {
+      "field": "voice log {owner,conversationId,mediaSessionId,eventType?,text?,phase?,runId?,messageId?,decision?}",
+      "meaning": "复用私有日志30天/100MB；客户端队列上限100条，每批20，text最多8000字符；无原音；当前失败不重试并有缺口"
+    },
+    {
+      "field": "ASR_SERVICE_URL / BAIDU_PARAMS_FILE / frameOrigins",
+      "meaning": "部署私有配置/适配器声明；前者ws/wss不得带凭据和query，后者非公开文件；CSP只允许声明的固定HTTPS origin；不承诺换URL即兼容第二厂商"
+    }
+  ],
   "models": {
     "S1-C01": {
       "title": "实际组件依赖（逻辑职责）",
@@ -1093,6 +1315,31 @@
       "title": "同轮可选标注状态与用户反馈",
       "kind": "stateDiagram-v2",
       "source": "stateDiagram-v2\n  [*] --> disabled: 未启用或未装配\n  [*] --> reviewing: 有图且已装配\n  reviewing --> located: 有有效坐标且run仍有效\n  reviewing --> no_regions: 复核成功但无可靠位置\n  reviewing --> unavailable: 协议故障或40秒超时\n  reviewing --> discarded: 取消或旧run失效\n  located --> [*]: 当前answer_done带图 持久化快照\n  no_regions --> [*]: 保留文字与原图 说明未定位\n  unavailable --> [*]: 保留原观察和文字 说明未定位\n  disabled --> [*]: 保持原问答\n  discarded --> [*]: 不保存标注 不补发旧答案"
+    },
+    "S2-C01": {
+      "title": "实际语音组件与替换边界",
+      "kind": "flowchart",
+      "source": "flowchart LR\n UI[\"批准的全屏UI与常驻聊天\"] --> CTL[\"页面控制器\"]\n CTL --> CORE[\"独立交互与输入策略\"]\n CTL --> CHAT[\"原会话 当前POST流\"]\n CORE --> ASR[\"WebSocketRecognition\"]\n CORE --> AV[\"PendingAvatar与BaiduSession\"]\n CTL --> GW[\"owner媒体许可与WS网关\"]\n ASR --> GW\n GW --> CLOUD[\"独立ASR服务8792\"]\n AV --> VENDOR[\"百度音视频 唯一声音\"]"
+    },
+    "S2-Q01": {
+      "title": "点击即进入语音与真实回答交付",
+      "kind": "sequenceDiagram",
+      "source": "sequenceDiagram\n participant UI as 已批准全屏UI\n participant C as 控制器/交互核心\n participant G as 同源媒体网关\n participant A as ASR适配器\n participant Q as 原会话POST流\n participant V as 人物适配器\n UI->>C: 一次点击进入，沿用conversationId\n C->>G: 创建owner媒体许可\n par 输入独立启动\n C->>A: 请求麦克风/连接WS\n A-->>UI: ready与连续修订partial\n and 人物并行准备\n C->>G: 签名请求\n G-->>V: 必要受限URL\n V-->>UI: 实际connected或独立失败\n end\n A->>C: final/短停顿合并/守卫后提交\n C->>Q: 同conversationId，当前turn，signal\n Q-->>UI: 流式消息/引用/建议\n Q-->>C: 累积正文（保留原文）\n C->>V: 文本分块；唯一音视频\n Q-->>C: 真实回答完成\n C->>V: finish文本流\n V-->>C: 匹配requestId的FINISHED\n C-->>UI: 可继续输入；历史仍在原会话\n Note over UI,V: 引用/历史局部更新，不重建人物；人物失败不封锁ASR与文字\n Note over C,Q: 插话/挂断先撤销当前代际并abort原turn；迟到不得补播"
+    },
+    "S2-S01": {
+      "title": "通话生命周期投影（输入与媒体并行）",
+      "kind": "stateDiagram-v2",
+      "source": "stateDiagram-v2\n [*] --> idle\n idle --> preparing: 用户点击语音入口\n preparing --> active: ASR实际ready\n preparing --> ended: 权限拒绝/输入启动失败\n active --> ended: 挂断/离页/超时/输入不可恢复\n ended --> preparing: 用户明确重新连接\n note right of active\n 人物可connecting/connected/error\n 输入可静音或暂挂\n 回答/播报另有状态\n end note"
+    },
+    "S2-S02": {
+      "title": "识别输入与句子提交投影",
+      "kind": "stateDiagram-v2",
+      "source": "stateDiagram-v2\n [*] --> listening: ASR实际ready\n listening --> revising: partial替换本句全文\n revising --> revising: 新revision修订\n revising --> pending: result最终片段\n pending --> revising: 短停顿又说话/条件句未完\n pending --> submitted: 静默到期且完整/非回声/非附和\n submitted --> listening: 本轮处理结束或打断\n listening --> protected: 静音/显式输入暂停\n revising --> protected: 静音清待提交输入\n protected --> listening: 解除且设备可用\n submitted --> revising: 明确插话后新问题\n note right of pending\n 语气词、回声与未完条件句\n 由speech-policy守卫决定\n end note"
+    },
+    "S2-S03": {
+      "title": "播报完成独立于文字完成",
+      "kind": "stateDiagram-v2",
+      "source": "stateDiagram-v2\n [*] --> buffering\n buffering --> rendering: 有可播正文且媒体就绪\n rendering --> waiting: 主回答完成并finish流\n waiting --> finished: 匹配原生FINISHED\n rendering --> error: 真正改写已发送正文/媒体异常\n waiting --> error: 原生失败/超时\n rendering --> interrupted: 插话/挂断撤销代际\n waiting --> interrupted: 插话/挂断撤销代际\n error --> buffering: 用户重播已保存真实答案\n note right of error\n 有效文字继续保留\n 命令发出不等于有声音\n 物理输出须另验\n end note"
     },
     "S1-E01": {
       "title": "实际四表ER（只画DDL外键）",
@@ -1300,6 +1547,51 @@
       "testFiles": [],
       "stage": "S1",
       "meaning": "相关范围映射，非整项已通过；T22完整运维与其他阶段变体仍另行验收"
+    },
+    {
+      "requirements": [
+        "R07",
+        "R08",
+        "R09",
+        "R12",
+        "R15",
+        "R16"
+      ],
+      "stage": "S2候选",
+      "tests": [
+        "T13",
+        "T14",
+        "T15",
+        "T16",
+        "T22",
+        "T23"
+      ],
+      "acceptance": [
+        "A07",
+        "A08",
+        "A11"
+      ],
+      "code": [
+        "app/voice-view.mjs",
+        "app/voice-controller.mjs",
+        "app/avatar-adapter.mjs",
+        "app/answer-speech.mjs",
+        "app/pending-avatar.mjs",
+        "src/voice-kit/session.js",
+        "src/voice-kit/voice-call.js",
+        "src/voice-kit/adapters/websocket-asr.js",
+        "src/voice-kit/adapters/baidu-avatar.js",
+        "src/server/voice-gateway.mjs",
+        "src/server/avatar-provider.mjs"
+      ],
+      "testFiles": [
+        "tests/voice-gateway.test.mjs",
+        "tests/voice-interaction.test.mjs",
+        "tests/voice-media-failure.test.mjs",
+        "tests/pending-avatar.test.mjs",
+        "tests/voice-http.test.mjs"
+      ],
+      "meaning": "部分实际与替身场景；完整阶段和用户验收未通过"
     }
   ],
   "boundaries": {
@@ -1313,9 +1605,7 @@
     "suggestions": "exactly three valid distinct strings or independent failed state; malformed/oversized metadata does not fail valid text",
     "knowledge": "local uploads/retrieval/model provenance; searchedWeb=false",
     "unconnected": [
-      "ASR",
-      "avatar",
-      "TTS",
+      "independent TTS",
       "BI",
       "web search",
       "voiceprint"

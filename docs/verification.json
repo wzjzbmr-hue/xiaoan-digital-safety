@@ -120,7 +120,7 @@
     "tests/voice-state.test.mjs": "9e9a8dc89fa3b8f241fad0afe6f1eb1a16072257fd72710e933c04941452ebfa",
     "tests/voice_browser_qa.py": "3a825b9c4ac7589d10be03c3517dfdc3d40723654a7be28e314bef5b6e83546b",
     "tests/workspace.test.mjs": "f1b129c3a9132dda9831c542c9e155895fcc0e80247726445c6be5af1ca3ccd0",
-    "tools/check-source.mjs": "ab0163b0fa2363aff3791470ea9b0ec82234a4ebb054f50f5e0a81a637cfb040",
+    "tools/check-source.mjs": "8927a5a2cf4a853ae2070d314abc937565f815777cc5f32bc86ca37f172d49b0",
     "tools/model-docs.mjs": "3ba339526d3427c3878c97fc35bca31a120c39ca10d4bd7f25df0588340c0abe",
     "tools/preview.mjs": "3f1c3cfc42f0bef310d990b79f9305fb37b6a2f763f7244c9ff9d9c615fd0344",
     "tools/state-review.mjs": "92f99d3bcf885f38111e0b5b38bf5d3f91a8bff14b5fdb66be4d3ce5f9a9ffbf"
@@ -130,5 +130,16 @@
     "uiCommit": "5a160d2",
     "scope": "User approved the current UI preview and requested Git save; not acceptance of every interaction scenario or real external service behavior.",
     "userStatement": "好的 这一版我认为是不错的 git保存一下"
+  },
+  "infrastructureMaintenance": {
+    "date": "2026-11-24",
+    "historicalRecord": "docs/evaluation/ui-verification-before-voice.json",
+    "file": "tools/check-source.mjs",
+    "previousSHA256": "ab0163b0fa2363aff3791470ea9b0ec82234a4ebb054f50f5e0a81a637cfb040",
+    "change": "Syntax/import-boundary checks now include .js voice-kit files as well as .mjs",
+    "uiFilesChanged": false,
+    "evidence": "git diff --quiet 5d85b43 -- design src/ui passed; all original UI snapshot hashes remain unchanged; current 192 Node tests passed separately",
+    "browserTestsRerun": false,
+    "limit": "This is ancillary checker maintenance, not renewed historical S0 browser acceptance or final real voice acceptance."
   }
 }

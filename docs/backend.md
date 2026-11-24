@@ -1,8 +1,8 @@
-# S1｜实际后端、数据与交互模型
+# S1＋S2候选｜实际后端、数据与交互模型
 
-由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：b1527a67ee2830af2a302c247bda18270b12eb7b08d5a9fa18976d7046526ae4。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
+由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：2ad56338ef5209f5b1e0aecad01af69e63950bc5b78371945132c11cb58483dd。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
 
-当前是同一Node进程中的模块化实现，SQLite本地持久化。没有独立问答任务队列、轮询ready、确认交付或确认播报流程。S2语音/数字人、S3真实BI、完整S4通用图片及网络搜索均未接；指定PNG案例已接真实视觉端口，属限定增量；首版没有声纹控件或运行依赖。此文件不宣称完整S1或真实供应商效果通过。
+当前是同一Node进程中的模块化实现，SQLite本地持久化。没有独立问答任务队列、轮询ready、确认交付或确认播报流程。S2实时识别/百度数字人已在隔离候选接入；S3真实BI、完整S4通用图片及网络搜索未接；指定PNG案例已接真实视觉端口，属限定增量；首版没有声纹控件或运行依赖。此文件不宣称完整S1或真实供应商效果通过。
 
 ## 实际组件与当前轮流程
 
@@ -25,6 +25,17 @@
 | src/server/providers.mjs | 文本/视觉流与知识库检索适配、取消/超时和上游协议边界 |
 | src/server/store.mjs | SQLite事务、owner归属、Manifest、幂等、生成终态与重启恢复 |
 | src/server/diagnostics.mjs | 受限私有诊断文本日志，失败旁路 |
+| app/voice-view.mjs | 批准S0布局的实际DOM与独立局部更新；保持人物iframe、常驻丰富聊天和实时输入条 |
+| app/voice-controller.mjs | 同一conversation接入编排、取消/重播、ASR日志与许可释放 |
+| app/avatar-adapter.mjs | 人物供应商的单一装配位置；页面不直接依赖百度协议 |
+| app/answer-speech.mjs | 仅移除应用来源页脚与末尾布局空白，保留完整文字回答 |
+| app/pending-avatar.mjs | 并行连接人物；等待真实就绪才交付；取消隔离迟到签名 |
+| src/voice-kit/session.js | 输入/本轮生成/媒体的协调；原生完成与回答完成分别确认 |
+| src/voice-kit/voice-call.js | 输入保护、短停顿合并、关键词插话、静音/挂断与资源生命周期 |
+| src/voice-kit/adapters/websocket-asr.js | PCM16k单声道与partial/result协议、音频设备和WS清理 |
+| src/voice-kit/adapters/baidu-avatar.js | 唯一音视频输出、原生requestId关联、打断与销毁 |
+| src/server/voice-gateway.mjs | 内存语音许可、owner/Origin校验、无声纹WS中继和受限旁路日志 |
+| src/server/avatar-provider.mjs | 服务端读取私有参数、构造百度受限URL；frameOrigins声明 |
 
 实际组件依赖（逻辑职责）（S1-C01；实现视图，箭头为公开调用依赖）。
 
@@ -108,8 +119,13 @@ sequenceDiagram
 | GET | /api/runs/:id | 无 | {run:{id,conversationId,status,seq,error},messages} | run所属会话owner；不返回Manifest |
 | POST | /api/runs/:id/evidence/verify | {} | {sources} | run所属owner；仅completed；同run并发合并；核验同版本已存原文，不重答 |
 | POST | /api/runs/:id/cancel | 客户端发送{}；服务端不读取正文 | {run} | run所属会话owner；仅running可取消 |
+| POST | /api/voice/session | {conversationId} | {sessionId,asrPath,avatarAvailable} | 同一owner现存会话；新许可撤销旧媒体；不新建业务会话；未配置503/容量429 |
+| POST | /api/voice/session/:id/avatar | {} | {url} | owner+活动媒体许可；人物适配未装配503；迟到签名丢弃 |
+| DELETE | /api/voice/session/:id | 无 | {ok:true} | owner；撤销许可并关闭ASR套接字；浏览器另行销毁iframe |
+| POST | /api/voice/events | {sessionId,events:[{kind,type?,text?,phase?,runId?,messageId?,decision?}]} | {accepted} | owner；最多20事件；白名单字段；记录失败不阻塞业务；不代表无损保存 |
+| WS | /api/voice/asr?sessionId=... | PCM16LE/16kHz/mono | ready/partial/result/error(JSON) | 现有owner cookie+活动许可+匹配本机Host/Origin；拒绝额外query；每许可1连接/全局2连接 |
 
-当前开发服务只接受本机localhost/127.0.0.1及匹配的Origin；静态资源为显式白名单。JSON写入按Content-Type/大小校验，cancel请求不使用正文。预置图片GET不创建owner cookie；其他API的owner来自服务端随机生成、HttpOnly/SameSite=Strict、30天有效的xiaoan_owner cookie，SQLite操作按所属会话校验；跨owner与不存在统一404。它是浏览器持有的隔离凭证，不是登录、账号或企业权限体系；丢失cookie没有账号找回入口。凭据留服务端，公共API不返回Manifest，普通资源列表不含text；已采用引用的片段/相邻/父段可由其owner阅读，小资料可能包含完整原文。证据：[src/server/http.mjs:97](../src/server/http.mjs#L97)。
+当前开发服务只接受本机localhost/127.0.0.1及匹配的Origin；静态资源为显式白名单。JSON写入按Content-Type/大小校验，cancel请求不使用正文。预置图片GET不创建owner cookie；其他API的owner来自服务端随机生成、HttpOnly/SameSite=Strict、30天有效的xiaoan_owner cookie，SQLite操作按所属会话校验；跨owner与不存在统一404。它是浏览器持有的隔离凭证，不是登录、账号或企业权限体系；丢失cookie没有账号找回入口。凭据留服务端，公共API不返回Manifest，普通资源列表不含text；已采用引用的片段/相邻/父段可由其owner阅读，小资料可能包含完整原文。证据：[src/server/http.mjs:113](../src/server/http.mjs#L113)。
 
 流为同一次POST的text/event-stream，事件封套type/runId/seq/payload；连接内seq从1递增，与run持久seq分开。15秒心跳是注释，不伪造进度；EOF本身不构成answer_done。提供器须确认其业务完成（当前文本适配以[DONE]收口），截断按协议失败处理。
 
@@ -215,6 +231,128 @@ stateDiagram-v2
 - 原图/观察用于实际视觉调用；观察检索词进入百炼检索，已有文本端口结合观察、规程和当前会话流式回答。仅图像能见事实不等于法规结论；未见信息不推定设备带电/资质。图片错误不切成无图文字回答，文字任务不依赖视觉配置。
 - 视觉、检索、生成共用一个run/controller；停止先撤销本地run有效性，迟到视觉观察不能继续检索/生成。识图期间notice依次为ANALYZING_IMAGE/RETRIEVING_IMAGE_EVIDENCE/可选LOCATING_IMAGE_RISKS/GENERATING_IMAGE_ANSWER，不设后台任务/ready轮询。刷新恢复原图附件、原run和已完成标注；当前不提供通用图片上传/解绑。
 - Vision配置只在HTTP装配读取VISION_API_URL/VISION_API_KEY/VISION_MODEL/VISION_ENABLE_THINKING；TEXT_ENABLE_THINKING单独控制文本端口；空配置不发送思考参数；当前OpenAI兼容图像消息与JSON观察格式留在providers内部，可替换本地协议兼容服务。UI不读取模型名或密钥。
+
+## S2实际语音契约与独立状态
+
+| 字段/实体 | 含义及生命周期 |
+| --- | --- |
+| mediaSession {sessionId,owner,conversationId,createdAt,active,sockets} | 进程内Map；660秒过期在访问时清理；一个owner一个许可；与SQLite会话多次进入关联；重启丢弃，不恢复通话 |
+| voice snapshot {phase,active,ready,busy,muted,media,audioBlocked,draft,submitted,answer,history,counts} | 浏览器内存；页面状态投影；不把input-muted当作output-muted，不把文字完成当作媒体完成 |
+| draft / revision | 最新ASR修订全文/客户端诊断序号；同句partial替换而非重复追加；断句合并由输入策略处理；只在实际提交时进入原turn链路 |
+| ASR ready / partial / result / error | WebSocket适配协议；PCM只发送实时识别服务，不入产品日志；ready前不伪称可识别 |
+| job {generation,controller,item,requestId} | 当前输入代际/AbortSignal与媒体原生requestID；插话/挂断先失效，再清理，迟到响应不接管新轮 |
+| turn item {id,question,answer,status,speech,sources,error?} | 语音会话瞬态最近20轮；status=streaming/done/error/interrupted；speech=pending/speaking/finished/error/not-started/interrupted；权威历史仍为SQLite原会话消息 |
+| counts {submitted,renderStarted,renderFinished} | 媒体命令提交次数/匹配的原生开始/完成次数；submitted可一轮多次，不能当问答轮数或播报完成 |
+| voice log {owner,conversationId,mediaSessionId,eventType?,text?,phase?,runId?,messageId?,decision?} | 复用私有日志30天/100MB；客户端队列上限100条，每批20，text最多8000字符；无原音；当前失败不重试并有缺口 |
+| ASR_SERVICE_URL / BAIDU_PARAMS_FILE / frameOrigins | 部署私有配置/适配器声明；前者ws/wss不得带凭据和query，后者非公开文件；CSP只允许声明的固定HTTPS origin；不承诺换URL即兼容第二厂商 |
+
+实际语音组件与替换边界（S2-C01）
+
+```mermaid
+flowchart LR
+ UI["批准的全屏UI与常驻聊天"] --> CTL["页面控制器"]
+ CTL --> CORE["独立交互与输入策略"]
+ CTL --> CHAT["原会话 当前POST流"]
+ CORE --> ASR["WebSocketRecognition"]
+ CORE --> AV["PendingAvatar与BaiduSession"]
+ CTL --> GW["owner媒体许可与WS网关"]
+ ASR --> GW
+ GW --> CLOUD["独立ASR服务8792"]
+ AV --> VENDOR["百度音视频 唯一声音"]
+```
+
+点击即进入语音与真实回答交付（S2-Q01）
+
+```mermaid
+sequenceDiagram
+ participant UI as 已批准全屏UI
+ participant C as 控制器/交互核心
+ participant G as 同源媒体网关
+ participant A as ASR适配器
+ participant Q as 原会话POST流
+ participant V as 人物适配器
+ UI->>C: 一次点击进入，沿用conversationId
+ C->>G: 创建owner媒体许可
+ par 输入独立启动
+ C->>A: 请求麦克风/连接WS
+ A-->>UI: ready与连续修订partial
+ and 人物并行准备
+ C->>G: 签名请求
+ G-->>V: 必要受限URL
+ V-->>UI: 实际connected或独立失败
+ end
+ A->>C: final/短停顿合并/守卫后提交
+ C->>Q: 同conversationId，当前turn，signal
+ Q-->>UI: 流式消息/引用/建议
+ Q-->>C: 累积正文（保留原文）
+ C->>V: 文本分块；唯一音视频
+ Q-->>C: 真实回答完成
+ C->>V: finish文本流
+ V-->>C: 匹配requestId的FINISHED
+ C-->>UI: 可继续输入；历史仍在原会话
+ Note over UI,V: 引用/历史局部更新，不重建人物；人物失败不封锁ASR与文字
+ Note over C,Q: 插话/挂断先撤销当前代际并abort原turn；迟到不得补播
+```
+
+通话生命周期投影（输入与媒体并行）（S2-S01）
+
+```mermaid
+stateDiagram-v2
+ [*] --> idle
+ idle --> preparing: 用户点击语音入口
+ preparing --> active: ASR实际ready
+ preparing --> ended: 权限拒绝/输入启动失败
+ active --> ended: 挂断/离页/超时/输入不可恢复
+ ended --> preparing: 用户明确重新连接
+ note right of active
+ 人物可connecting/connected/error
+ 输入可静音或暂挂
+ 回答/播报另有状态
+ end note
+```
+
+识别输入与句子提交投影（S2-S02）
+
+```mermaid
+stateDiagram-v2
+ [*] --> listening: ASR实际ready
+ listening --> revising: partial替换本句全文
+ revising --> revising: 新revision修订
+ revising --> pending: result最终片段
+ pending --> revising: 短停顿又说话/条件句未完
+ pending --> submitted: 静默到期且完整/非回声/非附和
+ submitted --> listening: 本轮处理结束或打断
+ listening --> protected: 静音/显式输入暂停
+ revising --> protected: 静音清待提交输入
+ protected --> listening: 解除且设备可用
+ submitted --> revising: 明确插话后新问题
+ note right of pending
+ 语气词、回声与未完条件句
+ 由speech-policy守卫决定
+ end note
+```
+
+播报完成独立于文字完成（S2-S03）
+
+```mermaid
+stateDiagram-v2
+ [*] --> buffering
+ buffering --> rendering: 有可播正文且媒体就绪
+ rendering --> waiting: 主回答完成并finish流
+ waiting --> finished: 匹配原生FINISHED
+ rendering --> error: 真正改写已发送正文/媒体异常
+ waiting --> error: 原生失败/超时
+ rendering --> interrupted: 插话/挂断撤销代际
+ waiting --> interrupted: 插话/挂断撤销代际
+ error --> buffering: 用户重播已保存真实答案
+ note right of error
+ 有效文字继续保留
+ 命令发出不等于有声音
+ 物理输出须另验
+ end note
+```
+
+语音签名由服务端AvatarProvider返回必要的受限iframe URL；仅在用户进入语音时请求。frameOrigins进入固定HTTPS CSP允许列表，不允许任意第三方或通配符。ASR WS上游不含查询参数，不接声纹服务。ASR先启动，人物签名/连接并行等待；人物失败只影响播报，文字与ASR继续。界面、语音识别、媒体、生成和原生播报是并行状态，phase不是全部状态。详见[语音接入记录](voice-integration.md)。
 
 ## 实际持久ER与字段字典
 
@@ -355,7 +493,7 @@ active_run_id、retry_run_id是应用维护的逻辑引用，当前没有数据�
 | Manifest/run/消息 | 原轮不可变输入与唯一生成终态；来源/建议随原消息保留 | 公共API不返回Manifest；没有断线续流订阅 |
 | 诊断文本日志 | 私有目录；30天/100MB（100000000字节），启动、每小时及写入时清理最旧片段；不存通话原音 | 日志失败旁路；保留期仅指日志，不自动作用于SQLite会话正文 |
 
-诊断记录受理、回答、取消和错误关联；密钥脱敏且HTTP不暴露日志目录。当前尚无真实ASR，不能宣称已记录真实partial/final。日志故障不回滚问答结果。实际文件权限需按部署系统核验，不能仅以创建mode外推全部平台安全。证据：[src/server/diagnostics.mjs:4](../src/server/diagnostics.mjs#L4)。
+诊断记录受理、回答、取消和错误关联；密钥脱敏且HTTP不暴露日志目录。S2客户端上报真实ASR partial/final与状态，关联owner/conversation/mediaSession；音频字节不入产品日志。客户端队列100条、每批20条、失败当前不重试，页面退出和容量溢出可能丢日志，不能宣称全量无损审计。日志故障不回滚问答结果。实际文件权限需按部署系统核验，不能仅以创建mode外推全部平台安全。证据：[src/server/diagnostics.mjs:4](../src/server/diagnostics.mjs#L4)。
 
 ## 追踪、验证与目标差距
 
@@ -371,6 +509,6 @@ active_run_id、retry_run_id是应用维护的逻辑引用，当前没有数据�
 | R04/R09/R11/R16 | S1+S4限定案例 | T07/T21 | A06 | src/server/image-annotation.mjs, src/server/annotation-provider.mjs, src/shared/image-priority.mjs, app/image-result.mjs, tests/image-annotation.test.mjs |
 | R16 | S1 | T01/T22 | A01/A11 | tools/backend-models.mjs |
 
-此工具只执行内存DDL/PRAGMA、契约导入和产物一致性检查，不调用供应商、不读取真实业务资料、不运行完整测试。上述路径表示追踪关联；测试替身、本机集成、真实厂商和用户验收须在status.md/verification.json分别记录版本与源码摘要。S1尚需真实模型/知识库供数、自由问法、引用语义、建议相关性及用户验收；不能把本文件、HTTP200或旧S0预览通过当完整S1通过。S2媒体及计费释放、S3 BI、S4完整视觉/任意图片上传、扫描/PDF、搜索与其他后置能力仍未接。
+此工具只执行内存DDL/PRAGMA、契约导入和产物一致性检查，不调用供应商、不读取真实业务资料、不运行完整测试。上述路径表示追踪关联；测试替身、本机集成、真实厂商和用户验收须在status.md/verification.json分别记录版本与源码摘要。S1尚需真实模型/知识库供数、自由问法、引用语义、建议相关性及用户验收；不能把本文件、HTTP200或旧S0预览通过当完整S1通过。S2计费账单/实体设备与完整联合验收、S3 BI、S4完整视觉/任意图片上传、扫描/PDF、搜索与其他后置能力仍未接。
 
-执行 node tools/backend-models.mjs --write 生成本文和backend-contract.json；--check只比对不改文件。sourceSnapshot自动包含src/server/**、src/shared/**、app/**、指定PNG、本工具及design/styles.css；代码增删/内容变化会使旧产物检查失败。字段/外键/唯一键来自实际SQL，事件/状态/限制来自代码导出；流程和路由语义仍需随代码变更人工复核，不宣称自动证明全部行为正确。
+执行 node tools/backend-models.mjs --write 生成本文和backend-contract.json；--check只比对不改文件。sourceSnapshot自动包含src/server/**、src/shared/**、src/voice-kit/**、app/**、指定PNG、本工具及design/styles.css；代码增删/内容变化会使旧产物检查失败。字段/外键/唯一键来自实际SQL，事件/状态/限制来自代码导出；流程和路由语义仍需随代码变更人工复核，不宣称自动证明全部行为正确。

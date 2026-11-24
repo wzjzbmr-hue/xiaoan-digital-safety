@@ -1,3 +1,5 @@
+import {renderVoiceShell,patchVoiceShell} from './voice-view.mjs';
+import {createVoiceController} from './voice-controller.mjs';
 import {renderEvidence} from './source-reader.mjs';
 import {renderAnswer} from './answer-format.mjs';
 import {renderImageResult} from './image-result.mjs';
@@ -46,6 +48,18 @@ const drafts=new Map(),draftTimers=new Map(),draftChains=new Map();
 const scrollPositions=new Map();
 let composing=false,uploadTarget=null,noticeTimer,returnFocus=null,loadEpoch=0;
 const current=()=>state.conversations.get(state.currentId);
+let voiceController=null,voiceSnapshot={},voiceConversationId=null;
+const voiceActive=()=>state.view==='voice'&&!!voiceController;
+function stopVoice(){voiceController?.stop();voiceController=null;voiceSnapshot={};voiceConversationId=null;}
+function updateVoice(){if(state.view!=='voice')return;const c=current(),last=[...(c?.messages||[])].reverse().find(m=>m.role==='assistant');patchVoiceShell(app,voiceSnapshot,{answer:last?.text||'',turns:c?.messages.filter(m=>m.role==='user').length||0});}
+async function startVoice(){
+ if(voiceActive())return;
+ if(!state.status?.capabilities?.voice){info('语音功能暂不可用','实时识别未配置，可继续文字提问。');return;}
+ const c=await ensureConversation();voiceConversationId=c.id;state.view='voice';state.overlay=null;location.hash='#/voice';render();
+ const controller=createVoiceController({videoHost:app.querySelector('[data-voice-video]'),conversationId:c.id,onChange:s=>{if(voiceController===controller){voiceSnapshot=s;updateVoice();}},answer:async context=>{const result=await startTurn(context.text,{conversationId:c.id,voiceContext:context});if(!result)throw Error('本轮尚未受理，请核对上一轮状态后重试。');return result;},route:async({text})=>{if(/打开.*(?:BI|看板)|进入.*(?:BI|看板)/i.test(text))throw Error('BI看板尚未接入，语音通话保持连接，可以继续提问。');return null;}});
+ voiceController=controller;void controller.start();
+}
+
 const terminal=s=>['completed','cancelled','failed'].includes(s);
 const uid=()=>crypto.randomUUID();
 const json=(method,body)=>( {
@@ -188,6 +202,7 @@ async function ensureConversation() {
 }
 function navigate(view) {
   if(!['home','workspace'].includes(view))return;
+  if(state.view==='voice')stopVoice();
   if(state.currentId)persistDraft(state.currentId);
   state.view=view;
   state.overlay=null;
@@ -268,14 +283,14 @@ function home() {
 <section class="home-introduction">
 <span class="home-eyebrow">电力安全监察 · 数字人语音交互</span>
 <h1>与小安对话，<br>让回答有据可查。</h1>
-<p class="home-description">围绕电力安全规程提问，查看原文依据，也可以从施工现场图片开始识别风险。数字人语音功能正在接入。</p>
+<p class="home-description">围绕电力安全规程提问，查看原文依据，也可以从施工现场图片开始识别风险。${state.status?.capabilities?.voice?'可进入全屏语音交互，边说边修订识别结果。':'数字人语音功能正在接入。'}</p>
 <div class="home-entry-actions">
-<div class="app-voice-entry-group"><button class="home-voice-entry" type="button" data-action="voice">${icons.mic}进入全屏语音交互${icons.arrow}</button><span class="app-voice-development">开发中</span></div>
+<div class="app-voice-entry-group"><button class="home-voice-entry" type="button" data-action="voice">${icons.mic}进入全屏语音交互${icons.arrow}</button>${state.status?.capabilities?.voice?'':'<span class="app-voice-development">开发中</span>'}</div>
 <button class="home-text-entry" type="button" data-action="workspace">${icons.chat}${current()?.messages.length?'继续当前问答':'使用文字问答'}</button>
 </div>
 <div class="home-voice-cost">
 <p>正式数字人服务按使用时长计费，只在主动进入语音后连接，退出即结束。</p>
-<span>本页尚未接入数字人，不申请麦克风，不产生数字人连接费用。</span>
+<span>普通页面不申请麦克风、不连接数字人。点击语音入口后才开始连接。</span>
 </div>
 </section>
 ${starterQuestions()}
@@ -464,6 +479,8 @@ function overlay() {
 <summary>展开所在完整父片段</summary>
 <div class="evidence-text">${renderEvidence(s.parentText,s)}</div>
 </details>`:''}`;
+  }else if(o.type==='voice-history'){
+    title='当前会话完整历史';content='<div class="voice-history-surface" data-voice-history data-message-scroll><div data-messages>'+((current()?.messages||[]).map(renderMessage).join('')||'<p>对话会保留在当前会话。</p>')+'</div></div>';
   }else if(o.type==='annotation') {
     title='本轮风险标注';content=renderImageResult(o.message,{large:true});
   }else if(o.type==='image') {
@@ -498,6 +515,10 @@ function render() {
       top:previousScroll.scrollTop,
       atBottom:previousScroll.scrollHeight-previousScroll.scrollTop-previousScroll.clientHeight<100
     });
+  }
+  if(state.view==='voice'){
+    if(!app.querySelector('[data-voice-surface]'))app.innerHTML=`<div class="app-surface">${renderVoiceShell(current()||{messages:[]},{escapeHtml:e,icons,renderMessage})}</div><div data-voice-overlays></div>`;
+    app.querySelector('.app-surface').inert=!!state.overlay;app.querySelector('[data-voice-overlays]').innerHTML=overlay();syncMessages(state.currentId);updateVoice();if(state.overlay)app.querySelector('[role="dialog"] button')?.focus({preventScroll:true});document.title='语音对话 · 小安工作台';return;
   }
   app.innerHTML=statusBar()+`<div class="app-surface" ${state.overlay?'inert':''}>${state.view==='home'?home():workspace()}</div>${overlay()}`;
   for(const node of app.querySelectorAll('[data-message-id]')) {
@@ -541,9 +562,9 @@ function updateComposer() {
   input.style.height='auto';
   input.style.height=Math.min(input.scrollHeight,160)+'px';
 }
-function syncMessages(id) {
-  if(id!==state.currentId||state.view!=='workspace')return;
-  const c=current(),host=app.querySelector('[data-messages]'),scroller=app.querySelector('[data-message-scroll]');
+function syncMessages(id,surface=app) {
+  if(id!==state.currentId||!['workspace','voice'].includes(state.view))return;
+  const c=current(),host=surface.querySelector('[data-messages]'),scroller=surface===app?app.querySelector('[data-message-scroll]'):surface;
   if(!host)return;
   const follows=scroller.scrollHeight-scroller.scrollTop-scroller.clientHeight<100;
   if(c.messages.length) {
@@ -577,11 +598,11 @@ function syncMessages(id) {
         }
       }
     }
-  }else if(!host.querySelector('.app-empty'))host.innerHTML=empty();
+  }else if(state.view==='voice'){if(!host.querySelector('.voice-mini-chat-empty'))host.innerHTML='<p class="voice-mini-chat-empty">对话会显示在这里。说出问题即可开始，引用和回答保留在当前会话。</p>';}else if(!host.querySelector('.app-empty'))host.innerHTML=empty();
   if(follows)scroller.scrollTo( {
     top:scroller.scrollHeight
   });
-  else app.querySelector('.app-read-notice').hidden=false;
+  else {const readNotice=surface.querySelector('.app-read-notice');if(readNotice)readNotice.hidden=false;}
   const notice=app.querySelector('[data-submission]');
   if(notice) {
     const content=submission(c);
@@ -596,6 +617,7 @@ function syncMessages(id) {
   if(title)title.textContent=c.title||'新会话';
   updateComposer();
   paintActivities();
+  if(surface===app&&state.overlay?.type==='voice-history'){const history=app.querySelector('[data-voice-history]');if(history)syncMessages(id,history);}
 }
 function paintActivities() {
   for(const n of app.querySelectorAll('.conversation-link')) {
@@ -710,7 +732,7 @@ function applyEvent(id,a,event) {
   }else {
     const m=c.messages.find(x=>x.id===a.answerId)||c.messages.find(x=>x.runId===a.runId&&x.role==='assistant');
     if(!m)return;
-    if(event.type==='delta')m.text=String(m.text||'')+String(p.text||'');
+    if(event.type==='delta'){m.text=String(m.text||'')+String(p.text||'');if(!a.voiceContext?.signal.aborted)a.voiceContext?.onUpdate(m.text);}
     if(event.type==='answer_done') {
       a.progressNotice='';
       a.progressCode='';
@@ -720,6 +742,7 @@ function applyEvent(id,a,event) {
       m.status='completed';
       m.suggestionsStatus='pending';
       a.answerDone=true;
+      if(!a.voiceContext?.signal.aborted)a.voiceContext?.onUpdate(m.text);
     }
     if(event.type==='suggestions') {
       m.suggestions=p.suggestions||[];
@@ -747,6 +770,7 @@ function applyEvent(id,a,event) {
     }
   }
   syncMessages(id);
+  if(state.view==='voice')updateVoice();
 }
 async function readEvents(response,id,a) {
   if(!response.body)throw new Error('流式连接不可用');
@@ -782,7 +806,8 @@ async function startTurn(question, {
   attempt=null,
   conversationId=null,
   imageCaseId=null,
-  clearDraft=false
+  clearDraft=false,
+  voiceContext=null
 }= {}) {
   if(!String(question).trim())return;
   if(String(question).length>8000) {
@@ -812,6 +837,9 @@ async function startTurn(question, {
   };
   a.phase='submitting';
   a.recovering=false;
+  a.voiceContext=voiceContext;
+  const voiceAbort=()=>{a.cancelRequested=true;void cancel(id).catch(()=>{});};
+  voiceContext?.signal.throwIfAborted();voiceContext?.signal.addEventListener('abort',voiceAbort,{once:true});
   state.attempts.set(id,a);
   syncMessages(id);
   paintActivities();
@@ -847,7 +875,10 @@ async function startTurn(question, {
       notify(error.message);
       syncMessages(id);
     }else if(!a.done)await recover(id,a);
-  }
+  }finally{voiceContext?.signal.removeEventListener('abort',voiceAbort);}
+  const result=c.messages.find(m=>m.id===a.answerId);
+  if(voiceContext){voiceContext.signal.throwIfAborted();if(result?.status!=='completed')throw Error(result?.error?.userMessage||'本轮结果尚未确认，请核对状态后重试。');}
+  return result?.status==='completed'?{text:result.text,sources:result.sources||[],runId:result.runId,id:result.id}:null;
 }
 async function uploadFiles(files,id) {
   const c=state.conversations.get(id);
@@ -916,7 +947,15 @@ const actions= {
   workspace:()=>navigate('workspace'),
   'new-chat':newConversation,
   'select-chat':n=>selectConversation(n.dataset.id),
-  voice:()=>info('语音功能尚未接入','你现在可以使用文字问答与资料溯源。语音入口暂不可用，不会启动数字人或麦克风，也不产生数字人时长费用。'),
+  voice:startVoice,
+  'end-voice':()=>navigate('workspace'),
+  'voice-mute':()=>voiceController?.mute(),
+  'voice-interrupt':()=>voiceController?.interrupt(),
+  'voice-recover':()=>voiceController?.recover(),
+  'voice-reconnect':()=>{stopVoice();return startVoice();},
+  'voice-reconnect-media':()=>voiceController?.reconnectMedia(),
+  'voice-replay':()=>{const m=[...(current()?.messages||[])].reverse().find(m=>m.role==='assistant'&&m.status==='completed');if(m)return voiceController?.replay(m);},
+  'voice-history':()=>{state.overlay={type:'voice-history'};render();},
   'future-bi':()=>info('BI看板尚未接入','看板暂不可用。你仍可继续文字问答与文档分析，资料和当前问答会保留。'),
   'start-case':n=>runCase(n.dataset.id),
   'image-case':()=>runCase(IMAGE_CASE.id),
@@ -939,7 +978,7 @@ const actions= {
   },
   'remove-resource':n=>removeResource(n.dataset.conversation,n.dataset.id),
   stop:()=>cancel(state.currentId),
-  suggestion:n=>startTurn(n.dataset.question),
+  suggestion:n=>voiceActive()?voiceController.ask(n.dataset.question):startTurn(n.dataset.question),
   retry:n=> {
     const c=current(),m=c.messages.find(x=>x.id===n.dataset.message),u=c.messages.find(x=>x.runId===n.dataset.run&&x.role==='user');
     return startTurn(m?.input?.question||u?.text||'', {
@@ -1068,7 +1107,9 @@ document.addEventListener('keydown',event=> {
   }
 });
 window.addEventListener('hashchange',()=> {
+  if(location.hash==='#/voice'&&voiceActive())return;
   const view=location.hash==='#/workspace'?'workspace':'home';
+  if(state.view==='voice')stopVoice();
   if(view!==state.view) {
     state.view=view;
     state.overlay=null;
@@ -1076,6 +1117,7 @@ window.addEventListener('hashchange',()=> {
     else render();
   }
 });
+window.addEventListener('pagehide',stopVoice);
 document.addEventListener('visibilitychange',()=> {
   if(document.visibilityState==='hidden')for(const id of drafts.keys())persistDraft(id);
 });

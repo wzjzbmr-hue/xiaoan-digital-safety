@@ -1,3 +1,5 @@
+import {createVoiceGateway} from './voice-gateway.mjs';
+import {createBaiduAvatarProvider} from './avatar-provider.mjs';
 import http from 'node:http';
 import {randomBytes, randomUUID} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
@@ -23,6 +25,19 @@ const staticFiles = new Map([
   ['/app/image-result.mjs', ['app/image-result.mjs', 'text/javascript; charset=utf-8']],
   ['/app/image-overlay.mjs', ['app/image-overlay.mjs', 'text/javascript; charset=utf-8']],
   ['/src/shared/image-geometry.mjs', ['src/shared/image-geometry.mjs', 'text/javascript; charset=utf-8']],
+  ['/app/answer-speech.mjs', ['app/answer-speech.mjs', 'text/javascript; charset=utf-8']],
+  ['/app/avatar-adapter.mjs', ['app/avatar-adapter.mjs', 'text/javascript; charset=utf-8']],
+  ['/app/voice-controller.mjs', ['app/voice-controller.mjs', 'text/javascript; charset=utf-8']],
+  ['/app/pending-avatar.mjs', ['app/pending-avatar.mjs', 'text/javascript; charset=utf-8']],
+  ['/app/voice-view.mjs', ['app/voice-view.mjs', 'text/javascript; charset=utf-8']],
+  ['/app/voice.css', ['app/voice.css', 'text/css; charset=utf-8']],
+  ['/app/voice-kit/adapters/baidu-avatar.js', ['src/voice-kit/adapters/baidu-avatar.js', 'text/javascript; charset=utf-8']],
+  ['/app/voice-kit/adapters/websocket-asr.js', ['src/voice-kit/adapters/websocket-asr.js', 'text/javascript; charset=utf-8']],
+  ['/app/voice-kit/mic-capability.js', ['src/voice-kit/mic-capability.js', 'text/javascript; charset=utf-8']],
+  ['/app/voice-kit/session.js', ['src/voice-kit/session.js', 'text/javascript; charset=utf-8']],
+  ['/app/voice-kit/speech-policy.js', ['src/voice-kit/speech-policy.js', 'text/javascript; charset=utf-8']],
+  ['/app/voice-kit/speech-stream.js', ['src/voice-kit/speech-stream.js', 'text/javascript; charset=utf-8']],
+  ['/app/voice-kit/voice-call.js', ['src/voice-kit/voice-call.js', 'text/javascript; charset=utf-8']],
   ['/design/styles.css', ['design/styles.css', 'text/css; charset=utf-8']],
 ]);
 function json(res, status, value) {
@@ -66,11 +81,12 @@ export function createApplication(options = {}) {
   const logCleanup = setInterval(cleanupLogs, 3600000); logCleanup.unref();
   let annotationProvider=options.annotationProvider??null;
   if(options.annotationProvider===undefined&&env.VISUAL_ANNOTATIONS==='true')try{annotationProvider=createQwenAnnotationProvider({url:env.ANNOTATION_API_URL||env.VISION_API_URL||env.TEXT_API_URL||'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',apiKey:env.ANNOTATION_API_KEY||env.VISION_API_KEY||env.DASHSCOPE_API_KEY,model:env.ANNOTATION_MODEL||env.VISION_MODEL});}catch{ /* Optional configuration cannot stop chat. */ }
+  const voice=createVoiceGateway({store,diagnostics,asrURL:env.ASR_SERVICE_URL||'',avatarProvider:options.avatarProvider===undefined?createBaiduAvatarProvider({paramsFile:env.BAIDU_PARAMS_FILE}):options.avatarProvider});
   const service = createConversationService({store, textProvider, retrievalProvider, visionProvider, annotationProvider, diagnostics});
   const server = http.createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src "+(voice.frameOrigins.length?voice.frameOrigins.join(' '):"'none'"));
     res.setHeader('Referrer-Policy', 'no-referrer');
     let streaming = false;
     try {
@@ -98,8 +114,13 @@ export function createApplication(options = {}) {
       const owner = cookie && /^[a-f0-9]{64}$/.test(cookie) ? cookie : randomBytes(32).toString('hex');
       if (owner !== cookie) res.setHeader('Set-Cookie', 'xiaoan_owner=' + owner + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000');
       if (req.method === 'GET' && pathname === '/api/status') {
-        json(res, 200, {stage: 'S1', testMode: options.testMode === true, capabilities: {text: Boolean(textProvider), retrieval: Boolean(retrievalProvider), voice: false, avatar: false, bi: false, vision: Boolean(visionProvider), webSearch: false}, uploads: {extensions: ['.txt', '.md'], maxBytes: LIMITS.uploadBytes}, diagnostics: {healthy: diagnostics.healthy}, storage: 'sqlite'}); return;
+        json(res, 200, {stage: voice.capabilities.voice?'S1+S2-candidate':'S1', testMode: options.testMode === true, capabilities: {text: Boolean(textProvider), retrieval: Boolean(retrievalProvider), voice: voice.capabilities.voice, avatar: voice.capabilities.avatar, bi: false, vision: Boolean(visionProvider), webSearch: false}, uploads: {extensions: ['.txt', '.md'], maxBytes: LIMITS.uploadBytes}, diagnostics: {healthy: diagnostics.healthy}, storage: 'sqlite'}); return;
       }
+      if(pathname==='/api/voice/session'&&req.method==='POST'){const input=await body(req);json(res,201,voice.create(owner,input.conversationId));return;}
+      const mediaRoute=/^\/api\/voice\/session\/([a-f0-9-]+)(\/avatar)?$/.exec(pathname);
+      if(mediaRoute&&req.method==='POST'&&mediaRoute[2]){await body(req);const controller=new AbortController();res.on('close',()=>{if(!res.writableEnded)controller.abort();});json(res,200,await voice.avatar(owner,mediaRoute[1],controller.signal));return;}
+      if(mediaRoute&&req.method==='DELETE'&&!mediaRoute[2]){voice.stop(owner,mediaRoute[1]);json(res,200,{ok:true});return;}
+      if(pathname==='/api/voice/events'&&req.method==='POST'){const input=await body(req);json(res,200,voice.events(owner,input));return;}
       if (pathname === '/api/conversations') {
         if (req.method === 'GET') { json(res, 200, {conversations: store.listConversations(owner)}); return; }
         if (req.method === 'POST') { await body(req); json(res, 201, {conversation: store.createConversation(owner)}); return; }
@@ -164,8 +185,9 @@ export function createApplication(options = {}) {
       else if (!res.destroyed && !res.writableEnded) res.end();
     }
   });
+  server.on('upgrade',(req,socket,head)=>voice.upgrade(req,socket,head));
   server.requestTimeout = 30000;
-  return {server, store, service, async close() { clearInterval(logCleanup); service.close(); await new Promise(resolve => server.close(resolve)); store.close(); }};
+  return {server, store, service, async close() { clearInterval(logCleanup); voice.close(); service.close(); await new Promise(resolve => server.close(resolve)); store.close(); }};
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

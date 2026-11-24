@@ -10,7 +10,7 @@ async function files(folder, all = false) {
   for (const entry of await readdir(folder, { withFileTypes: true })) {
     const file = path.join(folder, entry.name);
     if (entry.isDirectory()) result.push(...await files(file, all));
-    else if (all || file.endsWith('.mjs')) result.push(file);
+    else if (all || /\.(?:mjs|js)$/.test(file)) result.push(file);
   }
   return result;
 }

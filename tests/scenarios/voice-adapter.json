@@ -1,0 +1,10 @@
+{
+  "name": "xiaoan-approved-voice-ui",
+  "url": "http://127.0.0.1:4394/app/",
+  "read_state": "()=>{const raw=document.querySelector('[data-voice-state]'),s=raw?JSON.parse(raw.textContent):{phase:'idle',active:false,ready:false,busy:false,level:0,history:[],counts:{}};return {...s,lastQuestion:s.history?.at(-1)?.question||'',bi:false,transcript:document.querySelector('[data-live-asr]')?.textContent||'',conversationId:document.querySelector('[data-voice-conversation]')?.dataset.voiceConversation||document.querySelector('[data-conversation-surface]')?.dataset.conversationSurface||'',canonicalTurns:document.querySelectorAll('.voice-mini-chat .message-user').length,miniChat:!!document.querySelector('.voice-mini-chat'),frames:document.querySelectorAll('[data-voice-video] iframe').length,sourcesCount:document.querySelectorAll('.voice-mini-chat .source-chip').length,avatarSigns:performance.getEntriesByType('resource').filter(e=>e.name.includes('/api/voice/session/')&&e.name.endsWith('/avatar')).length,avatarLoads:performance.getEntriesByType('resource').filter(e=>e.initiatorType==='iframe'&&e.name.startsWith('https://open.xiling.baidu.com/cloud/realtime')).length}}",
+  "focus_selector": "[data-live-asr]",
+  "map_message": "e=>{let d=e.data;if(typeof d==='string'){try{d=JSON.parse(d)}catch{return null}}const c=d?.content;if(!c||!['rtcState','wsState','msg'].includes(d.type))return null;return {type:d.type,action:c.action||'',requestId:c.requestId,code:c.code,readyState:c.readyState};}",
+  "asr_path": "/api/voice/asr",
+  "chat_path": "/turns",
+  "question_field": "question"
+}
