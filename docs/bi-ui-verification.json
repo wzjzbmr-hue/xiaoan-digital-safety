@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-11-24T18:05:10.262708+00:00",
+  "recordedAt": "2026-11-24T18:57:09.258930+00:00",
   "baseCommit": "df19623",
   "branch": "design/voice-ui-refresh-20261125",
   "status": "display_redesign_verified_user_review_pending",
@@ -544,8 +544,8 @@
   "privateManifestSHA256": "ec1822175b385d4d21c257957e6df98c85ea273493fdc834b36fe0ae4c347345",
   "diagram": {
     "status": "PASS",
-    "graphs": 7,
-    "screenshotNodes": 39,
+    "graphs": 13,
+    "screenshotNodes": 75,
     "labelNodeOverlaps": [],
     "pageErrors": [],
     "zoom": true,

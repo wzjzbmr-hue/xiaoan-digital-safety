@@ -7,16 +7,18 @@
     "board-theme.css": "a609330fbbd35d1dadc211ba08e6221def55683775f33628609b2b909c5b282e",
     "concept-scene.svg": "5bb16bb1fb792aff7c8df842ad5263a489507da2dcf3b663a9cf721137ae3d9b",
     "index.html": "399c47a9d48c18fd1b01698164bfe64692a220e3c3471e8db3e5144d590123fe",
-    "orb.mjs": "6fea070864a7debe074df176ee2d0ca828a462f96356fcb1b899b60b8386ab47",
-    "review.css": "5bbd6f9e758ccc01d9a348c2bae9c71f7a2d3a5909f43704b463ddc9f32562fb",
-    "review.mjs": "43e1a2dfa135be101fe8c337f7899977528fbd652b5041b4035e2de262308e63",
+    "orb.mjs": "7bd673654b1a9334552d819f838e07cf636d5d84572e7c6a979d07ba6b87ac38",
+    "review.css": "15ad633b29945a288b2888b47232a98e3556569bb04a5261408903dbd469d040",
+    "review.mjs": "0d831fb1fe2f53af0d9e6e56ce2db85f7335391fc459f0c98e6b7418df98921b",
     "serve.py": "59fc3dd200e985f14474401deb0fd8d673f991ee5915330fc0d99cdce8afca0f",
-    "test_review.py": "2993d12b71a9c91a7f5cfa9b408ab2117634819b598455e87d01cbb141201ca3",
+    "test_review.py": "4b15bde5a4338fca19a35a5587bab8797ca691798370a2d49aa99b1c45838fc7",
     "visual-tokens.css": "3387fd0b9c19f727c7c81265bf6d7f08fd4c71e85d25ccb0f975cd8cd51d1fca",
-    "test_bi_review.py": "12459571708a4c6167a5074804ab9ecd42088be487d7289663ca9c0c3bdff470"
+    "test_bi_review.py": "12459571708a4c6167a5074804ab9ecd42088be487d7289663ca9c0c3bdff470",
+    "test_demo.py": "d91d2f1e1f2f2fc16b1de699862b9d104aff20621a687b3ef0988aef187868ce"
   },
   "presenterStatesExtractedFromCode": [
     "audio-error",
+    "audio-starting",
     "connecting",
     "listening",
     "permission",
@@ -30,12 +32,279 @@
     "voice",
     "board"
   ],
-  "parallelFields": [
-    "media",
-    "muted",
+  "stateFieldsExtractedFromCode": [
+    "attached",
+    "audioState",
     "bi",
+    "boardStatus",
+    "connection",
+    "device",
+    "devices",
+    "dialog",
+    "draft",
+    "epoch",
+    "inputBlocked",
+    "media",
+    "messages",
+    "mode",
+    "muted",
+    "outputBlocked",
+    "phase",
+    "revision",
+    "transcriptFinal",
+    "view"
+  ],
+  "documentationSnapshot": {
+    "docs/demo-audit-20261125.md": "201f2d4ed45a6ea2d043cc472ea42b2cb818e0c778e1588320f39bcad208f9f5"
+  },
+  "parallelFields": [
+    "connection",
+    "inputBlocked",
+    "muted",
+    "activeReply",
+    "recognition",
+    "audioState",
+    "media",
+    "bi",
+    "boardStatus",
     "dialog",
     "epoch"
+  ],
+  "rehearsalCases": [
+    {
+      "id": "C01",
+      "title": "静音丢弃未完成语句",
+      "guard": "临时字幕 → 静音 → 不提交最终句",
+      "pass": true
+    },
+    {
+      "id": "C02",
+      "title": "切换设备废弃旧语句",
+      "guard": "临时识别 → 选择新设备 → 不提交旧麦克风语句",
+      "pass": true
+    },
+    {
+      "id": "C03",
+      "title": "连续点识别只提交一遍",
+      "guard": "连续点击识别 → 一个最终句、一次打开回执",
+      "pass": true
+    },
+    {
+      "id": "C04",
+      "title": "打断保留静音",
+      "guard": "静音 → 打断 → 麦克风仍静音",
+      "pass": true
+    },
+    {
+      "id": "C05",
+      "title": "拒权时文字可问且不假装收音",
+      "guard": "权限拒绝 → 文字回答完成 → 仍显示拒权",
+      "pass": true
+    },
+    {
+      "id": "C06",
+      "title": "语音控制命令不恢复为草稿",
+      "guard": "文字打开BI → 结束语音 → 草稿为空",
+      "pass": true
+    },
+    {
+      "id": "C07",
+      "title": "从看板继续语音分析",
+      "guard": "普通BI → 进入语音分析 → 同一看板保持打开",
+      "pass": true
+    },
+    {
+      "id": "C08",
+      "title": "原文抽屉隔离背景操作",
+      "guard": "打开引用 → 背景inert → Escape恢复来源焦点",
+      "pass": true
+    },
+    {
+      "id": "C09",
+      "title": "复制产生真实文字",
+      "guard": "点击复制 → 剪贴板适配器收到本条文字",
+      "pass": true
+    },
+    {
+      "id": "C10",
+      "title": "文字回答可以立即停止",
+      "guard": "发送问题 → 停止回答 → 无迟到新增文字",
+      "pass": true
+    },
+    {
+      "id": "C11",
+      "title": "离开后迟到播放错误不污染页面",
+      "guard": "延迟播放失败 → 返回HOME → 不变成播放错误页",
+      "pass": true
+    },
+    {
+      "id": "C12",
+      "title": "新问题立即停止旧播报",
+      "guard": "正在播报 → 新问题 → 关闭旧音频输出",
+      "pass": true
+    },
+    {
+      "id": "C13",
+      "title": "HOME与语音保留未发送草稿",
+      "guard": "输入草稿 → HOME → 语音 → 结束 → 原草稿仍在",
+      "pass": true
+    },
+    {
+      "id": "C14",
+      "title": "新消息可见且阅读旧消息不被拉走",
+      "guard": "多轮对话 → 新提问可见 → 阅读顶部 → 增量不拉回",
+      "pass": true
+    },
+    {
+      "id": "C15",
+      "title": "静音时更换设备不自动开麦",
+      "guard": "静音 → 切换输入 → 保留静音及选择",
+      "pass": true
+    },
+    {
+      "id": "C16",
+      "title": "挂断废弃待提交的语句",
+      "guard": "临时字幕 → 挂断 → 无后台打开BI或问答",
+      "pass": true
+    },
+    {
+      "id": "C17",
+      "title": "中文输入法回车不误发送",
+      "guard": "组合输入回车/Shift+Enter → 保留草稿不提交",
+      "pass": true
+    },
+    {
+      "id": "C18",
+      "title": "浏览器后退前进不隐式重拨",
+      "guard": "语音 → 后退 → 前进 → 不重建通话",
+      "pass": true
+    },
+    {
+      "id": "C19",
+      "title": "直接链接只恢复非媒体页面",
+      "guard": "直接访问chat链接 → 文字页；voice链接 → HOME",
+      "pass": true
+    },
+    {
+      "id": "C20",
+      "title": "小屏横屏关键操作可达",
+      "guard": "横屏/320px → 挂断、聊天输入、语音条不重叠遮挡",
+      "pass": true
+    },
+    {
+      "id": "C21",
+      "title": "空语音返回后正常打开BI",
+      "guard": "进入语音未打开BI → 结束 → 普通BI真实加载",
+      "pass": true
+    },
+    {
+      "id": "C22",
+      "title": "从看板进入语音保留筛选",
+      "guard": "选择月份 → 进入语音 → 原看板实例及月份保持",
+      "pass": true
+    },
+    {
+      "id": "C23",
+      "title": "人物连接时输入独立可用",
+      "guard": "人物尚未就绪 → 文字控制BI → 最终连接完成",
+      "pass": true
+    },
+    {
+      "id": "C24",
+      "title": "播放失败不阻止文字并可重试",
+      "guard": "声音错误 → 文字提问 → 错误仍明确 → 重试实际音频",
+      "pass": true
+    },
+    {
+      "id": "C25",
+      "title": "复制失败有真实反馈",
+      "guard": "剪贴板拒绝 → 明确失败 → 不谎称复制成功",
+      "pass": true
+    },
+    {
+      "id": "C26",
+      "title": "播报中阅读依据并恢复焦点",
+      "guard": "实际合成音频 → 打开原文 → 焦点留在抽屉 → 返回通话",
+      "pass": true
+    },
+    {
+      "id": "C27",
+      "title": "用户文字不解释为HTML",
+      "guard": "含HTML文本 → 纯文本气泡 → 不执行脚本",
+      "pass": true
+    },
+    {
+      "id": "C28",
+      "title": "空提交及双回车不重复问",
+      "guard": "空白 → 不提交；连续提交 → 仅一个用户问题",
+      "pass": true
+    },
+    {
+      "id": "C29",
+      "title": "键盘高度变化后输入可达",
+      "guard": "390×480模拟软键盘空间 → 输入、发送、挂断不在视口外",
+      "pass": true
+    },
+    {
+      "id": "C30",
+      "title": "看板网络失败和重试",
+      "guard": "中断看板请求 → 明确失败 → 重试 → 原数据加载成功",
+      "pass": true
+    },
+    {
+      "id": "C31",
+      "title": "停止和操作回执不生成推荐问题",
+      "guard": "停止空回答/BI操作回执 → 不提供伪建议",
+      "pass": true
+    },
+    {
+      "id": "C32",
+      "title": "连接中挂断和重新进入无旧回调",
+      "guard": "第一次连接中挂断 → 再次进入 → 仅等待新连接",
+      "pass": true
+    },
+    {
+      "id": "C33",
+      "title": "连续播放只保留新的声音",
+      "guard": "首个播放迟到失败 → 第二次实际播放 → 旧失败不影响新播放",
+      "pass": true
+    },
+    {
+      "id": "C34",
+      "title": "开始说话即停止旧回答并显示反馈",
+      "guard": "旧回答增量中 → 识别开始 → 旧回答显示已停止",
+      "pass": true
+    },
+    {
+      "id": "C35",
+      "title": "通话时长真实递增并重置",
+      "guard": "进入语音 → 时长递增 → 结束后重新进入从零开始",
+      "pass": true
+    },
+    {
+      "id": "C36",
+      "title": "看板中可恢复播放失败",
+      "guard": "语音BI内声音失败 → 不离开看板即可重试",
+      "pass": true
+    },
+    {
+      "id": "C37",
+      "title": "看板中可恢复麦克风拒权",
+      "guard": "语音BI内麦克风拒权 → 重试可见 → 保留看板和会话",
+      "pass": true
+    },
+    {
+      "id": "C38",
+      "title": "声音准备中也可以打断",
+      "guard": "播放准备未完成 → 打断可用 → 释放输出回到聆听",
+      "pass": true
+    },
+    {
+      "id": "C39",
+      "title": "声音准备超时有恢复入口",
+      "guard": "播放准备一直未完成 → 8秒上限 → 失败提示且输入仍可用",
+      "pass": true
+    }
   ],
   "screenshots": [
     {
@@ -49,7 +318,7 @@
       },
       "view": "home",
       "phase": "ready",
-      "sha256": "0e07412fa832272b653e75643a5437014b0224109bb661d3172b5bc7d397d2d0"
+      "sha256": "f8d0638545b48731c198766ee4bdc9bc85c2d659f5c440ab8d3586e5032c32eb"
     },
     {
       "id": "D01",
@@ -62,7 +331,7 @@
       },
       "view": "chat",
       "phase": "ready",
-      "sha256": "d10ea7b2a74964fe366347b224d07782505a3cba06d6e0e4599fb39024278dd0"
+      "sha256": "876bd5785d7b0959405e5485878c4809d5eeaadef732e333d52bd3459b6b841f"
     },
     {
       "id": "D02",
@@ -75,7 +344,7 @@
       },
       "view": "chat",
       "phase": "ready",
-      "sha256": "0040b33bf91f7837fc5a37941746005d127d8d8863bb9a8be19f3177917709f3"
+      "sha256": "f6a27a934fa3285191c3bddfcda8583f6c1e9a98ecfae6f5d5928e4d0910cc27"
     },
     {
       "id": "D03",
@@ -88,7 +357,7 @@
       },
       "view": "chat",
       "phase": "ready",
-      "sha256": "b2bd08a907ea44044533c2da1e298438b2f2d17de41435e91b51d19ee2917a1a"
+      "sha256": "166ee4b6846be6afdb7ba9c29e6b3cf89d9fae225a6d8cea8dd84a7e593ed6c0"
     },
     {
       "id": "V00",
@@ -101,7 +370,7 @@
       },
       "view": "voice",
       "phase": "connecting",
-      "sha256": "023d3119179f00d2b0e6c2813049522ac0c2561a4f53d8f5ad45d7ca77b92fc7"
+      "sha256": "b9f6275d0732156d22af87f7d1dacdb6fdb452348ea6c145bb31fb6be760d4a8"
     },
     {
       "id": "V01",
@@ -114,7 +383,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "8fd13c1fff8cc041cac11996a4e909d3f1e5b26f9bd2c459b6bbb805e943cfe8"
+      "sha256": "a7b79e3be973d12f4e68a6ae8e430aab028e57b6df905c53cb9297fa96e8b898"
     },
     {
       "id": "V02",
@@ -127,7 +396,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "1039070e076b66118ccd0599edd5672153e804286f92dbf09fe633d33f70a0fa"
+      "sha256": "d4fcc32eeb6023ee726a879e0c36e78df0316eda4e899e055e75380ffa282d45"
     },
     {
       "id": "V03",
@@ -140,7 +409,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "b7ae35472559ddb2d2957af9efcc1fdd50b1422fb73602a84262e02bd7d199a3"
+      "sha256": "e44a49c1fafa1d4e56cc66cbc1331a8b3ec765468701ad1947214a4213733793"
     },
     {
       "id": "V04",
@@ -153,7 +422,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "6726a9d801a4342c1cba973c75a33c0da8d29d934804a8290326d57fbcc8edce"
+      "sha256": "03d744233b9fafbf352dea3a7f767c5c8e7901a5279da39b9ac540709a25269a"
     },
     {
       "id": "V08",
@@ -166,7 +435,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "11291382a5982098def8309713d9756d12a4b28c96f0a19cb4e19474452e68ca"
+      "sha256": "18ea4cf479220cc36d70d717f9c47a398ecae1ee4043791d1d4397ee9677e372"
     },
     {
       "id": "V05",
@@ -179,7 +448,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "28b7844d0b5b74105677c8324df0ffd4109fdf7b25c287e03d0cd3329b847e38"
+      "sha256": "8166687fa3bf47628b3bfc3787286d9b49144b53612bf4acf33ec5997dccc07c"
     },
     {
       "id": "V06",
@@ -192,7 +461,7 @@
       },
       "view": "voice",
       "phase": "speaking",
-      "sha256": "70b25cb9004abb73f663fda8ac9e3591af860aade6e8252f895832235c03b55c"
+      "sha256": "e495dc56181cfda7e0fa332d039bc1753a6006cd138c44d0ac6da1f2dd357818"
     },
     {
       "id": "V07",
@@ -205,7 +474,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "763dc4e07537eae7334b7962e1f85af5d9fd301c8ba91dc6fbd592adc5068c54"
+      "sha256": "901e3f6c35b9dbd1de6c814633d9a61c302e45a4d7b5126f3dd0addcd89c2c6c"
     },
     {
       "id": "E00",
@@ -218,7 +487,7 @@
       },
       "view": "voice",
       "phase": "permission",
-      "sha256": "0588788f4d19b578906755175284189a48954cdcecf09831d6e98c2470ac6afc"
+      "sha256": "4d2816cc02c4c0c0838aba2a01ee5ba77172740edd5d7b0ffbe43841359ad8cb"
     },
     {
       "id": "E01",
@@ -231,7 +500,7 @@
       },
       "view": "voice",
       "phase": "audio-error",
-      "sha256": "0192a5aba3913a61f93ebbee46c770ec072fe0af4c461bada919825b75ca273b"
+      "sha256": "35628979c1808caef7a08572e232101db0b9dd0f29dc640cc94d7f71eaa24fe5"
     },
     {
       "id": "D04",
@@ -244,7 +513,7 @@
       },
       "view": "chat",
       "phase": "ready",
-      "sha256": "98ba442115c4847a0dd0ce13c71530afcfc853c737956b84f5c80b304e78b4a4"
+      "sha256": "96638dc637ed05d47b60b18ef84baf1c7b5c4fb349fd42b36596ea1add7d5dfa"
     },
     {
       "id": "D05",
@@ -257,7 +526,7 @@
       },
       "view": "board",
       "phase": "ready",
-      "sha256": "f91e9dc4537c169a25ff0f9b5a688398b95b0515883291d955250ecf23137af6"
+      "sha256": "b74fccbead30d924fe50b5b02f9b08e5845711b9c887af207c6a7f80b79df097"
     },
     {
       "id": "D06",
@@ -270,7 +539,7 @@
       },
       "view": "chat",
       "phase": "thinking",
-      "sha256": "79b97d1f55f5684638de26e6a4312597dfc4ad4b11bf9b7f446afa62633cf200"
+      "sha256": "1eb39fcfda1b13e274714f87749c907e46fdedf1c32aa60ea03c48674aac86ae"
     },
     {
       "id": "D07",
@@ -283,7 +552,7 @@
       },
       "view": "chat",
       "phase": "ready",
-      "sha256": "67ff27c33a4fbd3157f1a5f5c404678aa96ef08b1c9b3346767430173ee2936b"
+      "sha256": "95c04d3d2b4e5409563d8136c8032aa341bba332645253df40e98f194ebe6d3b"
     },
     {
       "id": "M00",
@@ -296,7 +565,7 @@
       },
       "view": "home",
       "phase": "ready",
-      "sha256": "51a7a63361e7046867e2c7eb789b0b98292f382adac6762050a03f08a0d4e9f2"
+      "sha256": "ab8c8282af654cd97c486a39af940d5c80f13e391afa6cdebd98d34fae8d0a98"
     },
     {
       "id": "M01",
@@ -309,7 +578,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "ba53eb2ee4f358e531e44d9b5d2fbf2acd7e37ba277a4ae1a536ac9c6a24b844"
+      "sha256": "58e8426a6e06b961d319c46b32c5c2c8cec87922a7eebff558ba6dcda48a40e0"
     },
     {
       "id": "M02",
@@ -322,7 +591,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "f699c0abe059561e19e09b77bfb553667cfc0ce11dde71237cddc28c8fa7b98a"
+      "sha256": "0c010340703578d8db61c9d728ac748e6910097f96ab5f580ae7804de191f090"
     },
     {
       "id": "M03",
@@ -335,7 +604,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "8a81c15873740cd5109d7f1cd27f5d0613d07bd5a60fda5a585fc149829614db"
+      "sha256": "3b19f3f1e9ffe7dc532a19ca78dfcd5c56e41e69a5e5d8227cec63df1a165d01"
     },
     {
       "id": "M04",
@@ -361,7 +630,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "211f37203270cdb147a93ad1b0023307bfd507ff3258cbbc94bdbe675c5ea1d3"
+      "sha256": "ce64b417bd30d2271fc4ec51f3b57e68afacc99186cdc6c140f883d828400bf5"
     },
     {
       "id": "M06",
@@ -374,7 +643,609 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "4c23216eb12f96a3ed9232798d64d95b070edd6e2f244735677714032208e448"
+      "sha256": "8864fb5955dcca31e8b84599fcde9c5186e10db253d046f5987b399f75a1057f"
+    },
+    {
+      "id": "C01",
+      "title": "静音丢弃未完成语句",
+      "condition": "静音丢弃未完成语句",
+      "file": "C01.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "747e6db98d3fd61081074f61610573e1609c31bf162f5b5cc4611abbb6e97209",
+      "suite": "demo"
+    },
+    {
+      "id": "C02",
+      "title": "切换设备废弃旧语句",
+      "condition": "切换设备废弃旧语句",
+      "file": "C02.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "138be611a6193c1cd9061eff91725f2c0030bc26cd63bfda8d881a056c7ee4c7",
+      "suite": "demo"
+    },
+    {
+      "id": "C03",
+      "title": "连续点识别只提交一遍",
+      "condition": "连续点识别只提交一遍",
+      "file": "C03.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "753578f87e42ac2e6f6031561ce58a7225aa8e1b88f99dddb81bbe46f8a7b8d4",
+      "suite": "demo"
+    },
+    {
+      "id": "C04",
+      "title": "打断保留静音",
+      "condition": "打断保留静音",
+      "file": "C04.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "3004d36fddba442d7fdf4ba62fc63cc867003371fdaa060516dea822f6ae1e77",
+      "suite": "demo"
+    },
+    {
+      "id": "C05",
+      "title": "拒权时文字可问且不假装收音",
+      "condition": "拒权时文字可问且不假装收音",
+      "file": "C05.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "permission",
+      "sha256": "97663e2de764391749794098a7ba83993b2b71aa6eba75b0a5a2b9f3902ac637",
+      "suite": "demo"
+    },
+    {
+      "id": "C06",
+      "title": "语音控制命令不恢复为草稿",
+      "condition": "语音控制命令不恢复为草稿",
+      "file": "C06.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "ab5873766864486f3299e3e563347a01f05f4490c8542a3816fe94b4deaee19b",
+      "suite": "demo"
+    },
+    {
+      "id": "C07",
+      "title": "从看板继续语音分析",
+      "condition": "从看板继续语音分析",
+      "file": "C07.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "36cfb48735d422641dd15af43c75621e09050574851f7c7b4c0a2cac633b3629",
+      "suite": "demo"
+    },
+    {
+      "id": "C08",
+      "title": "原文抽屉隔离背景操作",
+      "condition": "原文抽屉隔离背景操作",
+      "file": "C08.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "53648da96a118417f9f561491ba79eeb941c5697468a1aaa4ae4cbcc4706bacc",
+      "suite": "demo"
+    },
+    {
+      "id": "C09",
+      "title": "复制产生真实文字",
+      "condition": "复制产生真实文字",
+      "file": "C09.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "b7744f34d78f7ca285b94ab4a11dd91afd48830e6b34fae59208955083a4cb28",
+      "suite": "demo"
+    },
+    {
+      "id": "C10",
+      "title": "文字回答可以立即停止",
+      "condition": "文字回答可以立即停止",
+      "file": "C10.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "cb132e999c6eb2e1bb8ef8ca91ca62b66ffafd605ff7aae673ef5d13a0e7b8b7",
+      "suite": "demo"
+    },
+    {
+      "id": "C11",
+      "title": "离开后迟到播放错误不污染页面",
+      "condition": "离开后迟到播放错误不污染页面",
+      "file": "C11.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "home",
+      "phase": "ready",
+      "sha256": "eae6b3d1f4a25eb1406a75f02701a5d7e0c440548d8d536e818370fb5ed4519b",
+      "suite": "demo"
+    },
+    {
+      "id": "C12",
+      "title": "新问题立即停止旧播报",
+      "condition": "新问题立即停止旧播报",
+      "file": "C12.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "thinking",
+      "sha256": "8b0abf138da6038918b58c956d414a403375ddf742cb36a1e5e4f192a07db0be",
+      "suite": "demo"
+    },
+    {
+      "id": "C13",
+      "title": "HOME与语音保留未发送草稿",
+      "condition": "HOME与语音保留未发送草稿",
+      "file": "C13.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "92b50c427066781fd2bee670a28ddd74bdfeaac3a57266a9e33596f9be6a7bde",
+      "suite": "demo"
+    },
+    {
+      "id": "C14",
+      "title": "新消息可见且阅读旧消息不被拉走",
+      "condition": "新消息可见且阅读旧消息不被拉走",
+      "file": "C14.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "389f91ce507c428367d4f2799be28703dbf75ed0c915cd35dec2d64c15fe5240",
+      "suite": "demo"
+    },
+    {
+      "id": "C15",
+      "title": "静音时更换设备不自动开麦",
+      "condition": "静音时更换设备不自动开麦",
+      "file": "C15.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "70110a19e34bdfa3947d67e6dfcbc8106b85d7f14a67eb11f03663126e605f54",
+      "suite": "demo"
+    },
+    {
+      "id": "C16",
+      "title": "挂断废弃待提交的语句",
+      "condition": "挂断废弃待提交的语句",
+      "file": "C16.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "08feb41379a8c57f7ac4c79ce15636120696d6ee7cb1a1bbd1e29bdf7df583d4",
+      "suite": "demo"
+    },
+    {
+      "id": "C17",
+      "title": "中文输入法回车不误发送",
+      "condition": "中文输入法回车不误发送",
+      "file": "C17.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "9c176f1f1466430a89bc14fbb4e14d15b3f8623b02282eccd9df407feeff848f",
+      "suite": "demo"
+    },
+    {
+      "id": "C18",
+      "title": "浏览器后退前进不隐式重拨",
+      "condition": "浏览器后退前进不隐式重拨",
+      "file": "C18.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "home",
+      "phase": "ready",
+      "sha256": "2a609a0602ca1784d6875fe756fb2ae73337d028560e836c02aa90a2fabdc2af",
+      "suite": "demo"
+    },
+    {
+      "id": "C19",
+      "title": "直接链接只恢复非媒体页面",
+      "condition": "直接链接只恢复非媒体页面",
+      "file": "C19.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "home",
+      "phase": "ready",
+      "sha256": "d799b704a8c32d8df863838d0a486431e40f6891a09654b94c4c4d17a0f50710",
+      "suite": "demo"
+    },
+    {
+      "id": "C20",
+      "title": "小屏横屏关键操作可达",
+      "condition": "小屏横屏关键操作可达",
+      "file": "C20.png",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "e0086813a0c2be0a06fd8ae17bf4d48ef58eba66c5003e79fef67539a01228a5",
+      "suite": "demo"
+    },
+    {
+      "id": "C21",
+      "title": "空语音返回后正常打开BI",
+      "condition": "空语音返回后正常打开BI",
+      "file": "C21.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "board",
+      "phase": "ready",
+      "sha256": "f91e9dc4537c169a25ff0f9b5a688398b95b0515883291d955250ecf23137af6",
+      "suite": "demo"
+    },
+    {
+      "id": "C22",
+      "title": "从看板进入语音保留筛选",
+      "condition": "从看板进入语音保留筛选",
+      "file": "C22.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "3d5e242ef1b0e28b4e983c94b797edc209b563397a7f8b68b6e277af07ef337e",
+      "suite": "demo"
+    },
+    {
+      "id": "C23",
+      "title": "人物连接时输入独立可用",
+      "condition": "人物连接时输入独立可用",
+      "file": "C23.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "3a9f9d9cc562d9081fad4b68e361cf66f044f728e9a4c0d45cca2cfe9bc3af7a",
+      "suite": "demo"
+    },
+    {
+      "id": "C24",
+      "title": "播放失败不阻止文字并可重试",
+      "condition": "播放失败不阻止文字并可重试",
+      "file": "C24.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "speaking",
+      "sha256": "12f9da12956367d79ce38f861a4cb675c54c545291ce7e8d096fa8aeb196aa21",
+      "suite": "demo"
+    },
+    {
+      "id": "C25",
+      "title": "复制失败有真实反馈",
+      "condition": "复制失败有真实反馈",
+      "file": "C25.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "3a9cb3d3d3e2d8d591f49a52b9cc6419c212dc146a5e84fe8250877ae1b60831",
+      "suite": "demo"
+    },
+    {
+      "id": "C26",
+      "title": "播报中阅读依据并恢复焦点",
+      "condition": "播报中阅读依据并恢复焦点",
+      "file": "C26.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "speaking",
+      "sha256": "c8e45e94b1f3b4d8286c6b8b6f035028cb6bf593355fe3a5a59746b929cb9671",
+      "suite": "demo"
+    },
+    {
+      "id": "C27",
+      "title": "用户文字不解释为HTML",
+      "condition": "用户文字不解释为HTML",
+      "file": "C27.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "747c3441832216b6830829a2d6d4398f855016e5b6c1c0e502ad872354dbe25e",
+      "suite": "demo"
+    },
+    {
+      "id": "C28",
+      "title": "空提交及双回车不重复问",
+      "condition": "空提交及双回车不重复问",
+      "file": "C28.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "7c2faf109941cb99e988abf0d36cc8e1f12c2c3b9a21bac6ff73fcf6f513eb14",
+      "suite": "demo"
+    },
+    {
+      "id": "C29",
+      "title": "键盘高度变化后输入可达",
+      "condition": "键盘高度变化后输入可达",
+      "file": "C29.png",
+      "viewport": {
+        "width": 390,
+        "height": 480
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "d5b5cf353b2d9a1ce8c48d5bf17b1a5e3a3ed23bbb990058095577e4f682a728",
+      "suite": "demo"
+    },
+    {
+      "id": "C30E",
+      "title": "看板网络失败与重试入口",
+      "condition": "看板网络失败与重试入口",
+      "file": "C30E.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "board",
+      "phase": "ready",
+      "sha256": "5159982c1418370fc91b9f97072c64641c2523b8aee8dc8f34b4ecce8f2d77d3",
+      "suite": "demo"
+    },
+    {
+      "id": "C30",
+      "title": "看板网络失败和重试",
+      "condition": "看板网络失败和重试",
+      "file": "C30.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "board",
+      "phase": "ready",
+      "sha256": "f91e9dc4537c169a25ff0f9b5a688398b95b0515883291d955250ecf23137af6",
+      "suite": "demo"
+    },
+    {
+      "id": "C31",
+      "title": "停止和操作回执不生成推荐问题",
+      "condition": "停止和操作回执不生成推荐问题",
+      "file": "C31.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "0ee8a550b5d42bdc9ec37c04216a30b16c8e84849aae56aec5a10d23d102c4b8",
+      "suite": "demo"
+    },
+    {
+      "id": "C32",
+      "title": "连接中挂断和重新进入无旧回调",
+      "condition": "连接中挂断和重新进入无旧回调",
+      "file": "C32.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "efdbd603d595b7120350ead1894d543899c65a85d763968dedb309e5c49e747a",
+      "suite": "demo"
+    },
+    {
+      "id": "C33",
+      "title": "连续播放只保留新的声音",
+      "condition": "连续播放只保留新的声音",
+      "file": "C33.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "speaking",
+      "sha256": "82eb21c0d13e75f8a4cc2205f0d04770ffa79c3b1bba9e26022b35b8d6cf307d",
+      "suite": "demo"
+    },
+    {
+      "id": "C34",
+      "title": "开始说话即停止旧回答并显示反馈",
+      "condition": "开始说话即停止旧回答并显示反馈",
+      "file": "C34.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "9e0ca8a0108a2141da5f1ee9b03ec545b99f60977dba272f85eb9b8eb261f737",
+      "suite": "demo"
+    },
+    {
+      "id": "C35",
+      "title": "通话时长真实递增并重置",
+      "condition": "通话时长真实递增并重置",
+      "file": "C35.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "connecting",
+      "sha256": "8cc95fd16379e6639ed497b496d7f3b64dbb07e5fc34fdc42165531bc0983575",
+      "suite": "demo"
+    },
+    {
+      "id": "C36E",
+      "title": "看板内声音失败与重试入口",
+      "condition": "看板内声音失败与重试入口",
+      "file": "C36E.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "audio-error",
+      "sha256": "aa65f75234aaf09e14e5e9e7fbb225f1b513e7434360b39c1805ec19a7a3703b",
+      "suite": "demo"
+    },
+    {
+      "id": "C36",
+      "title": "看板中可恢复播放失败",
+      "condition": "看板中可恢复播放失败",
+      "file": "C36.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "speaking",
+      "sha256": "fd80f74f73cedbfc5816bc48edf55084fc7b4bf7744470923155a7da0ff0ac09",
+      "suite": "demo"
+    },
+    {
+      "id": "C37E",
+      "title": "看板内麦克风拒权与重试入口",
+      "condition": "看板内麦克风拒权与重试入口",
+      "file": "C37E.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "voice",
+      "phase": "permission",
+      "sha256": "c3e0441a0e2c3d27e86bd070af28422eed144c9d1fa0099a965dc5678edcf6af",
+      "suite": "demo"
+    },
+    {
+      "id": "C37",
+      "title": "看板中可恢复麦克风拒权",
+      "condition": "看板中可恢复麦克风拒权",
+      "file": "C37.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "930926f14008259b267ba5a4f26710aa9b2ae1a201576a9cad37f511b9a8bef9",
+      "suite": "demo"
+    },
+    {
+      "id": "C38P",
+      "title": "声音准备中可打断",
+      "condition": "声音准备中可打断",
+      "file": "C38P.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "audio-starting",
+      "sha256": "db61b8aef17b877593f78560ebd0a1817c75ff39796658860c34fe6a3ddbe698",
+      "suite": "demo"
+    },
+    {
+      "id": "C38",
+      "title": "声音准备中也可以打断",
+      "condition": "声音准备中也可以打断",
+      "file": "C38.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "7c573cd052966684169bf53feadb8d9c7d38fb5e0e37fecffef557de89d11551",
+      "suite": "demo"
+    },
+    {
+      "id": "C39",
+      "title": "声音准备超时有恢复入口",
+      "condition": "声音准备超时有恢复入口",
+      "file": "C39.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "audio-error",
+      "sha256": "e1e152bcdbb3458a45ba02d6e9fc8713cdc973b9a5422c2a4feb753250f06ef8",
+      "suite": "demo"
     },
     {
       "id": "B00",
@@ -1112,12 +1983,452 @@
           610
         ]
       ]
+    },
+    {
+      "id": "g8",
+      "title": "08 输入保护、静音与取消",
+      "note": "新增场景由Playwright逐项验证。临时语句不能越过静音、设备切换或挂断；连续启动只提交一次。节点为独立场景实际终态，完整过程见场景录像。",
+      "height": 920,
+      "nodes": [
+        [
+          "V02",
+          40,
+          110
+        ],
+        [
+          "C01",
+          460,
+          110
+        ],
+        [
+          "C04",
+          880,
+          110
+        ],
+        [
+          "C02",
+          40,
+          560
+        ],
+        [
+          "C03",
+          460,
+          560
+        ],
+        [
+          "C16",
+          880,
+          560
+        ]
+      ],
+      "edges": [
+        [
+          "V02",
+          "C01",
+          "静音 / 废弃未完成语句",
+          "340,245 460,245",
+          400,
+          205
+        ],
+        [
+          "C01",
+          "C04",
+          "文字提问后打断 / 保留静音",
+          "760,245 880,245",
+          820,
+          205
+        ],
+        [
+          "V02",
+          "C02",
+          "更换设备 / 废弃旧语句",
+          "140,380 140,560",
+          255,
+          490
+        ],
+        [
+          "V02",
+          "C03",
+          "连续识别启动 / 最终仅一次",
+          "270,380 270,465 610,465 610,560",
+          435,
+          435
+        ],
+        [
+          "V02",
+          "C16",
+          "挂断 / 不再提交迟到语句",
+          "170,110 170,65 1210,65 1210,695 1180,695",
+          850,
+          44
+        ]
+      ]
+    },
+    {
+      "id": "g9",
+      "title": "09 回答、声音与拒权相互独立",
+      "note": "取消令牌分别属于识别、回答、播放和连接。文字完成不清除麦克风拒权；旧播放失败不能影响新页面。音频来自本机合成WAV。",
+      "height": 1340,
+      "nodes": [
+        [
+          "V06",
+          40,
+          110
+        ],
+        [
+          "C12",
+          460,
+          110
+        ],
+        [
+          "C11",
+          880,
+          110
+        ],
+        [
+          "E00",
+          40,
+          560
+        ],
+        [
+          "C05",
+          460,
+          560
+        ],
+        [
+          "E01",
+          880,
+          560
+        ],
+        [
+          "C24",
+          880,
+          1010
+        ]
+      ],
+      "edges": [
+        [
+          "V06",
+          "C12",
+          "新问题 / 立即关闭旧声音",
+          "340,245 460,245",
+          400,
+          205
+        ],
+        [
+          "V06",
+          "C11",
+          "返回HOME / 忽略迟到失败",
+          "170,110 170,65 1210,65 1210,245 1180,245",
+          850,
+          44
+        ],
+        [
+          "E00",
+          "C05",
+          "文字问答完成 / 拒权仍保留",
+          "340,695 460,695",
+          400,
+          655
+        ],
+        [
+          "E01",
+          "C24",
+          "明确重试声音 / 不锁住输入",
+          "1030,830 1030,1010",
+          1130,
+          920
+        ]
+      ]
+    },
+    {
+      "id": "g10",
+      "title": "10 文字停止、阅读与原文焦点",
+      "note": "停止后保留有效文字，不产生假建议；新增问题可见，阅读旧消息不被增量强拉。原文抽屉隔离背景且关闭后恢复来源焦点。",
+      "height": 920,
+      "nodes": [
+        [
+          "D01",
+          40,
+          110
+        ],
+        [
+          "C10",
+          460,
+          110
+        ],
+        [
+          "C14",
+          880,
+          110
+        ],
+        [
+          "D02",
+          40,
+          560
+        ],
+        [
+          "C08",
+          460,
+          560
+        ],
+        [
+          "C26",
+          880,
+          560
+        ]
+      ],
+      "edges": [
+        [
+          "D01",
+          "C10",
+          "新问题生成中 / 点击停止",
+          "340,245 460,245",
+          400,
+          205
+        ],
+        [
+          "D01",
+          "C14",
+          "多轮后提问 / 再阅读旧记录",
+          "170,110 170,65 1210,65 1210,245 1180,245",
+          850,
+          44
+        ],
+        [
+          "D01",
+          "D02",
+          "点击来源 / 背景不可操作",
+          "140,380 140,560",
+          255,
+          490
+        ],
+        [
+          "D02",
+          "C08",
+          "Escape关闭 / 恢复来源焦点",
+          "340,695 460,695",
+          400,
+          655
+        ],
+        [
+          "D01",
+          "C26",
+          "进入语音 / 播报中查依据并关闭",
+          "270,380 270,465 1030,465 1030,560",
+          650,
+          435
+        ]
+      ]
+    },
+    {
+      "id": "g11",
+      "title": "11 看板上下文、加载与恢复",
+      "note": "原看板脚本与数据不变。Chrome实测原iframe及所选月份在语音切换中保留；请求失败显示真实错误并显式重试。其他浏览器的状态保留另行验证。",
+      "height": 920,
+      "nodes": [
+        [
+          "D05",
+          40,
+          110
+        ],
+        [
+          "C22",
+          460,
+          110
+        ],
+        [
+          "V00",
+          880,
+          110
+        ],
+        [
+          "C30",
+          40,
+          560
+        ],
+        [
+          "D04",
+          460,
+          560
+        ],
+        [
+          "C23",
+          880,
+          560
+        ]
+      ],
+      "edges": [
+        [
+          "D05",
+          "C22",
+          "选择月份后进入语音 / 保留筛选",
+          "340,245 460,245",
+          400,
+          205
+        ],
+        [
+          "V00",
+          "C23",
+          "人物尚未连接 / 仍可打开看板",
+          "1030,380 1030,560",
+          1140,
+          490
+        ],
+        [
+          "D05",
+          "C30",
+          "请求失败 / 明确重试成功",
+          "140,380 140,560",
+          255,
+          490
+        ],
+        [
+          "D04",
+          "D05",
+          "结束后点普通BI / 加载真实看板",
+          "610,560 610,465 250,465 250,380",
+          435,
+          435
+        ]
+      ]
+    },
+    {
+      "id": "g12",
+      "title": "12 BI内故障恢复前后对照",
+      "note": "同一场景在恢复操作前后分别截图：按钮必须在看板内可见，操作不丢会话，声音与输入独立恢复。看板失败由请求中断注入，输入/声音故障为受控预演。",
+      "height": 920,
+      "nodes": [
+        [
+          "C37E",
+          40,
+          110
+        ],
+        [
+          "C37",
+          460,
+          110
+        ],
+        [
+          "C36E",
+          880,
+          110
+        ],
+        [
+          "C30E",
+          40,
+          560
+        ],
+        [
+          "C30",
+          460,
+          560
+        ],
+        [
+          "C36",
+          880,
+          560
+        ]
+      ],
+      "edges": [
+        [
+          "C37E",
+          "C37",
+          "明确重试输入 / 看板仍打开",
+          "340,245 460,245",
+          400,
+          205
+        ],
+        [
+          "C36E",
+          "C36",
+          "明确重试声音 / 实际WAV播放",
+          "1030,380 1030,560",
+          1140,
+          490
+        ],
+        [
+          "C30E",
+          "C30",
+          "重试 / 实际数据就绪后确认",
+          "340,695 460,695",
+          400,
+          655
+        ]
+      ]
+    },
+    {
+      "id": "g13",
+      "title": "13 声音准备、取消与超时",
+      "note": "播放准备中的按钮可停止；受控永不完成的播放Promise验证8秒等待上限，不能无限等待或因此锁住语音输入。成功播放仍以实际WAV能量为证。",
+      "height": 920,
+      "nodes": [
+        [
+          "V05",
+          40,
+          110
+        ],
+        [
+          "C38P",
+          460,
+          110
+        ],
+        [
+          "C38",
+          880,
+          110
+        ],
+        [
+          "C39",
+          460,
+          560
+        ],
+        [
+          "V06",
+          880,
+          560
+        ]
+      ],
+      "edges": [
+        [
+          "V05",
+          "C38P",
+          "明确试听 / 声音尚在准备",
+          "340,245 460,245",
+          400,
+          205
+        ],
+        [
+          "C38P",
+          "C38",
+          "打断 / 立即释放待播放资源",
+          "760,245 880,245",
+          820,
+          205
+        ],
+        [
+          "C38P",
+          "C39",
+          "准备超8秒 / 明确失败可重试",
+          "570,380 570,560",
+          675,
+          490
+        ],
+        [
+          "C38P",
+          "V06",
+          "实际播放成功 / 才开始音波呼吸",
+          "730,380 730,465 1030,465 1030,560",
+          900,
+          435
+        ]
+      ]
     }
   ],
   "privateHTML": "work/ui-review-20261125/map.html",
   "verification": {
-    "assertions": 62,
-    "passed": 62,
+    "assertions": 101,
+    "passed": 101,
     "BIComparisons": 11,
     "originalBusinessScriptsUnchanged": true,
     "runtimeScriptErrors": [],

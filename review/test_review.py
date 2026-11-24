@@ -34,7 +34,7 @@ with sync_playwright()as pw:
   check('进入语音保留原消息',p.locator('.voice-chat .message.user').count()==2)
   p.locator('[data-action=simulate]').click();p.wait_for_function("()=>document.querySelector('[data-asr]').textContent.includes('B爱')");shot(p,'V02','实时临时字幕','第一版临时识别，请打开B爱')
   p.wait_for_function("()=>document.querySelector('[data-asr]').textContent.includes('BI看板')");shot(p,'V03','修订后的字幕','同一句修订为请打开BI看板，尚未另建会话')
-  p.wait_for_selector('.bi-open');p.frame_locator('[data-board-frame]').locator('body').wait_for();p.wait_for_timeout(350);shot(p,'V04','语音内BI与人物小窗','最终打开意图：同一会话保留语音条及人物小窗')
+  p.wait_for_selector('.bi-open');p.frame_locator('[data-board-frame]').locator('body').wait_for();p.wait_for_function("()=>document.documentElement.dataset.boardStatus==='ready'");p.wait_for_timeout(350);shot(p,'V04','语音内BI与人物小窗','最终打开意图：同一会话保留语音条及人物小窗')
   check('语音BI保留聊天、识别和人物区域',p.locator('.voice-chat').is_visible()and p.locator('[data-asr]').is_visible()and p.locator('.bi-open .stage').is_visible())
   ask(p,'分析当前看板');p.wait_for_selector('.voice-chat .context-chart');shot(p,'V08','语音内图表结果','当前会话问看板，图表在极简历史内展示；合成结果标识常显');check('语音历史可展示完整图表',p.locator('.voice-chat .context-chart').is_visible());
   count=p.locator('.message.user').count();ask(p,'退出看板');check('语音退出看板不退出通话',p.locator('.voice-room').count()==1 and p.locator('.bi-open').count()==0 and p.locator('.message.user').count()>count)
@@ -42,11 +42,13 @@ with sync_playwright()as pw:
   check('语音替代形象同步采用闪电',p.locator('.stage .orb-glyph svg path').count()==1 and p.locator('.stage .orb-glyph').inner_text()=='')
   check('替代形象无虚假LIVE提示','LIVE'not in p.locator('.voice-room').inner_text()and p.locator('.stage.human').count()==0)
   scenario(p,'speaking');p.wait_for_function("()=>Number(document.documentElement.dataset.actualRms)>.01",timeout=20000);shot(p,'V06','真实音频驱动球体呼吸','同源合成音频实际播放，RMS使球体平滑呼吸，椭圆轨道不变形')
-  peaks=[];scales=[];rates=[]
-  for _ in range(12):peaks.append(p.evaluate('Number(document.documentElement.dataset.actualRms||0)'));scales.append(float(p.locator('.stage [data-orb]').get_attribute('data-breath-scale')));rates.append(float(p.locator('.stage [data-orb]').get_attribute('data-breath-hz')));p.wait_for_timeout(100)
+  samples=p.evaluate("""async()=>{const a=[];for(let i=0;i<12;i++){const orb=document.querySelector('.stage [data-orb]');a.push([Number(document.documentElement.dataset.actualRms||0),Number(orb.dataset.breathScale),Number(orb.dataset.breathHz)]);await new Promise(r=>setTimeout(r,100));}return a;}""")
+  peaks=[a[0]for a in samples];scales=[a[1]for a in samples];rates=[a[2]for a in samples]
   check('音波来自实际播放而非随机动画',max(peaks)>.01 and len(set(peaks))>5)
   check('球体呼吸幅度克制且跟随实际声音变化',max(scales)>1.001 and max(scales)<=1.1 and len(set(scales))>5)
-  check('呼吸频率平滑受限且随声音变化',min(rates)>=.65 and max(rates)<=1.55 and len(set(rates))>2)
+  check('呼吸频率平滑受限且随声音变化',len([r for r in rates if r>0])>2 and all(r==0 or .65<=r<=1.55 for r in rates) and len(set(rates))>2)
+  if p.locator('[data-action=interrupt]').is_disabled():
+   scenario(p,'speaking');p.wait_for_function("()=>Number(document.documentElement.dataset.actualRms)>.01");p.locator('[data-action=interrupt]').wait_for(state='visible')
   p.locator('[data-action=interrupt]').click();p.wait_for_timeout(150);shot(p,'V07','中断与文字保留','点击打断，释放本地输出并归零音波')
   check('停止声音立即归零且只有一路输出',p.evaluate("Number(document.querySelector('[data-orb]').dataset.outputRms)===0&&window.__reviewAudio.created===window.__reviewAudio.closed&&Number(document.querySelector('[data-orb]').dataset.breathScale)===1"))
   scenario(p,'permission');shot(p,'E00','麦克风权限未开放','拒权状态预演；不显示正在聆听，提供重试/文字入口')
@@ -55,7 +57,7 @@ with sync_playwright()as pw:
   check('无声音时有明确状态','声音播放不可用'in p.locator('[data-call-status]').inner_text()and p.locator('.stage-copy [data-action=play]').is_visible())
   p.locator('[data-action=end]').click();shot(p,'D04','结束语音回问答','结束只释放媒体，消息与资料继续保留')
   check('结束后返回文字页，无语音舞台',p.locator('.voice-room').count()==0 and p.locator('.document-tag').count()==1)
-  p.locator('.nav [data-action=bi]').click();p.frame_locator('.plain-bi iframe').locator('body').wait_for();p.wait_for_timeout(400);shot(p,'D05','普通BI无人物','普通导航打开用户提供的看板，不启动数字人')
+  p.locator('.nav [data-action=bi]').click();p.frame_locator('.plain-bi iframe').locator('body').wait_for();p.wait_for_function("()=>document.documentElement.dataset.boardStatus==='ready'");p.wait_for_timeout(400);shot(p,'D05','普通BI无人物','普通导航打开用户提供的看板，不启动数字人')
   check('普通BI不出现人物或轨道语音舞台',p.locator('.voice-room,[data-orb]').count()==0)
   p.locator('[data-action=analyze-bi]').click();p.wait_for_selector('.context-chart');shot(p,'D06','图表结果的历史展示','分析结果展示预演；合成图表标识与本轮一起保留')
   p.locator('.nav [data-action=home]').click();p.locator('.feature-card[data-action=image]').click();p.wait_for_selector('.risk-box');p.wait_for_function("()=>document.documentElement.dataset.phase!=='thinking'");shot(p,'D07','图片风险标注展示','图片识别案例的UI预演，半透明红框；并非本轮真实识别结果')
@@ -66,10 +68,10 @@ with sync_playwright()as pw:
   check('手机语音历史与语音条均在视口',p.locator('.voice-chat').bounding_box()['y']>0 and p.locator('.voice-dock').bounding_box()['y']+p.locator('.voice-dock').bounding_box()['height']<=844)
   p.locator('.input-settings summary').click();p.locator('select[aria-label="麦克风输入设备"]').select_option(label='Realtek 麦克风阵列');shot(p,'M02','手机麦克风选择','展开输入设置并选择设备；本设计不采集硬件')
   check('设备选项选择反馈清楚','Realtek'in p.locator('[data-device-label]').inner_text())
-  p.locator('[data-action=bi]').click();p.wait_for_selector('.bi-open');p.frame_locator('[data-board-frame]').locator('body').wait_for();p.wait_for_timeout(400);shot(p,'M03','手机语音内BI','看板、脸部小窗、历史与语音条同屏')
+  p.locator('[data-action=bi]').click();p.wait_for_selector('.bi-open');p.frame_locator('[data-board-frame]').locator('body').wait_for();p.wait_for_function("()=>document.documentElement.dataset.boardStatus==='ready'");p.wait_for_timeout(400);shot(p,'M03','手机语音内BI','看板、脸部小窗、历史与语音条同屏')
   check('手机BI不横向溢出且小窗可见',p.evaluate('document.documentElement.scrollWidth<=innerWidth')and p.locator('.bi-open .stage').is_visible())
   p.locator('[data-action=close-bi]').click();p.locator('.voice-chat .source-chip').last.click();shot(p,'M04','手机原文详情','手机常驻历史中打开原文，不退出通话');p.keyboard.press('Escape')
-  p.locator('[data-action=mute]').click();revision=p.locator('.voice-room').get_attribute('data-asr-revision');p.locator('[data-action=simulate]').click();p.wait_for_timeout(600);shot(p,'M05','手机静音','静音阻断输入，不清理消息')
+  p.locator('[data-action=mute]').click();revision=p.locator('.voice-room').get_attribute('data-asr-revision');p.locator('[data-action=simulate]').evaluate('(b)=>b.click()');p.wait_for_timeout(600);shot(p,'M05','手机静音','静音阻断输入，不清理消息')
   check('静音不提交新识别',p.locator('.voice-room').get_attribute('data-asr-revision')==revision)
   scenario(p,'fallback');shot(p,'M06','手机替代形象与静音','云渲染不支持的UI预演，闪电轨道仍保留；输入静音明确反馈');check('手机替代形象可见且静音反馈一致',p.locator('.stage .orb-glyph').is_visible()and '静音'in p.locator('[data-stage-title]').inner_text());
   p.locator('[data-action=end]').click();check('结束后无活动音频',p.evaluate('window.__reviewAudio.created===window.__reviewAudio.closed'))

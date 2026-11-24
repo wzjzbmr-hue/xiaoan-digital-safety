@@ -44,7 +44,7 @@ export class OrbPresenter{
 }
 export class OutputEnergy{
  constructor(audio,onEnergy){this.audio=audio;this.onEnergy=onEnergy;this.alive=true;this.context=new AudioContext();this.source=this.context.createMediaElementSource(audio);this.analyser=this.context.createAnalyser();this.analyser.fftSize=512;this.values=new Float32Array(this.analyser.fftSize);this.source.connect(this.analyser);this.analyser.connect(this.context.destination);this.read=this.read.bind(this);this.read();}
- async start(){await this.context.resume();await this.audio.play();}
+ async start(){await this.context.resume();if(!this.alive)return;await this.audio.play();}
  read(){if(!this.alive)return;this.analyser.getFloatTimeDomainData(this.values);const rms=Math.sqrt(this.values.reduce((s,v)=>s+v*v,0)/this.values.length);this.onEnergy(rms,!this.audio.paused&&!this.audio.ended);this.raf=requestAnimationFrame(this.read);}
- close(){this.alive=false;cancelAnimationFrame(this.raf);this.audio.pause();this.audio.removeAttribute('src');this.source.disconnect();this.analyser.disconnect();void this.context.close();this.onEnergy(0,false);}
+ close(){if(!this.alive)return;this.alive=false;cancelAnimationFrame(this.raf);this.audio.pause();this.audio.removeAttribute('src');this.source.disconnect();this.analyser.disconnect();void this.context.close();this.onEnergy(0,false);}
 }

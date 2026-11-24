@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-11-24T18:05:10.262708+00:00",
+  "recordedAt": "2026-11-24T18:57:09.258930+00:00",
   "branch": "design/voice-ui-refresh-20261125",
   "baseCommit": "cb0a170",
   "status": "design_preview_verified_pending_user_review",
@@ -9,19 +9,21 @@
     "review/board-theme.css": "a609330fbbd35d1dadc211ba08e6221def55683775f33628609b2b909c5b282e",
     "review/concept-scene.svg": "5bb16bb1fb792aff7c8df842ad5263a489507da2dcf3b663a9cf721137ae3d9b",
     "review/index.html": "399c47a9d48c18fd1b01698164bfe64692a220e3c3471e8db3e5144d590123fe",
-    "review/orb.mjs": "6fea070864a7debe074df176ee2d0ca828a462f96356fcb1b899b60b8386ab47",
-    "review/review.css": "5bbd6f9e758ccc01d9a348c2bae9c71f7a2d3a5909f43704b463ddc9f32562fb",
-    "review/review.mjs": "43e1a2dfa135be101fe8c337f7899977528fbd652b5041b4035e2de262308e63",
+    "review/orb.mjs": "7bd673654b1a9334552d819f838e07cf636d5d84572e7c6a979d07ba6b87ac38",
+    "review/review.css": "15ad633b29945a288b2888b47232a98e3556569bb04a5261408903dbd469d040",
+    "review/review.mjs": "0d831fb1fe2f53af0d9e6e56ce2db85f7335391fc459f0c98e6b7418df98921b",
     "review/serve.py": "59fc3dd200e985f14474401deb0fd8d673f991ee5915330fc0d99cdce8afca0f",
-    "review/test_review.py": "2993d12b71a9c91a7f5cfa9b408ab2117634819b598455e87d01cbb141201ca3",
+    "review/test_review.py": "4b15bde5a4338fca19a35a5587bab8797ca691798370a2d49aa99b1c45838fc7",
     "review/visual-tokens.css": "3387fd0b9c19f727c7c81265bf6d7f08fd4c71e85d25ccb0f975cd8cd51d1fca",
-    "review/test_bi_review.py": "12459571708a4c6167a5074804ab9ecd42088be487d7289663ca9c0c3bdff470"
+    "review/test_bi_review.py": "12459571708a4c6167a5074804ab9ecd42088be487d7289663ca9c0c3bdff470",
+    "review/test_demo.py": "d91d2f1e1f2f2fc16b1de699862b9d104aff20621a687b3ef0988aef187868ce"
   },
   "designFiles": {
-    "review/build_review.py": "2cf8c877c34eb65edd3e40b55c99423d2fc64471f0975437863a088c5c6de3b2",
+    "review/build_review.py": "f5261f1c875ce7c93a3f9d12bc3f6e33df269d5579637c1b4f508f4cff7dbef4",
     "review/concepts.html": "f2b590cafdc2ab842afb9d2b0c0fbfc04da4f552dedf9ac1a4bd09cd70b8149e",
-    "review/model.json": "5d25de5be51df4d5f1de50cc953a6682d61578da165766d26e97d45ab7749f7a",
-    "review/README.md": "e86668e5d47847d2f1f3c67fe549b2795567be6a069b270162fcd2cb0f1fb9a9"
+    "review/model.json": "04f19203f473d7f05d835078bef38e8167ed0bab5238e05fb4a0cb26ffc71e55",
+    "review/README.md": "1c81b6f0a76e5c31cee22eb5704efb2a06f136a565e0368702ee2b5f01bfe6e2",
+    "docs/demo-audit-20261125.md": "201f2d4ed45a6ea2d043cc472ea42b2cb818e0c778e1588320f39bcad208f9f5"
   },
   "assertions": [
     {
@@ -271,15 +273,171 @@
     {
       "name": "No runtime script errors",
       "pass": true
+    },
+    {
+      "name": "C01 静音丢弃未完成语句",
+      "pass": true
+    },
+    {
+      "name": "C02 切换设备废弃旧语句",
+      "pass": true
+    },
+    {
+      "name": "C03 连续点识别只提交一遍",
+      "pass": true
+    },
+    {
+      "name": "C04 打断保留静音",
+      "pass": true
+    },
+    {
+      "name": "C05 拒权时文字可问且不假装收音",
+      "pass": true
+    },
+    {
+      "name": "C06 语音控制命令不恢复为草稿",
+      "pass": true
+    },
+    {
+      "name": "C07 从看板继续语音分析",
+      "pass": true
+    },
+    {
+      "name": "C08 原文抽屉隔离背景操作",
+      "pass": true
+    },
+    {
+      "name": "C09 复制产生真实文字",
+      "pass": true
+    },
+    {
+      "name": "C10 文字回答可以立即停止",
+      "pass": true
+    },
+    {
+      "name": "C11 离开后迟到播放错误不污染页面",
+      "pass": true
+    },
+    {
+      "name": "C12 新问题立即停止旧播报",
+      "pass": true
+    },
+    {
+      "name": "C13 HOME与语音保留未发送草稿",
+      "pass": true
+    },
+    {
+      "name": "C14 新消息可见且阅读旧消息不被拉走",
+      "pass": true
+    },
+    {
+      "name": "C15 静音时更换设备不自动开麦",
+      "pass": true
+    },
+    {
+      "name": "C16 挂断废弃待提交的语句",
+      "pass": true
+    },
+    {
+      "name": "C17 中文输入法回车不误发送",
+      "pass": true
+    },
+    {
+      "name": "C18 浏览器后退前进不隐式重拨",
+      "pass": true
+    },
+    {
+      "name": "C19 直接链接只恢复非媒体页面",
+      "pass": true
+    },
+    {
+      "name": "C20 小屏横屏关键操作可达",
+      "pass": true
+    },
+    {
+      "name": "C21 空语音返回后正常打开BI",
+      "pass": true
+    },
+    {
+      "name": "C22 从看板进入语音保留筛选",
+      "pass": true
+    },
+    {
+      "name": "C23 人物连接时输入独立可用",
+      "pass": true
+    },
+    {
+      "name": "C24 播放失败不阻止文字并可重试",
+      "pass": true
+    },
+    {
+      "name": "C25 复制失败有真实反馈",
+      "pass": true
+    },
+    {
+      "name": "C26 播报中阅读依据并恢复焦点",
+      "pass": true
+    },
+    {
+      "name": "C27 用户文字不解释为HTML",
+      "pass": true
+    },
+    {
+      "name": "C28 空提交及双回车不重复问",
+      "pass": true
+    },
+    {
+      "name": "C29 键盘高度变化后输入可达",
+      "pass": true
+    },
+    {
+      "name": "C30 看板网络失败和重试",
+      "pass": true
+    },
+    {
+      "name": "C31 停止和操作回执不生成推荐问题",
+      "pass": true
+    },
+    {
+      "name": "C32 连接中挂断和重新进入无旧回调",
+      "pass": true
+    },
+    {
+      "name": "C33 连续播放只保留新的声音",
+      "pass": true
+    },
+    {
+      "name": "C34 开始说话即停止旧回答并显示反馈",
+      "pass": true
+    },
+    {
+      "name": "C35 通话时长真实递增并重置",
+      "pass": true
+    },
+    {
+      "name": "C36 看板中可恢复播放失败",
+      "pass": true
+    },
+    {
+      "name": "C37 看板中可恢复麦克风拒权",
+      "pass": true
+    },
+    {
+      "name": "C38 声音准备中也可以打断",
+      "pass": true
+    },
+    {
+      "name": "C39 声音准备超时有恢复入口",
+      "pass": true
     }
   ],
-  "screenshots": 36,
-  "privateCaptureManifestSHA256": "8b1f04e3ba5e68248d9a055cdc6211c3e1a3464a788853ae1cc87388d1597dc9",
-  "privateHTMLSHA256": "e3a90d5d508ec754528782ac94295aa1f9993daa77cf9080a56c96e3f88a8d74",
+  "screenshots": 79,
+  "privateCaptureManifestSHA256": "45d9e4a35d5555444f295bd75c3dc4398a05920b79807eab2a8eff05abf6e3a0",
+  "privateHTMLSHA256": "8bca35190c0fd2d696946e10d3228910f6b876292f8297b9eabf7c01c06b22e4",
   "diagram": {
     "status": "PASS",
-    "graphs": 7,
-    "screenshotNodes": 39,
+    "graphs": 13,
+    "screenshotNodes": 75,
     "labelNodeOverlaps": [],
     "pageErrors": [],
     "zoom": true,
@@ -363,7 +521,7 @@
   ],
   "biValidation": {
     "path": "bi-ui-verification.json",
-    "sha256": "72956cf423d8234d842e638a66584e0d142fb07b08783f0da3c0067bd4f2527b",
+    "sha256": "f8881de37adb75cbb07e699abbd26e054a33dfdfca6555350e55ebbdbafadaed",
     "dataComparisons": 11,
     "originalBusinessScriptsUnchanged": true
   },
@@ -387,5 +545,22 @@
     "newGenerationRequests": false,
     "portrait": "CSS-masked original flare concept, design-only; not a live avatar",
     "userAcceptance": "pending"
+  },
+  "demoRehearsal": {
+    "path": "demo-verification.json",
+    "sha256": "f009ccba48b726b3d7db9590227de10a1432a77eff9ae6dbbf8381e9f4e000e3",
+    "cases": 39,
+    "report": "http://127.0.0.1:4396/captures/demo/report.html",
+    "scope": "UI and controlled interactions; not real vendor certification",
+    "privateReportSHA256": "5a996eca0791bc9b8fa7789f0cfaeedaa20f4866c045195163895d5c2a26b86b",
+    "reportVerification": {
+      "status": "PASS",
+      "cases": 39,
+      "playableVideoLinks": 39,
+      "issueRows": 20,
+      "beforeStateLinks": 4,
+      "mobileNoHorizontalOverflow": true,
+      "pageErrors": []
+    }
   }
 }

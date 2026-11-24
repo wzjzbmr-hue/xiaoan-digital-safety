@@ -1,0 +1,1112 @@
+{
+  "recordedAt": "2026-11-24T18:57:09.254333+00:00",
+  "branch": "design/voice-ui-refresh-20261125",
+  "baseCommit": "93c76b5",
+  "scope": "UI rehearsal; no real ASR/RAG/avatar certification; clipboard and device events controlled",
+  "status": "verified_ui_rehearsal_user_acceptance_pending",
+  "sourceSnapshot": {
+    "review/review.mjs": "0d831fb1fe2f53af0d9e6e56ce2db85f7335391fc459f0c98e6b7418df98921b",
+    "review/orb.mjs": "7bd673654b1a9334552d819f838e07cf636d5d84572e7c6a979d07ba6b87ac38",
+    "review/review.css": "15ad633b29945a288b2888b47232a98e3556569bb04a5261408903dbd469d040",
+    "review/index.html": "399c47a9d48c18fd1b01698164bfe64692a220e3c3471e8db3e5144d590123fe",
+    "review/serve.py": "59fc3dd200e985f14474401deb0fd8d673f991ee5915330fc0d99cdce8afca0f",
+    "review/visual-tokens.css": "3387fd0b9c19f727c7c81265bf6d7f08fd4c71e85d25ccb0f975cd8cd51d1fca",
+    "review/concept-scene.svg": "5bb16bb1fb792aff7c8df842ad5263a489507da2dcf3b663a9cf721137ae3d9b",
+    "review/test_demo.py": "d91d2f1e1f2f2fc16b1de699862b9d104aff20621a687b3ef0988aef187868ce",
+    "review/board-theme.css": "a609330fbbd35d1dadc211ba08e6221def55683775f33628609b2b909c5b282e",
+    "review/board-presentation.mjs": "e9a0f9b9343e45e85abc3228b19ccc6ea843edfb00ecdd2c8ea899a876789735"
+  },
+  "cases": [
+    {
+      "id": "C01",
+      "title": "静音丢弃未完成语句",
+      "guard": "临时字幕 → 静音 → 不提交最终句",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@d6131304837ae4aaf5b5f9d359c0d57c.webm"
+    },
+    {
+      "id": "C02",
+      "title": "切换设备废弃旧语句",
+      "guard": "临时识别 → 选择新设备 → 不提交旧麦克风语句",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@05a8b804644ca230e1cd139613f24db0.webm"
+    },
+    {
+      "id": "C03",
+      "title": "连续点识别只提交一遍",
+      "guard": "连续点击识别 → 一个最终句、一次打开回执",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@f45630733a5d71884bbfbad04d900839.webm"
+    },
+    {
+      "id": "C04",
+      "title": "打断保留静音",
+      "guard": "静音 → 打断 → 麦克风仍静音",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@89574552973b330a4d20607f2736a2a9.webm"
+    },
+    {
+      "id": "C05",
+      "title": "拒权时文字可问且不假装收音",
+      "guard": "权限拒绝 → 文字回答完成 → 仍显示拒权",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@2a640df68ee75ac6815db1439e27d0f1.webm"
+    },
+    {
+      "id": "C06",
+      "title": "语音控制命令不恢复为草稿",
+      "guard": "文字打开BI → 结束语音 → 草稿为空",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@ba525990738abb9df4f5ac286d804029.webm"
+    },
+    {
+      "id": "C07",
+      "title": "从看板继续语音分析",
+      "guard": "普通BI → 进入语音分析 → 同一看板保持打开",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@3f55982b4da00c78f2e6c0412a3693ab.webm"
+    },
+    {
+      "id": "C08",
+      "title": "原文抽屉隔离背景操作",
+      "guard": "打开引用 → 背景inert → Escape恢复来源焦点",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@84092b549abb9339ffe259c1bca0e5ae.webm"
+    },
+    {
+      "id": "C09",
+      "title": "复制产生真实文字",
+      "guard": "点击复制 → 剪贴板适配器收到本条文字",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@ad986336888718322583681d43057e8a.webm"
+    },
+    {
+      "id": "C10",
+      "title": "文字回答可以立即停止",
+      "guard": "发送问题 → 停止回答 → 无迟到新增文字",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@453ee4641f3202508bdb99d87759c840.webm"
+    },
+    {
+      "id": "C11",
+      "title": "离开后迟到播放错误不污染页面",
+      "guard": "延迟播放失败 → 返回HOME → 不变成播放错误页",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@49e1ef8401780c276085c4ccffe0b712.webm"
+    },
+    {
+      "id": "C12",
+      "title": "新问题立即停止旧播报",
+      "guard": "正在播报 → 新问题 → 关闭旧音频输出",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@d17fdf3babf2a20e761033bd759a8c26.webm"
+    },
+    {
+      "id": "C13",
+      "title": "HOME与语音保留未发送草稿",
+      "guard": "输入草稿 → HOME → 语音 → 结束 → 原草稿仍在",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@9562afee386a54b99151e74fa04dc96d.webm"
+    },
+    {
+      "id": "C14",
+      "title": "新消息可见且阅读旧消息不被拉走",
+      "guard": "多轮对话 → 新提问可见 → 阅读顶部 → 增量不拉回",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@7ce30e45d0161876eb013dc20b4d0851.webm"
+    },
+    {
+      "id": "C15",
+      "title": "静音时更换设备不自动开麦",
+      "guard": "静音 → 切换输入 → 保留静音及选择",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@21ce9c881fd6243a66446dc6257c333b.webm"
+    },
+    {
+      "id": "C16",
+      "title": "挂断废弃待提交的语句",
+      "guard": "临时字幕 → 挂断 → 无后台打开BI或问答",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@81b5b49d97dc0f5cdcd71235a1fcdb0e.webm"
+    },
+    {
+      "id": "C17",
+      "title": "中文输入法回车不误发送",
+      "guard": "组合输入回车/Shift+Enter → 保留草稿不提交",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@e4467c5611286d4c795bc87930daccf3.webm"
+    },
+    {
+      "id": "C18",
+      "title": "浏览器后退前进不隐式重拨",
+      "guard": "语音 → 后退 → 前进 → 不重建通话",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@f58b982ffdf40792741e274a0f626ac1.webm"
+    },
+    {
+      "id": "C19",
+      "title": "直接链接只恢复非媒体页面",
+      "guard": "直接访问chat链接 → 文字页；voice链接 → HOME",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@ddf30fd7f17c72c3a6677f0af545e6dc.webm"
+    },
+    {
+      "id": "C20",
+      "title": "小屏横屏关键操作可达",
+      "guard": "横屏/320px → 挂断、聊天输入、语音条不重叠遮挡",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@8f8d7b76f1d76a83a08fcff665674576.webm"
+    },
+    {
+      "id": "C21",
+      "title": "空语音返回后正常打开BI",
+      "guard": "进入语音未打开BI → 结束 → 普通BI真实加载",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@41f0cfcf9f5a4c3e8217444fab30f3f7.webm"
+    },
+    {
+      "id": "C22",
+      "title": "从看板进入语音保留筛选",
+      "guard": "选择月份 → 进入语音 → 原看板实例及月份保持",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@9c55a36df0fa403b99aaf206c43e5459.webm"
+    },
+    {
+      "id": "C23",
+      "title": "人物连接时输入独立可用",
+      "guard": "人物尚未就绪 → 文字控制BI → 最终连接完成",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@ba1bb8b13f7dd53faa8bb95605939088.webm"
+    },
+    {
+      "id": "C24",
+      "title": "播放失败不阻止文字并可重试",
+      "guard": "声音错误 → 文字提问 → 错误仍明确 → 重试实际音频",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@44265e741ee57023c14ab2c86e7b65e9.webm"
+    },
+    {
+      "id": "C25",
+      "title": "复制失败有真实反馈",
+      "guard": "剪贴板拒绝 → 明确失败 → 不谎称复制成功",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@34202b5ed2db8681ca8ef81c3523151c.webm"
+    },
+    {
+      "id": "C26",
+      "title": "播报中阅读依据并恢复焦点",
+      "guard": "实际合成音频 → 打开原文 → 焦点留在抽屉 → 返回通话",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@aeb525f1833eaefb08ad40f75c7d0891.webm"
+    },
+    {
+      "id": "C27",
+      "title": "用户文字不解释为HTML",
+      "guard": "含HTML文本 → 纯文本气泡 → 不执行脚本",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@2a58befe11f11a551f510aec375cf432.webm"
+    },
+    {
+      "id": "C28",
+      "title": "空提交及双回车不重复问",
+      "guard": "空白 → 不提交；连续提交 → 仅一个用户问题",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@2494ee585ca170bc4de101f0d62d5577.webm"
+    },
+    {
+      "id": "C29",
+      "title": "键盘高度变化后输入可达",
+      "guard": "390×480模拟软键盘空间 → 输入、发送、挂断不在视口外",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@ab2e93221ea524a155dde61258dc0c24.webm"
+    },
+    {
+      "id": "C30",
+      "title": "看板网络失败和重试",
+      "guard": "中断看板请求 → 明确失败 → 重试 → 原数据加载成功",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@863b17457c279794d6aa17f547e6b7f0.webm"
+    },
+    {
+      "id": "C31",
+      "title": "停止和操作回执不生成推荐问题",
+      "guard": "停止空回答/BI操作回执 → 不提供伪建议",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@a39c2aa7481cc0bb1483f033bd3a89c0.webm"
+    },
+    {
+      "id": "C32",
+      "title": "连接中挂断和重新进入无旧回调",
+      "guard": "第一次连接中挂断 → 再次进入 → 仅等待新连接",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@46c5e8785a51c64ac2cfe2902c97453d.webm"
+    },
+    {
+      "id": "C33",
+      "title": "连续播放只保留新的声音",
+      "guard": "首个播放迟到失败 → 第二次实际播放 → 旧失败不影响新播放",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@61b4714d90f294a4bf4acea328d9c32a.webm"
+    },
+    {
+      "id": "C34",
+      "title": "开始说话即停止旧回答并显示反馈",
+      "guard": "旧回答增量中 → 识别开始 → 旧回答显示已停止",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@32246905a45c0de5469102a630d034a8.webm"
+    },
+    {
+      "id": "C35",
+      "title": "通话时长真实递增并重置",
+      "guard": "进入语音 → 时长递增 → 结束后重新进入从零开始",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@f831b7c4331e22519e75524005679ac9.webm"
+    },
+    {
+      "id": "C36",
+      "title": "看板中可恢复播放失败",
+      "guard": "语音BI内声音失败 → 不离开看板即可重试",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@8801ee59e3ddf2613b199ba61fa105be.webm"
+    },
+    {
+      "id": "C37",
+      "title": "看板中可恢复麦克风拒权",
+      "guard": "语音BI内麦克风拒权 → 重试可见 → 保留看板和会话",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@cc8ff6b2053474b0911f6e3d7754269c.webm"
+    },
+    {
+      "id": "C38",
+      "title": "声音准备中也可以打断",
+      "guard": "播放准备未完成 → 打断可用 → 释放输出回到聆听",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@6741ad51c507bb18fced9dfaabbe26d7.webm"
+    },
+    {
+      "id": "C39",
+      "title": "声音准备超时有恢复入口",
+      "guard": "播放准备一直未完成 → 8秒上限 → 失败提示且输入仍可用",
+      "pass": true,
+      "pageErrors": [],
+      "video": "page@637c09baaa4307cb1ccde8aeccd38dac.webm"
+    }
+  ],
+  "screenshots": [
+    {
+      "id": "C01",
+      "title": "静音丢弃未完成语句",
+      "condition": "静音丢弃未完成语句",
+      "file": "C01.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "747e6db98d3fd61081074f61610573e1609c31bf162f5b5cc4611abbb6e97209",
+      "suite": "demo"
+    },
+    {
+      "id": "C02",
+      "title": "切换设备废弃旧语句",
+      "condition": "切换设备废弃旧语句",
+      "file": "C02.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "138be611a6193c1cd9061eff91725f2c0030bc26cd63bfda8d881a056c7ee4c7",
+      "suite": "demo"
+    },
+    {
+      "id": "C03",
+      "title": "连续点识别只提交一遍",
+      "condition": "连续点识别只提交一遍",
+      "file": "C03.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "753578f87e42ac2e6f6031561ce58a7225aa8e1b88f99dddb81bbe46f8a7b8d4",
+      "suite": "demo"
+    },
+    {
+      "id": "C04",
+      "title": "打断保留静音",
+      "condition": "打断保留静音",
+      "file": "C04.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "3004d36fddba442d7fdf4ba62fc63cc867003371fdaa060516dea822f6ae1e77",
+      "suite": "demo"
+    },
+    {
+      "id": "C05",
+      "title": "拒权时文字可问且不假装收音",
+      "condition": "拒权时文字可问且不假装收音",
+      "file": "C05.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "permission",
+      "sha256": "97663e2de764391749794098a7ba83993b2b71aa6eba75b0a5a2b9f3902ac637",
+      "suite": "demo"
+    },
+    {
+      "id": "C06",
+      "title": "语音控制命令不恢复为草稿",
+      "condition": "语音控制命令不恢复为草稿",
+      "file": "C06.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "ab5873766864486f3299e3e563347a01f05f4490c8542a3816fe94b4deaee19b",
+      "suite": "demo"
+    },
+    {
+      "id": "C07",
+      "title": "从看板继续语音分析",
+      "condition": "从看板继续语音分析",
+      "file": "C07.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "36cfb48735d422641dd15af43c75621e09050574851f7c7b4c0a2cac633b3629",
+      "suite": "demo"
+    },
+    {
+      "id": "C08",
+      "title": "原文抽屉隔离背景操作",
+      "condition": "原文抽屉隔离背景操作",
+      "file": "C08.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "53648da96a118417f9f561491ba79eeb941c5697468a1aaa4ae4cbcc4706bacc",
+      "suite": "demo"
+    },
+    {
+      "id": "C09",
+      "title": "复制产生真实文字",
+      "condition": "复制产生真实文字",
+      "file": "C09.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "b7744f34d78f7ca285b94ab4a11dd91afd48830e6b34fae59208955083a4cb28",
+      "suite": "demo"
+    },
+    {
+      "id": "C10",
+      "title": "文字回答可以立即停止",
+      "condition": "文字回答可以立即停止",
+      "file": "C10.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "cb132e999c6eb2e1bb8ef8ca91ca62b66ffafd605ff7aae673ef5d13a0e7b8b7",
+      "suite": "demo"
+    },
+    {
+      "id": "C11",
+      "title": "离开后迟到播放错误不污染页面",
+      "condition": "离开后迟到播放错误不污染页面",
+      "file": "C11.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "home",
+      "phase": "ready",
+      "sha256": "eae6b3d1f4a25eb1406a75f02701a5d7e0c440548d8d536e818370fb5ed4519b",
+      "suite": "demo"
+    },
+    {
+      "id": "C12",
+      "title": "新问题立即停止旧播报",
+      "condition": "新问题立即停止旧播报",
+      "file": "C12.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "thinking",
+      "sha256": "8b0abf138da6038918b58c956d414a403375ddf742cb36a1e5e4f192a07db0be",
+      "suite": "demo"
+    },
+    {
+      "id": "C13",
+      "title": "HOME与语音保留未发送草稿",
+      "condition": "HOME与语音保留未发送草稿",
+      "file": "C13.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "92b50c427066781fd2bee670a28ddd74bdfeaac3a57266a9e33596f9be6a7bde",
+      "suite": "demo"
+    },
+    {
+      "id": "C14",
+      "title": "新消息可见且阅读旧消息不被拉走",
+      "condition": "新消息可见且阅读旧消息不被拉走",
+      "file": "C14.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "389f91ce507c428367d4f2799be28703dbf75ed0c915cd35dec2d64c15fe5240",
+      "suite": "demo"
+    },
+    {
+      "id": "C15",
+      "title": "静音时更换设备不自动开麦",
+      "condition": "静音时更换设备不自动开麦",
+      "file": "C15.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "70110a19e34bdfa3947d67e6dfcbc8106b85d7f14a67eb11f03663126e605f54",
+      "suite": "demo"
+    },
+    {
+      "id": "C16",
+      "title": "挂断废弃待提交的语句",
+      "condition": "挂断废弃待提交的语句",
+      "file": "C16.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "08feb41379a8c57f7ac4c79ce15636120696d6ee7cb1a1bbd1e29bdf7df583d4",
+      "suite": "demo"
+    },
+    {
+      "id": "C17",
+      "title": "中文输入法回车不误发送",
+      "condition": "中文输入法回车不误发送",
+      "file": "C17.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "9c176f1f1466430a89bc14fbb4e14d15b3f8623b02282eccd9df407feeff848f",
+      "suite": "demo"
+    },
+    {
+      "id": "C18",
+      "title": "浏览器后退前进不隐式重拨",
+      "condition": "浏览器后退前进不隐式重拨",
+      "file": "C18.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "home",
+      "phase": "ready",
+      "sha256": "2a609a0602ca1784d6875fe756fb2ae73337d028560e836c02aa90a2fabdc2af",
+      "suite": "demo"
+    },
+    {
+      "id": "C19",
+      "title": "直接链接只恢复非媒体页面",
+      "condition": "直接链接只恢复非媒体页面",
+      "file": "C19.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "home",
+      "phase": "ready",
+      "sha256": "d799b704a8c32d8df863838d0a486431e40f6891a09654b94c4c4d17a0f50710",
+      "suite": "demo"
+    },
+    {
+      "id": "C20",
+      "title": "小屏横屏关键操作可达",
+      "condition": "小屏横屏关键操作可达",
+      "file": "C20.png",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "e0086813a0c2be0a06fd8ae17bf4d48ef58eba66c5003e79fef67539a01228a5",
+      "suite": "demo"
+    },
+    {
+      "id": "C21",
+      "title": "空语音返回后正常打开BI",
+      "condition": "空语音返回后正常打开BI",
+      "file": "C21.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "board",
+      "phase": "ready",
+      "sha256": "f91e9dc4537c169a25ff0f9b5a688398b95b0515883291d955250ecf23137af6",
+      "suite": "demo"
+    },
+    {
+      "id": "C22",
+      "title": "从看板进入语音保留筛选",
+      "condition": "从看板进入语音保留筛选",
+      "file": "C22.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "3d5e242ef1b0e28b4e983c94b797edc209b563397a7f8b68b6e277af07ef337e",
+      "suite": "demo"
+    },
+    {
+      "id": "C23",
+      "title": "人物连接时输入独立可用",
+      "condition": "人物连接时输入独立可用",
+      "file": "C23.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "3a9f9d9cc562d9081fad4b68e361cf66f044f728e9a4c0d45cca2cfe9bc3af7a",
+      "suite": "demo"
+    },
+    {
+      "id": "C24",
+      "title": "播放失败不阻止文字并可重试",
+      "condition": "播放失败不阻止文字并可重试",
+      "file": "C24.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "speaking",
+      "sha256": "12f9da12956367d79ce38f861a4cb675c54c545291ce7e8d096fa8aeb196aa21",
+      "suite": "demo"
+    },
+    {
+      "id": "C25",
+      "title": "复制失败有真实反馈",
+      "condition": "复制失败有真实反馈",
+      "file": "C25.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "3a9cb3d3d3e2d8d591f49a52b9cc6419c212dc146a5e84fe8250877ae1b60831",
+      "suite": "demo"
+    },
+    {
+      "id": "C26",
+      "title": "播报中阅读依据并恢复焦点",
+      "condition": "播报中阅读依据并恢复焦点",
+      "file": "C26.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "speaking",
+      "sha256": "c8e45e94b1f3b4d8286c6b8b6f035028cb6bf593355fe3a5a59746b929cb9671",
+      "suite": "demo"
+    },
+    {
+      "id": "C27",
+      "title": "用户文字不解释为HTML",
+      "condition": "用户文字不解释为HTML",
+      "file": "C27.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "747c3441832216b6830829a2d6d4398f855016e5b6c1c0e502ad872354dbe25e",
+      "suite": "demo"
+    },
+    {
+      "id": "C28",
+      "title": "空提交及双回车不重复问",
+      "condition": "空提交及双回车不重复问",
+      "file": "C28.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "chat",
+      "phase": "ready",
+      "sha256": "7c2faf109941cb99e988abf0d36cc8e1f12c2c3b9a21bac6ff73fcf6f513eb14",
+      "suite": "demo"
+    },
+    {
+      "id": "C29",
+      "title": "键盘高度变化后输入可达",
+      "condition": "键盘高度变化后输入可达",
+      "file": "C29.png",
+      "viewport": {
+        "width": 390,
+        "height": 480
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "d5b5cf353b2d9a1ce8c48d5bf17b1a5e3a3ed23bbb990058095577e4f682a728",
+      "suite": "demo"
+    },
+    {
+      "id": "C30E",
+      "title": "看板网络失败与重试入口",
+      "condition": "看板网络失败与重试入口",
+      "file": "C30E.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "board",
+      "phase": "ready",
+      "sha256": "5159982c1418370fc91b9f97072c64641c2523b8aee8dc8f34b4ecce8f2d77d3",
+      "suite": "demo"
+    },
+    {
+      "id": "C30",
+      "title": "看板网络失败和重试",
+      "condition": "看板网络失败和重试",
+      "file": "C30.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "board",
+      "phase": "ready",
+      "sha256": "f91e9dc4537c169a25ff0f9b5a688398b95b0515883291d955250ecf23137af6",
+      "suite": "demo"
+    },
+    {
+      "id": "C31",
+      "title": "停止和操作回执不生成推荐问题",
+      "condition": "停止和操作回执不生成推荐问题",
+      "file": "C31.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "0ee8a550b5d42bdc9ec37c04216a30b16c8e84849aae56aec5a10d23d102c4b8",
+      "suite": "demo"
+    },
+    {
+      "id": "C32",
+      "title": "连接中挂断和重新进入无旧回调",
+      "condition": "连接中挂断和重新进入无旧回调",
+      "file": "C32.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "efdbd603d595b7120350ead1894d543899c65a85d763968dedb309e5c49e747a",
+      "suite": "demo"
+    },
+    {
+      "id": "C33",
+      "title": "连续播放只保留新的声音",
+      "condition": "连续播放只保留新的声音",
+      "file": "C33.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "speaking",
+      "sha256": "82eb21c0d13e75f8a4cc2205f0d04770ffa79c3b1bba9e26022b35b8d6cf307d",
+      "suite": "demo"
+    },
+    {
+      "id": "C34",
+      "title": "开始说话即停止旧回答并显示反馈",
+      "condition": "开始说话即停止旧回答并显示反馈",
+      "file": "C34.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "9e0ca8a0108a2141da5f1ee9b03ec545b99f60977dba272f85eb9b8eb261f737",
+      "suite": "demo"
+    },
+    {
+      "id": "C35",
+      "title": "通话时长真实递增并重置",
+      "condition": "通话时长真实递增并重置",
+      "file": "C35.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "connecting",
+      "sha256": "8cc95fd16379e6639ed497b496d7f3b64dbb07e5fc34fdc42165531bc0983575",
+      "suite": "demo"
+    },
+    {
+      "id": "C36E",
+      "title": "看板内声音失败与重试入口",
+      "condition": "看板内声音失败与重试入口",
+      "file": "C36E.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "audio-error",
+      "sha256": "aa65f75234aaf09e14e5e9e7fbb225f1b513e7434360b39c1805ec19a7a3703b",
+      "suite": "demo"
+    },
+    {
+      "id": "C36",
+      "title": "看板中可恢复播放失败",
+      "condition": "看板中可恢复播放失败",
+      "file": "C36.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "speaking",
+      "sha256": "fd80f74f73cedbfc5816bc48edf55084fc7b4bf7744470923155a7da0ff0ac09",
+      "suite": "demo"
+    },
+    {
+      "id": "C37E",
+      "title": "看板内麦克风拒权与重试入口",
+      "condition": "看板内麦克风拒权与重试入口",
+      "file": "C37E.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "voice",
+      "phase": "permission",
+      "sha256": "c3e0441a0e2c3d27e86bd070af28422eed144c9d1fa0099a965dc5678edcf6af",
+      "suite": "demo"
+    },
+    {
+      "id": "C37",
+      "title": "看板中可恢复麦克风拒权",
+      "condition": "看板中可恢复麦克风拒权",
+      "file": "C37.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "930926f14008259b267ba5a4f26710aa9b2ae1a201576a9cad37f511b9a8bef9",
+      "suite": "demo"
+    },
+    {
+      "id": "C38P",
+      "title": "声音准备中可打断",
+      "condition": "声音准备中可打断",
+      "file": "C38P.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "audio-starting",
+      "sha256": "db61b8aef17b877593f78560ebd0a1817c75ff39796658860c34fe6a3ddbe698",
+      "suite": "demo"
+    },
+    {
+      "id": "C38",
+      "title": "声音准备中也可以打断",
+      "condition": "声音准备中也可以打断",
+      "file": "C38.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "listening",
+      "sha256": "7c573cd052966684169bf53feadb8d9c7d38fb5e0e37fecffef557de89d11551",
+      "suite": "demo"
+    },
+    {
+      "id": "C39",
+      "title": "声音准备超时有恢复入口",
+      "condition": "声音准备超时有恢复入口",
+      "file": "C39.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "view": "voice",
+      "phase": "audio-error",
+      "sha256": "e1e152bcdbb3458a45ba02d6e9fc8713cdc973b9a5422c2a4feb753250f06ef8",
+      "suite": "demo"
+    }
+  ],
+  "assertions": [
+    {
+      "name": "C01 静音丢弃未完成语句",
+      "pass": true
+    },
+    {
+      "name": "C02 切换设备废弃旧语句",
+      "pass": true
+    },
+    {
+      "name": "C03 连续点识别只提交一遍",
+      "pass": true
+    },
+    {
+      "name": "C04 打断保留静音",
+      "pass": true
+    },
+    {
+      "name": "C05 拒权时文字可问且不假装收音",
+      "pass": true
+    },
+    {
+      "name": "C06 语音控制命令不恢复为草稿",
+      "pass": true
+    },
+    {
+      "name": "C07 从看板继续语音分析",
+      "pass": true
+    },
+    {
+      "name": "C08 原文抽屉隔离背景操作",
+      "pass": true
+    },
+    {
+      "name": "C09 复制产生真实文字",
+      "pass": true
+    },
+    {
+      "name": "C10 文字回答可以立即停止",
+      "pass": true
+    },
+    {
+      "name": "C11 离开后迟到播放错误不污染页面",
+      "pass": true
+    },
+    {
+      "name": "C12 新问题立即停止旧播报",
+      "pass": true
+    },
+    {
+      "name": "C13 HOME与语音保留未发送草稿",
+      "pass": true
+    },
+    {
+      "name": "C14 新消息可见且阅读旧消息不被拉走",
+      "pass": true
+    },
+    {
+      "name": "C15 静音时更换设备不自动开麦",
+      "pass": true
+    },
+    {
+      "name": "C16 挂断废弃待提交的语句",
+      "pass": true
+    },
+    {
+      "name": "C17 中文输入法回车不误发送",
+      "pass": true
+    },
+    {
+      "name": "C18 浏览器后退前进不隐式重拨",
+      "pass": true
+    },
+    {
+      "name": "C19 直接链接只恢复非媒体页面",
+      "pass": true
+    },
+    {
+      "name": "C20 小屏横屏关键操作可达",
+      "pass": true
+    },
+    {
+      "name": "C21 空语音返回后正常打开BI",
+      "pass": true
+    },
+    {
+      "name": "C22 从看板进入语音保留筛选",
+      "pass": true
+    },
+    {
+      "name": "C23 人物连接时输入独立可用",
+      "pass": true
+    },
+    {
+      "name": "C24 播放失败不阻止文字并可重试",
+      "pass": true
+    },
+    {
+      "name": "C25 复制失败有真实反馈",
+      "pass": true
+    },
+    {
+      "name": "C26 播报中阅读依据并恢复焦点",
+      "pass": true
+    },
+    {
+      "name": "C27 用户文字不解释为HTML",
+      "pass": true
+    },
+    {
+      "name": "C28 空提交及双回车不重复问",
+      "pass": true
+    },
+    {
+      "name": "C29 键盘高度变化后输入可达",
+      "pass": true
+    },
+    {
+      "name": "C30 看板网络失败和重试",
+      "pass": true
+    },
+    {
+      "name": "C31 停止和操作回执不生成推荐问题",
+      "pass": true
+    },
+    {
+      "name": "C32 连接中挂断和重新进入无旧回调",
+      "pass": true
+    },
+    {
+      "name": "C33 连续播放只保留新的声音",
+      "pass": true
+    },
+    {
+      "name": "C34 开始说话即停止旧回答并显示反馈",
+      "pass": true
+    },
+    {
+      "name": "C35 通话时长真实递增并重置",
+      "pass": true
+    },
+    {
+      "name": "C36 看板中可恢复播放失败",
+      "pass": true
+    },
+    {
+      "name": "C37 看板中可恢复麦克风拒权",
+      "pass": true
+    },
+    {
+      "name": "C38 声音准备中也可以打断",
+      "pass": true
+    },
+    {
+      "name": "C39 声音准备超时有恢复入口",
+      "pass": true
+    }
+  ],
+  "privateManifestSHA256": "b8f7e81dda7f6d1cc189ad236dd191b23b9dbf62526137cec0e5ec3fe398c3c2",
+  "baseline": {
+    "cases": 20,
+    "passed": 7,
+    "productBehaviorFailed": 12,
+    "harnessErrorCase": "C11",
+    "privateManifestSHA256": "0d3f9f5fc3863d902ab2919e13a1582cb76fd99b2c3407cf5c532bd25eedafc5",
+    "archivedSourcesMatchOriginalSHA256": true
+  },
+  "realASR": false,
+  "realRAG": false,
+  "realCloudAvatar": false,
+  "realMicrophoneOrAEC": false,
+  "actualLocalWAV": true,
+  "originalBIDataUnchanged": true,
+  "userAcceptance": "pending",
+  "productionChanged": false
+}
