@@ -12,7 +12,7 @@
   },
   "sourceSnapshot": {
     "algorithm": "sha256",
-    "digest": "2ad56338ef5209f5b1e0aecad01af69e63950bc5b78371945132c11cb58483dd",
+    "digest": "f60d6adde8302159fe265aebf92936a53792b7efa61dcd0a193bfcaec3101869",
     "files": [
       {
         "path": "app/answer-format.mjs",
@@ -31,8 +31,8 @@
       },
       {
         "path": "app/app.mjs",
-        "bytes": 51522,
-        "sha256": "155b1d2b2461c38650a245a588a7cee9a65265317eaa605a1113ef11557df4e9"
+        "bytes": 51557,
+        "sha256": "a5e0655c948fed59c3c46eabd8c8c640b0e3f64d6c2413c136c988bee6bbaff9"
       },
       {
         "path": "app/avatar-adapter.mjs",
@@ -56,8 +56,8 @@
       },
       {
         "path": "app/pending-avatar.mjs",
-        "bytes": 2644,
-        "sha256": "b520e470e949a576c72a0fb043146883dc80c8c1af6501bc764eed95942e10b8"
+        "bytes": 3578,
+        "sha256": "dcc16c3ff2436fabaa8a36a2bddf2110829f21938e4325969dd0fd5ab6bbf28a"
       },
       {
         "path": "app/source-reader.mjs",
@@ -66,8 +66,8 @@
       },
       {
         "path": "app/voice-controller.mjs",
-        "bytes": 4377,
-        "sha256": "5b85be2ce6672edec84a46a2ae9ed19de8a4d105e47b88a1bd4f016b43de6fff"
+        "bytes": 4397,
+        "sha256": "5a578d3a8449013309173656de4f6facd7cea8e1dccdde861ae37b3514bba6a5"
       },
       {
         "path": "app/voice-view.mjs",
@@ -151,8 +151,8 @@
       },
       {
         "path": "src/server/voice-gateway.mjs",
-        "bytes": 5529,
-        "sha256": "ae0fb5ea8786eec95afa5c0d0a58afdaa3506a61a1f7aa1fcbe0382e9375b036"
+        "bytes": 5656,
+        "sha256": "41a8c6bc459c0278e40302e5199f59834648a22dcbd8ebbf76e2726eac775b80"
       },
       {
         "path": "src/shared/demo-cases.mjs",
@@ -186,8 +186,8 @@
       },
       {
         "path": "src/voice-kit/session.js",
-        "bytes": 10045,
-        "sha256": "69f5cde28ba40d12bf0800e46ac027fb14456e574f963abf9175d7d07a45c860"
+        "bytes": 11022,
+        "sha256": "fb10dc3b077a397e69bbc59fdce3d85bf648296738140eb17af7a98db4c81684"
       },
       {
         "path": "src/voice-kit/speech-policy.js",
@@ -206,13 +206,13 @@
       },
       {
         "path": "tools/backend-models.mjs",
-        "bytes": 37192,
-        "sha256": "fcf2cb15677b6cfafd96200004d6d1d13e68a4cbf5a8462d1253d8384e4287b2"
+        "bytes": 37280,
+        "sha256": "52c3854f40e433093b47c96876c9888f77c4e1a0fe5c6f5fa2ce29e36a10c287"
       },
       {
         "path": "tools/voice-models.mjs",
-        "bytes": 7923,
-        "sha256": "f880c0ebdce8ad2aaef310c95202de65bcc9d6d9207728cc8f275471aa52ae0a"
+        "bytes": 8990,
+        "sha256": "6ac15bd5521c21707867cb4266acd23945fe0179dad39de04fc91409eea0fc8c"
       }
     ]
   },
@@ -303,7 +303,7 @@
     },
     {
       "file": "app/pending-avatar.mjs",
-      "responsibility": "并行连接人物；等待真实就绪才交付；取消隔离迟到签名"
+      "responsibility": "并行连接人物；签名与连接整体35秒保护；等待真实就绪才交付；取消隔离迟到签名"
     },
     {
       "file": "src/voice-kit/session.js",
@@ -1255,7 +1255,7 @@
   "voiceDictionary": [
     {
       "field": "mediaSession {sessionId,owner,conversationId,createdAt,active,sockets}",
-      "meaning": "进程内Map；660秒过期在访问时清理；一个owner一个许可；与SQLite会话多次进入关联；重启丢弃，不恢复通话"
+      "meaning": "进程内Map；660秒过期在访问时清理；容量达到32时优先逐出已结束许可；一个owner一个许可；与SQLite会话多次进入关联；重启丢弃，不恢复通话"
     },
     {
       "field": "voice snapshot {phase,active,ready,busy,muted,media,audioBlocked,draft,submitted,answer,history,counts}",
@@ -1270,8 +1270,8 @@
       "meaning": "WebSocket适配协议；PCM只发送实时识别服务，不入产品日志；ready前不伪称可识别"
     },
     {
-      "field": "job {generation,controller,item,requestId}",
-      "meaning": "当前输入代际/AbortSignal与媒体原生requestID；插话/挂断先失效，再清理，迟到响应不接管新轮"
+      "field": "job {generation,controller,item,kind,requestId}",
+      "meaning": "kind=answer或replay；重播复用输出忙闲、回声与打断守卫，不新建问答；当前代际/AbortSignal与媒体原生requestID；插话/挂断先失效，再清理，迟到响应不接管新轮"
     },
     {
       "field": "turn item {id,question,answer,status,speech,sources,error?}",
@@ -1316,6 +1316,11 @@
       "kind": "stateDiagram-v2",
       "source": "stateDiagram-v2\n  [*] --> disabled: 未启用或未装配\n  [*] --> reviewing: 有图且已装配\n  reviewing --> located: 有有效坐标且run仍有效\n  reviewing --> no_regions: 复核成功但无可靠位置\n  reviewing --> unavailable: 协议故障或40秒超时\n  reviewing --> discarded: 取消或旧run失效\n  located --> [*]: 当前answer_done带图 持久化快照\n  no_regions --> [*]: 保留文字与原图 说明未定位\n  unavailable --> [*]: 保留原观察和文字 说明未定位\n  disabled --> [*]: 保持原问答\n  discarded --> [*]: 不保存标注 不补发旧答案"
     },
+    "S2-S04": {
+      "title": "人物准备超时与恢复（不门禁ASR）",
+      "kind": "stateDiagram-v2",
+      "source": "stateDiagram-v2\n [*] --> signing: 明确进入语音\n signing --> connecting: 收到有效受限URL\n signing --> error: HTTP失败或整体35秒到期\n connecting --> connected: 原生RTC与WS均就绪\n connecting --> error: 原生失败或整体35秒到期\n connected --> error: 原生WS断开\n error --> signing: 用户明确重试人物\n signing --> discarded: 挂断或离开\n connecting --> discarded: 挂断或离开\n connected --> closed: 挂断或离开\n note right of error\n ASR与文字继续\n 已完成文字保留\n 可主动重播原答案\n end note\n note right of discarded\n 撤销代际和AbortSignal\n 迟到签名不得加载人物\n end note"
+    },
     "S2-C01": {
       "title": "实际语音组件与替换边界",
       "kind": "flowchart",
@@ -1324,7 +1329,7 @@
     "S2-Q01": {
       "title": "点击即进入语音与真实回答交付",
       "kind": "sequenceDiagram",
-      "source": "sequenceDiagram\n participant UI as 已批准全屏UI\n participant C as 控制器/交互核心\n participant G as 同源媒体网关\n participant A as ASR适配器\n participant Q as 原会话POST流\n participant V as 人物适配器\n UI->>C: 一次点击进入，沿用conversationId\n C->>G: 创建owner媒体许可\n par 输入独立启动\n C->>A: 请求麦克风/连接WS\n A-->>UI: ready与连续修订partial\n and 人物并行准备\n C->>G: 签名请求\n G-->>V: 必要受限URL\n V-->>UI: 实际connected或独立失败\n end\n A->>C: final/短停顿合并/守卫后提交\n C->>Q: 同conversationId，当前turn，signal\n Q-->>UI: 流式消息/引用/建议\n Q-->>C: 累积正文（保留原文）\n C->>V: 文本分块；唯一音视频\n Q-->>C: 真实回答完成\n C->>V: finish文本流\n V-->>C: 匹配requestId的FINISHED\n C-->>UI: 可继续输入；历史仍在原会话\n Note over UI,V: 引用/历史局部更新，不重建人物；人物失败不封锁ASR与文字\n Note over C,Q: 插话/挂断先撤销当前代际并abort原turn；迟到不得补播"
+      "source": "sequenceDiagram\n participant UI as 已批准全屏UI\n participant C as 控制器/交互核心\n participant G as 同源媒体网关\n participant A as ASR适配器\n participant Q as 原会话POST流\n participant V as 人物适配器\n UI->>C: 一次点击进入，沿用conversationId\n C->>G: 创建owner媒体许可\n par 输入独立启动\n C->>A: 请求麦克风/连接WS\n A-->>UI: ready与连续修订partial\n and 人物并行准备\n C->>G: 签名请求（连接整体35秒保护）\n G-->>V: 必要受限URL\n V-->>UI: 实际connected或独立失败\n end\n A->>C: final/短停顿合并/守卫后提交\n C->>Q: 同conversationId，当前turn，signal\n Q-->>UI: 流式消息/引用/建议\n Q-->>C: 累积正文（保留原文）\n C->>V: 文本分块；唯一音视频\n Q-->>C: 真实回答完成\n C->>V: finish文本流\n V-->>C: 匹配requestId的FINISHED\n C-->>UI: 可继续输入；历史仍在原会话\n Note over UI,V: 引用/历史局部更新，不重建人物；人物失败不封锁ASR与文字\n Note over C,Q: 插话/挂断先撤销当前代际并abort原turn；迟到不得补播"
     },
     "S2-S01": {
       "title": "通话生命周期投影（输入与媒体并行）",
@@ -1339,7 +1344,7 @@
     "S2-S03": {
       "title": "播报完成独立于文字完成",
       "kind": "stateDiagram-v2",
-      "source": "stateDiagram-v2\n [*] --> buffering\n buffering --> rendering: 有可播正文且媒体就绪\n rendering --> waiting: 主回答完成并finish流\n waiting --> finished: 匹配原生FINISHED\n rendering --> error: 真正改写已发送正文/媒体异常\n waiting --> error: 原生失败/超时\n rendering --> interrupted: 插话/挂断撤销代际\n waiting --> interrupted: 插话/挂断撤销代际\n error --> buffering: 用户重播已保存真实答案\n note right of error\n 有效文字继续保留\n 命令发出不等于有声音\n 物理输出须另验\n end note"
+      "source": "stateDiagram-v2\n [*] --> buffering\n buffering --> rendering: 有可播正文且媒体就绪\n rendering --> waiting: 主回答完成并finish流\n waiting --> finished: 匹配原生FINISHED\n rendering --> error: 真正改写已发送正文/媒体异常\n waiting --> error: 原生失败/超时\n rendering --> interrupted: 插话/挂断撤销代际\n waiting --> interrupted: 插话/挂断撤销代际\n error --> buffering: 用户重播已保存真实答案\n finished --> buffering: 用户明确重播原答案\n interrupted --> buffering: 用户重播已完成文字\n note right of error\n 有效文字继续保留\n 命令发出不等于有声音\n 物理输出须另验\n end note"
     },
     "S1-E01": {
       "title": "实际四表ER（只画DDL外键）",
@@ -1589,7 +1594,10 @@
         "tests/voice-interaction.test.mjs",
         "tests/voice-media-failure.test.mjs",
         "tests/pending-avatar.test.mjs",
-        "tests/voice-http.test.mjs"
+        "tests/voice-deadline.test.mjs",
+        "tests/voice-replay.test.mjs",
+        "tests/voice-http.test.mjs",
+        "tests/voice_fault_ui.py"
       ],
       "meaning": "部分实际与替身场景；完整阶段和用户验收未通过"
     }

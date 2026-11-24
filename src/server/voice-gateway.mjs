@@ -16,6 +16,7 @@ export function createVoiceGateway({store,avatarProvider=null,asrURL='',diagnost
       gc();store.getConversation(owner,conversationId);
       if(!upstreamURL)throw new AppError('VOICE_UNAVAILABLE','实时语音识别尚未配置，可继续文字提问。',503);
       for(const [id,item]of sessions)if(item.owner===owner){stopItem(item);sessions.delete(id);}
+      if(sessions.size>=32){const retired=[...sessions].find(([,item])=>!item.active);if(retired)sessions.delete(retired[0]);}
       if(sessions.size>=32)throw new AppError('VOICE_BUSY','语音连接已满，请稍后重试。',429);
       const sessionId=randomUUID(),item={owner,conversationId,createdAt:now(),active:true,sockets:new Set()};sessions.set(sessionId,item);
       record('voice.started',{owner,conversationId,mediaSessionId:sessionId});

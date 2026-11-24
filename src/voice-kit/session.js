@@ -51,7 +51,7 @@ export class InteractionSession extends EventTarget {
     if(isHangupIntent(text)){this.end();return;}
     this.error='';this.warning='';this.draft='';this.submitted=text;this.answer='';
     const item={id:++this.sequence,question:text,answer:'',status:'streaming',speech:'pending',sources:[]};this.turns.push(item);if(this.turns.length>20)this.turns.shift();
-    const job={controller:new AbortController(),generation:this.generation,item};this.job=job;const signal=job.controller.signal;
+    const job={controller:new AbortController(),generation:this.generation,item,kind:'answer'};this.job=job;const signal=job.controller.signal;
     const current=()=>this.job===job&&job.generation===this.generation&&!signal.aborted&&this.call.active;
     const speech=createStreamingSpeech(this.avatar,signal,{toSpeech:this.toSpeech});this.publish();
     const onUpdate=value=>{if(!current())return;if(typeof value!=='string')throw new TypeError('onUpdate expects cumulative text');this.answer=value;item.answer=this.answer;this.call.updateAnswer(this.answer);speech.update(this.answer);this.publish();};
@@ -83,13 +83,27 @@ export class InteractionSession extends EventTarget {
   pauseInput(message='输入已暂停'){return this.call.holdInput(message);}
   clearCurrent(){this.call.barge();this.draft='';this.submitted='';this.answer='';this.publish();}
   retry(){const item=this.turns.at(-1);return item?.status==='error'?this.ask(item.question):false;}
+  async replay(text,{signal,item=null}={}){
+    if(!this.call.active||!this.call.ready||this.call.busy||!String(text).trim())return false;
+    signal?.throwIfAborted();
+    const delivery=item||{answer:text,status:'done',speech:'speaking'};
+    const job={controller:new AbortController(),generation:this.generation,item:delivery,kind:'replay'};
+    const current=()=>this.job===job&&job.generation===this.generation&&!job.controller.signal.aborted&&this.call.active;
+    const cancel=()=>{if(this.job===job)this.interrupt();};signal?.addEventListener('abort',cancel,{once:true});
+    this.job=job;this.error='';this.answer=text;this.call.busy=true;this.call.didSpeak=false;this.call.updateAnswer(text);this.call.lastActivity=this.call.now();
+    this.call.state('thinking','正在准备重播已保存的回答…');delivery.speech='speaking';this.publish();
+    try{await this.avatar.speak(this.toSpeech(text),job.controller.signal);if(!current())return false;delivery.speech='finished';return true;}
+    catch(error){if(!current()||error.name==='AbortError')return false;delivery.speech='error';this.error=error.message;throw error;}
+    finally{
+      signal?.removeEventListener('abort',cancel);
+      if(this.job===job){this.job=null;this.call.rememberSpeech();this.call.busy=false;this.call.lastActivity=this.call.now();this.call.state(this.call.muted?'muted':'listening',this.call.muted?'麦克风已静音':'我在听，继续说吧');this.call.listen();}
+      this.publish();
+    }
+  }
   async recoverAudio(){
     if(!this.call.active||!this.call.ready)return;this.avatar.unmute(false);this.publish();
     const item=this.turns.at(-1);if(!item?.answer||item.status!=='done'||this.call.busy||item.speech==='finished')return;
-    const job={controller:new AbortController(),generation:this.generation,item};this.job=job;this.call.busy=true;this.call.updateAnswer(item.answer);this.call.speaking(item.answer);
-    try{await this.avatar.speak(this.toSpeech(item.answer),job.controller.signal);if(this.job===job)item.speech='finished';}
-    catch(error){if(this.job===job&&error.name!=='AbortError'){item.speech='error';this.error=error.message;}}
-    finally{if(this.job===job){this.job=null;this.call.busy=false;this.call.state('listening','我在听，继续说吧');this.call.listen();}this.publish();}
+    return this.replay(item.answer,{item});
   }
   end(){this.connection?.abort();this.call.end();}
   destroy(){if(this.destroyed)return;this.end();this.destroyed=true;for(const off of this.listeners.splice(0))off();this.avatar.keepAlive=null;}

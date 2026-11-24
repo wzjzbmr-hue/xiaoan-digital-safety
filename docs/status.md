@@ -1,3 +1,5 @@
+> 2026-11-24异常补测完成：当前代码16类受控故障/恢复＋6项真实正常UI场景均通过，198项自动回归通过，12图可渲染。修复明确拒绝提示、签名无限等待、结束许可误占容量、主动重播回声。真实/注入/实体边界见[补测记录](voice-fault-testing.md)与[evaluation/voice-fault-validation.json](evaluation/voice-fault-validation.json)。实体夹领麦/房间AEC、企微、计费账单及用户验收仍待验证；真实BI未实现，生产未改。
+
 > 2026-11-24恢复测试：百度额度恢复后，e75ef3f运行代码的六项真实语音UI场景全部通过；输入Realtek、输出ToDesk均逐场核对。此前余额不足为保留的历史失败，已不阻塞当前自测。完整阶段/实体环境/账单与用户验收仍待完成，真实BI未实现。见[本次复测](voice-integration.md#余额恢复后复测2026-11-24)。
 
 > 2026-11-24更新：独立 `feature/voice-kit-integration` 已接入S2真实语音/人物候选，使用批准S0界面；候选4394。下面“尚无真实ASR/数字人”均为S1历史快照，当前以 [语音接入记录](voice-integration.md) 和 [验证元数据](evaluation/voice-integration-validation.json) 为准。未改4391或生产，S3真实BI尚未实现，完整S2和用户验收仍待确认。

@@ -1,6 +1,6 @@
 # S1＋S2候选｜实际后端、数据与交互模型
 
-由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：2ad56338ef5209f5b1e0aecad01af69e63950bc5b78371945132c11cb58483dd。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
+由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：f60d6adde8302159fe265aebf92936a53792b7efa61dcd0a193bfcaec3101869。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
 
 当前是同一Node进程中的模块化实现，SQLite本地持久化。没有独立问答任务队列、轮询ready、确认交付或确认播报流程。S2实时识别/百度数字人已在隔离候选接入；S3真实BI、完整S4通用图片及网络搜索未接；指定PNG案例已接真实视觉端口，属限定增量；首版没有声纹控件或运行依赖。此文件不宣称完整S1或真实供应商效果通过。
 
@@ -29,7 +29,7 @@
 | app/voice-controller.mjs | 同一conversation接入编排、取消/重播、ASR日志与许可释放 |
 | app/avatar-adapter.mjs | 人物供应商的单一装配位置；页面不直接依赖百度协议 |
 | app/answer-speech.mjs | 仅移除应用来源页脚与末尾布局空白，保留完整文字回答 |
-| app/pending-avatar.mjs | 并行连接人物；等待真实就绪才交付；取消隔离迟到签名 |
+| app/pending-avatar.mjs | 并行连接人物；签名与连接整体35秒保护；等待真实就绪才交付；取消隔离迟到签名 |
 | src/voice-kit/session.js | 输入/本轮生成/媒体的协调；原生完成与回答完成分别确认 |
 | src/voice-kit/voice-call.js | 输入保护、短停顿合并、关键词插话、静音/挂断与资源生命周期 |
 | src/voice-kit/adapters/websocket-asr.js | PCM16k单声道与partial/result协议、音频设备和WS清理 |
@@ -236,15 +236,40 @@ stateDiagram-v2
 
 | 字段/实体 | 含义及生命周期 |
 | --- | --- |
-| mediaSession {sessionId,owner,conversationId,createdAt,active,sockets} | 进程内Map；660秒过期在访问时清理；一个owner一个许可；与SQLite会话多次进入关联；重启丢弃，不恢复通话 |
+| mediaSession {sessionId,owner,conversationId,createdAt,active,sockets} | 进程内Map；660秒过期在访问时清理；容量达到32时优先逐出已结束许可；一个owner一个许可；与SQLite会话多次进入关联；重启丢弃，不恢复通话 |
 | voice snapshot {phase,active,ready,busy,muted,media,audioBlocked,draft,submitted,answer,history,counts} | 浏览器内存；页面状态投影；不把input-muted当作output-muted，不把文字完成当作媒体完成 |
 | draft / revision | 最新ASR修订全文/客户端诊断序号；同句partial替换而非重复追加；断句合并由输入策略处理；只在实际提交时进入原turn链路 |
 | ASR ready / partial / result / error | WebSocket适配协议；PCM只发送实时识别服务，不入产品日志；ready前不伪称可识别 |
-| job {generation,controller,item,requestId} | 当前输入代际/AbortSignal与媒体原生requestID；插话/挂断先失效，再清理，迟到响应不接管新轮 |
+| job {generation,controller,item,kind,requestId} | kind=answer或replay；重播复用输出忙闲、回声与打断守卫，不新建问答；当前代际/AbortSignal与媒体原生requestID；插话/挂断先失效，再清理，迟到响应不接管新轮 |
 | turn item {id,question,answer,status,speech,sources,error?} | 语音会话瞬态最近20轮；status=streaming/done/error/interrupted；speech=pending/speaking/finished/error/not-started/interrupted；权威历史仍为SQLite原会话消息 |
 | counts {submitted,renderStarted,renderFinished} | 媒体命令提交次数/匹配的原生开始/完成次数；submitted可一轮多次，不能当问答轮数或播报完成 |
 | voice log {owner,conversationId,mediaSessionId,eventType?,text?,phase?,runId?,messageId?,decision?} | 复用私有日志30天/100MB；客户端队列上限100条，每批20，text最多8000字符；无原音；当前失败不重试并有缺口 |
 | ASR_SERVICE_URL / BAIDU_PARAMS_FILE / frameOrigins | 部署私有配置/适配器声明；前者ws/wss不得带凭据和query，后者非公开文件；CSP只允许声明的固定HTTPS origin；不承诺换URL即兼容第二厂商 |
+
+人物准备超时与恢复（不门禁ASR）（S2-S04）
+
+```mermaid
+stateDiagram-v2
+ [*] --> signing: 明确进入语音
+ signing --> connecting: 收到有效受限URL
+ signing --> error: HTTP失败或整体35秒到期
+ connecting --> connected: 原生RTC与WS均就绪
+ connecting --> error: 原生失败或整体35秒到期
+ connected --> error: 原生WS断开
+ error --> signing: 用户明确重试人物
+ signing --> discarded: 挂断或离开
+ connecting --> discarded: 挂断或离开
+ connected --> closed: 挂断或离开
+ note right of error
+ ASR与文字继续
+ 已完成文字保留
+ 可主动重播原答案
+ end note
+ note right of discarded
+ 撤销代际和AbortSignal
+ 迟到签名不得加载人物
+ end note
+```
 
 实际语音组件与替换边界（S2-C01）
 
@@ -277,7 +302,7 @@ sequenceDiagram
  C->>A: 请求麦克风/连接WS
  A-->>UI: ready与连续修订partial
  and 人物并行准备
- C->>G: 签名请求
+ C->>G: 签名请求（连接整体35秒保护）
  G-->>V: 必要受限URL
  V-->>UI: 实际connected或独立失败
  end
@@ -345,6 +370,8 @@ stateDiagram-v2
  rendering --> interrupted: 插话/挂断撤销代际
  waiting --> interrupted: 插话/挂断撤销代际
  error --> buffering: 用户重播已保存真实答案
+ finished --> buffering: 用户明确重播原答案
+ interrupted --> buffering: 用户重播已完成文字
  note right of error
  有效文字继续保留
  命令发出不等于有声音

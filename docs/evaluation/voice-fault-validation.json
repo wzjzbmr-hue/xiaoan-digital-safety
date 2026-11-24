@@ -1,0 +1,1268 @@
+{
+  "version": "S2-fault-and-normal-20261124",
+  "recordedAt": "2026-11-24T14:10:28.655404+00:00",
+  "branch": "feature/voice-kit-integration",
+  "baseCommit": "257061c",
+  "workingTreeIdentifiedByHashes": true,
+  "contractDigest": "f60d6adde8302159fe265aebf92936a53792b7efa61dcd0a193bfcaec3101869",
+  "runtimeArchive": {
+    "privatePath": "work/avatar-interaction-lab-20261124/candidate-update.tar.gz",
+    "sha256": "56cf7bede04cbd6849730ab4d4eafd16d539a54f340d864c08f789177d7a6cd6"
+  },
+  "status": "16_fault_and_6_normal_scenarios_passed",
+  "userAcceptance": "pending",
+  "fullS2Passed": false,
+  "faultSuite": {
+    "run": "fault-next-006",
+    "status": "PASS",
+    "summary": {
+      "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/summary.json",
+      "sha256": "4769c82dab0099eab723b9904de675c61b2d00dbe2277a051ec767ddb4d282b8"
+    },
+    "cases": [
+      {
+        "case": "F01-permission-denied",
+        "status": "PASS",
+        "errors": [],
+        "assertions": 2,
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F01-permission-denied/result.json",
+        "sha256": "cb0d7640a42c4d9e742f539b69621ef4f95b856968ddc223db48f38d575f1583",
+        "screenshots": 8,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F01-permission-denied/video/page@43db3e7439ed5986a332ba25cc01a158.webm",
+            "sha256": "c3701cd0631fdef059fe9dd80e66afbf3cf5865225dd61ae131048f179c26bbe"
+          }
+        ],
+        "requests": 0,
+        "nativeFinished": 0,
+        "asrEvents": 1,
+        "distinctDrafts": 0,
+        "assertionsPassed": 2,
+        "outputPeak": null,
+        "outputDevice": null,
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      },
+      {
+        "case": "F02-device-occupied",
+        "status": "PASS",
+        "errors": [],
+        "assertions": 1,
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F02-device-occupied/result.json",
+        "sha256": "7dfd0de51a38335fd1ed2310528bcceb5c405d7460f099e4e98a0c1b0bdbcd28",
+        "screenshots": 8,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F02-device-occupied/video/page@12247955ef827b3206f06f342261e8a1.webm",
+            "sha256": "c83a47985c840b5e2fe02ef6ef973f8483a7f2ae017c3558fb592e136d698264"
+          }
+        ],
+        "requests": 0,
+        "nativeFinished": 0,
+        "asrEvents": 1,
+        "distinctDrafts": 0,
+        "assertionsPassed": 1,
+        "outputPeak": null,
+        "outputDevice": null,
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      },
+      {
+        "case": "F03-asr-start-rejected",
+        "status": "PASS",
+        "errors": [],
+        "assertions": 1,
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F03-asr-start-rejected/result.json",
+        "sha256": "e84626ab9b542d59641729d3901732b4224762cadcc7b608ddefeb20bd4c5311",
+        "screenshots": 10,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F03-asr-start-rejected/video/page@69505cd0b017df393440e8959fcb8f96.webm",
+            "sha256": "fd8dd9244de6ce94dfa964a1c1aa3d32b025be079631994d166d94c5e74defef"
+          }
+        ],
+        "requests": 0,
+        "nativeFinished": 0,
+        "asrEvents": 1,
+        "distinctDrafts": 0,
+        "assertionsPassed": 1,
+        "outputPeak": null,
+        "outputDevice": null,
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      },
+      {
+        "case": "F04-avatar-failure-replay",
+        "status": "PASS",
+        "errors": [],
+        "assertions": 2,
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F04-avatar-failure-replay/result.json",
+        "sha256": "155e50b49cadcb088d396fd4fdbf46580837b4e083cef550a2775d479ba2c605",
+        "screenshots": 25,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F04-avatar-failure-replay/video/page@c06cc5e79b846335ebf5403593780c75.webm",
+            "sha256": "d422f23f26bd129586610cdce59b87a484213b38adbfc5c194d9e8cd037056ae"
+          }
+        ],
+        "requests": 1,
+        "nativeFinished": 1,
+        "asrEvents": 9,
+        "distinctDrafts": 7,
+        "assertionsPassed": 2,
+        "outputPeak": 0.4966200590133667,
+        "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      },
+      {
+        "case": "F05-device-ended",
+        "status": "PASS",
+        "errors": [],
+        "assertions": 1,
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F05-device-ended/result.json",
+        "sha256": "4856434c11346cd1a51f564b78f53df5d58180d6117083fe8e71f30ee63fd3f3",
+        "screenshots": 10,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F05-device-ended/video/page@b037fe1f15fbbeb7f1278f6d2d2927bc.webm",
+            "sha256": "7d2b2d9db2cea6b9bfef93b4add55d7194c28fcb0eef42b59dd8ffe1e7fc941b"
+          }
+        ],
+        "requests": 0,
+        "nativeFinished": 0,
+        "asrEvents": 2,
+        "distinctDrafts": 0,
+        "assertionsPassed": 1,
+        "outputPeak": null,
+        "outputDevice": null,
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      },
+      {
+        "case": "F06-asr-disconnect",
+        "status": "PASS",
+        "errors": [],
+        "assertions": 2,
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F06-asr-disconnect/result.json",
+        "sha256": "6dc0e51a773ebb2d223d39ccf8e52b2441b3ce2e62c7d8a0736385c755466488",
+        "screenshots": 16,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F06-asr-disconnect/video/page@3f967991b4775048e3aa2ce63f34f144.webm",
+            "sha256": "6072bbb68a46faea2f88db46bac1be6dcac65a86b1200d6a9296f8a5dd5e536f"
+          }
+        ],
+        "requests": 1,
+        "nativeFinished": 0,
+        "asrEvents": 10,
+        "distinctDrafts": 3,
+        "assertionsPassed": 2,
+        "outputPeak": null,
+        "outputDevice": null,
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      },
+      {
+        "case": "F07-late-microphone",
+        "status": "PASS",
+        "errors": [],
+        "assertions": 1,
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F07-late-microphone/result.json",
+        "sha256": "ddb5bd11c4db918a1d14f18a9a668f273aa83668e2c763addd6bc879473e166b",
+        "screenshots": 6,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F07-late-microphone/video/page@a849307f56c6b67c0b43751ce0f56264.webm",
+            "sha256": "6b3424adc8befe26c46c5577940e66baf0b87ff43745e2feb3c015a648957d2d"
+          }
+        ],
+        "requests": 0,
+        "nativeFinished": 0,
+        "asrEvents": 0,
+        "distinctDrafts": 0,
+        "assertionsPassed": 1,
+        "outputPeak": null,
+        "outputDevice": null,
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      },
+      {
+        "case": "F08-late-avatar",
+        "status": "PASS",
+        "errors": [],
+        "assertions": 1,
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F08-late-avatar/result.json",
+        "sha256": "4951c5ae0750105937dea734f2efbc9892443ade06b31a11ebe462aa630e26ba",
+        "screenshots": 6,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F08-late-avatar/video/page@696239cd840b99f867baf5df7589f728.webm",
+            "sha256": "4f8039636e9c5d9667dc93a843e9b84bc76a56e30a60b457325dc59ae9c16a55"
+          }
+        ],
+        "requests": 0,
+        "nativeFinished": 0,
+        "asrEvents": 1,
+        "distinctDrafts": 0,
+        "assertionsPassed": 1,
+        "outputPeak": null,
+        "outputDevice": null,
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      },
+      {
+        "case": "F09-refresh-no-autostart",
+        "status": "PASS",
+        "errors": [],
+        "assertions": 1,
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F09-refresh-no-autostart/result.json",
+        "sha256": "2112f6e9c2b2632dd86d546837453006b5c38135965d88d82970f077aee0fb53",
+        "screenshots": 7,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F09-refresh-no-autostart/video/page@25c9f55c3c8fd5a2f18400a088ad6e95.webm",
+            "sha256": "f03240f3efd41688db3a6fa152c7d519120c9cb6949fb764698e004112703ffd"
+          }
+        ],
+        "requests": 0,
+        "nativeFinished": 0,
+        "asrEvents": 1,
+        "distinctDrafts": 0,
+        "assertionsPassed": 1,
+        "outputPeak": null,
+        "outputDevice": null,
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      },
+      {
+        "case": "F10-generation-rejected",
+        "status": "PASS",
+        "errors": [],
+        "assertions": 3,
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F10-generation-rejected/result.json",
+        "sha256": "c156f27364f33670200b5a69f28cdd028edc400ebf5c53199bcfe957d2da1756",
+        "screenshots": 28,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F10-generation-rejected/video/page@3150ed14e64b850bcc4ea5849c123a87.webm",
+            "sha256": "c3e601ab105482c64e816fa01d6529524d53b0faf06f82410497912c7fa2f855"
+          }
+        ],
+        "requests": 1,
+        "nativeFinished": 1,
+        "asrEvents": 17,
+        "distinctDrafts": 7,
+        "assertionsPassed": 3,
+        "outputPeak": 0.4563644528388977,
+        "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      },
+      {
+        "case": "F11-log-failure",
+        "status": "PASS",
+        "errors": [],
+        "assertions": 1,
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F11-log-failure/result.json",
+        "sha256": "634d77dc59f0aaa6e0fd68d8baf50ef96c66ec64c27d3346d6c5cc190c324a01",
+        "screenshots": 19,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F11-log-failure/video/page@11bcff6db1bb06de395405cc1cb23461.webm",
+            "sha256": "e85a11e2811d00144c19b83ac1df50c24c54a058ee8b59e31d2271190a2371f0"
+          }
+        ],
+        "requests": 1,
+        "nativeFinished": 1,
+        "asrEvents": 9,
+        "distinctDrafts": 3,
+        "assertionsPassed": 1,
+        "outputPeak": 0.5124996304512024,
+        "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      },
+      {
+        "case": "F12-avatar-sign-timeout",
+        "status": "PASS",
+        "errors": [],
+        "assertions": 1,
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F12-avatar-sign-timeout/result.json",
+        "sha256": "1617aba6bc008c20ccf785cea77d21764b27354ec08fb44d695146460c4237b1",
+        "screenshots": 19,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F12-avatar-sign-timeout/video/page@44c814b680f9e3c2045e76ce1632d2c7.webm",
+            "sha256": "90a976a9eab91a30b43308ffe08a3cf94955100e3a5c0703348a14bd98c86935"
+          }
+        ],
+        "requests": 1,
+        "nativeFinished": 0,
+        "asrEvents": 9,
+        "distinctDrafts": 7,
+        "assertionsPassed": 1,
+        "outputPeak": null,
+        "outputDevice": null,
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      },
+      {
+        "case": "F13-vendor-disconnect",
+        "status": "PASS",
+        "errors": [],
+        "assertions": 3,
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F13-vendor-disconnect/result.json",
+        "sha256": "0564bf9d024591f98b4894724be3739094dcac390e1bd3f2dce9791440736214",
+        "screenshots": 19,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F13-vendor-disconnect/video/page@440d049b6aca34ede91d950aac7dee04.webm",
+            "sha256": "370aad5710b2286fc43e1609203ce2f31fa7c7f2df52c865a21c524b9e37d531"
+          }
+        ],
+        "requests": 1,
+        "nativeFinished": 0,
+        "asrEvents": 8,
+        "distinctDrafts": 6,
+        "assertionsPassed": 3,
+        "outputPeak": null,
+        "outputDevice": null,
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      },
+      {
+        "case": "F14-mobile-viewport",
+        "status": "PASS",
+        "errors": [],
+        "assertions": 1,
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F14-mobile-viewport/result.json",
+        "sha256": "9bbddb22bdd6a20115b3cc5a6bf2b6923f629094f426398bb03c543c2cd47bb7",
+        "screenshots": 6,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F14-mobile-viewport/video/page@a508296dfcf64bb2bc40f3d907197805.webm",
+            "sha256": "c986132cfe3c0f5b5dddc86e5876f3387ada0d3d2f070b487555bcefb0087f8a"
+          }
+        ],
+        "requests": 0,
+        "nativeFinished": 0,
+        "asrEvents": 1,
+        "distinctDrafts": 0,
+        "assertionsPassed": 1,
+        "outputPeak": null,
+        "outputDevice": null,
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      },
+      {
+        "case": "F15-playback-blocked",
+        "status": "PASS",
+        "errors": [],
+        "assertions": 3,
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F15-playback-blocked/result.json",
+        "sha256": "09fbe4678a01d820eee63c67a4975be789e8d688e0641beeb6b5f4a943592f6f",
+        "screenshots": 25,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F15-playback-blocked/video/page@282d8447cec776cb9a6899b150238aee.webm",
+            "sha256": "11975dfa266f3ffecf1f9804c5a87dace803e9f2954e2df6a1e0728317058ddc"
+          }
+        ],
+        "requests": 1,
+        "nativeFinished": 1,
+        "asrEvents": 9,
+        "distinctDrafts": 7,
+        "assertionsPassed": 3,
+        "outputPeak": 0.4900977909564972,
+        "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      },
+      {
+        "case": "F16-replay-echo",
+        "status": "PASS",
+        "errors": [],
+        "assertions": 1,
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F16-replay-echo/result.json",
+        "sha256": "1cbc3d35ce440127dbf9c24f4f5376a63f25495476b032de9cdb391f288e8e10",
+        "screenshots": 49,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-006/F16-replay-echo/video/page@7cadfc4362b6dc09640bad6816a9e0f3.webm",
+            "sha256": "b368902d15668c122e89854c22132b15be3887bdce826dd04ecd46112785e26c"
+          }
+        ],
+        "requests": 1,
+        "nativeFinished": 2,
+        "asrEvents": 32,
+        "distinctDrafts": 6,
+        "assertionsPassed": 1,
+        "outputPeak": 0.5384666323661804,
+        "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      }
+    ],
+    "totals": {
+      "cases": 16,
+      "assertions": 25,
+      "screenshots": 261,
+      "videos": 16
+    }
+  },
+  "normalSuite": {
+    "run": "rehearsal-next-006",
+    "status": "PASS",
+    "summary": {
+      "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/summary.json",
+      "sha256": "ecf524568886483b6ce0de459f7db2652568e3f0d13a9657092e8cb5cede075e"
+    },
+    "cases": [
+      {
+        "case": "NEXT-N01",
+        "status": "PASS",
+        "code": 0,
+        "errors": [],
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "outputPeak": 0.6469770669937134,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N01/result.json",
+        "sha256": "7f057b2e2b19abcc6dd18a538617658ec3fb65472159f3cc4e6bfbc0d61b88db",
+        "screenshots": 26,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N01/video/page@369c28a314cc55ef228457100a9b6f17.webm",
+            "sha256": "536acf107cd084f4d7c68a5d55f37864b05e98f6ccfdd6b9e2ab41be2c8b8a94"
+          }
+        ],
+        "requests": 1,
+        "nativeFinished": 1,
+        "asrEvents": 18,
+        "distinctDrafts": 11,
+        "assertions": 2,
+        "assertionsPassed": 2,
+        "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      },
+      {
+        "case": "NEXT-N02",
+        "status": "PASS",
+        "code": 0,
+        "errors": [],
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "outputPeak": 0.541375458240509,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N02/result.json",
+        "sha256": "c34b96804ee16b1e1d207c35cfd2c4eb2c2a6446b672dc9d012ac91398a7df9d",
+        "screenshots": 54,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N02/video/page@b23113782c5f679e47198a11b61d51e3.webm",
+            "sha256": "0c5520e408231d92d262384ac373dd982c6e8b26b11dc25800b9364250c40e7f"
+          }
+        ],
+        "requests": 2,
+        "nativeFinished": 1,
+        "asrEvents": 38,
+        "distinctDrafts": 35,
+        "assertions": 3,
+        "assertionsPassed": 3,
+        "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      },
+      {
+        "case": "NEXT-N03",
+        "status": "PASS",
+        "code": 0,
+        "errors": [],
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "outputPeak": 0.7120940685272217,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N03/result.json",
+        "sha256": "3ac6f70395150d86c523f995cf9c0945d3be7072dad3e0ea0ba2425e406d06ee",
+        "screenshots": 81,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N03/video/page@10a49821f1a3903d36970b03a8591d35.webm",
+            "sha256": "b297c56982674f8451b07add9e49f348f29e47028ed0e3fdb88e2607e38bd188"
+          }
+        ],
+        "requests": 3,
+        "nativeFinished": 2,
+        "asrEvents": 64,
+        "distinctDrafts": 31,
+        "assertions": 4,
+        "assertionsPassed": 4,
+        "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      },
+      {
+        "case": "NEXT-N04-unavailable",
+        "status": "PASS",
+        "code": 0,
+        "errors": [],
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "outputPeak": 2.9693072065128945e-05,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N04-unavailable/result.json",
+        "sha256": "4545109a263371bc555d2d2ba0a169a255ada3e8734bbbc57770154edb5ea4b1",
+        "screenshots": 12,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N04-unavailable/video/page@c5cd05541a5ca4e895832b604921b711.webm",
+            "sha256": "966c3bc26052aed3b55620b3535e82d6371ef481f873b232b4155571e8104738"
+          }
+        ],
+        "requests": 0,
+        "nativeFinished": 0,
+        "asrEvents": 8,
+        "distinctDrafts": 3,
+        "assertions": 3,
+        "assertionsPassed": 3,
+        "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      },
+      {
+        "case": "NEXT-N05",
+        "status": "PASS",
+        "code": 0,
+        "errors": [],
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "outputPeak": 0.5342539548873901,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N05/result.json",
+        "sha256": "25fe6d5b134d08cbe4d53fc39328fccc240c7fa8d3591ccde694853b1b22e2f4",
+        "screenshots": 71,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-N05/video/page@f4a1ee3b1675ca7d576d08839f67b414.webm",
+            "sha256": "50bf824fd89b9ef3a41f734e198a6d8db15c3fa518abcdae821d4d8afd878ee3"
+          }
+        ],
+        "requests": 2,
+        "nativeFinished": 1,
+        "asrEvents": 39,
+        "distinctDrafts": 20,
+        "assertions": 5,
+        "assertionsPassed": 5,
+        "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      },
+      {
+        "case": "NEXT-Q01",
+        "status": "PASS",
+        "code": 0,
+        "errors": [],
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "outputPeak": 0.6163980960845947,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-Q01/result.json",
+        "sha256": "cb81c14e281b5cd3e126ee637394099827aaf97a1c45471773b0c3208e0b7223",
+        "screenshots": 41,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-006/NEXT-Q01/video/page@7fd1927e1b7d0c2b1ab6af24a1089760.webm",
+            "sha256": "418ef69ee22c5ad04f4806bef8c61dc4b08021f977b4af8d0e265b12081b4476"
+          }
+        ],
+        "requests": 1,
+        "nativeFinished": 1,
+        "asrEvents": 14,
+        "distinctDrafts": 7,
+        "assertions": 4,
+        "assertionsPassed": 4,
+        "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      }
+    ],
+    "totals": {
+      "cases": 6,
+      "assertions": 21,
+      "screenshots": 285,
+      "videos": 6
+    }
+  },
+  "unitTests": {
+    "serial": {
+      "privatePath": "xiaoan-next-voice/var/voice-final.tap",
+      "sha256": "80c9221b4d87d6b89d743835e95aebb561661fa0ecf5b2dda57bd179687a848e",
+      "tests": 198,
+      "pass": 198,
+      "fail": 0
+    },
+    "defaultParallel": {
+      "privatePath": "xiaoan-next-voice/var/voice-final-parallel.tap",
+      "sha256": "eafb2182870a66198abf41518518f6f330eddf2c2b3e1aa716427c8805036364",
+      "tests": 198,
+      "pass": 198,
+      "fail": 0
+    }
+  },
+  "regressionsBeforeFix": {
+    "deadline": {
+      "privatePath": "xiaoan-next-voice/var/voice-deadline-before.tap",
+      "sha256": "d2811e9afe066ed0867cf98378d6d4b08a7783d516d4df1c1d1defe10a744268",
+      "tests": 2,
+      "pass": 0,
+      "fail": 2
+    },
+    "retiredCapacity": {
+      "privatePath": "xiaoan-next-voice/var/voice-capacity-before.tap",
+      "sha256": "a13fef09994b93ccd9d3688c09ba7ed9a6b19e025174bffb7ef92606788e5fc4",
+      "tests": 6,
+      "pass": 5,
+      "fail": 1
+    },
+    "replay": {
+      "privatePath": "xiaoan-next-voice/var/voice-replay-before.tap",
+      "sha256": "9de3c4003d2ae92d69eb3a46ee0d6e16229ab4b37774e1795d64045446fd6703",
+      "tests": 3,
+      "pass": 0,
+      "fail": 3
+    }
+  },
+  "historicalFaultRuns": [
+    {
+      "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-001/summary.json",
+      "sha256": "94d27403df0f25894d02e31889e666d104454fd01a5e7fd879d3b877d4cd9124",
+      "run": "fault-next-001",
+      "cases": [
+        {
+          "case": "F01-permission-denied",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 2,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F02-device-occupied",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F03-asr-start-rejected",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F04-avatar-failure-replay",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 2,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F05-device-ended",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F06-asr-disconnect",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 2,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F07-late-microphone",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F08-late-avatar",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F09-refresh-no-autostart",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F10-generation-rejected",
+          "status": "FAIL",
+          "errors": [
+            "AssertionError: 明确未受理显示真实错误而不是未知状态",
+            "Selected output silent"
+          ],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F11-log-failure",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F12-avatar-sign-timeout",
+          "status": "FAIL",
+          "errors": [
+            "AssertionError: Wait timed out; {\"phase\": \"thinking\", \"active\": true, \"ready\": true, \"busy\": true, \"media\": {\"state\": \"connecting\", \"error\": \"\"}, \"uiError\": \"\", \"liveTracks\": 1, \"liveASR\": 1}"
+          ],
+          "assertions": 0,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        }
+      ]
+    },
+    {
+      "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-002/summary.json",
+      "sha256": "57367004b97f082d9a76fa43b023ba013ae88e8210fe11bf7264e3a9aac9cb11",
+      "run": "fault-next-002",
+      "cases": [
+        {
+          "case": "F01-permission-denied",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 2,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F02-device-occupied",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F03-asr-start-rejected",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F04-avatar-failure-replay",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 2,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F05-device-ended",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F06-asr-disconnect",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 2,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F07-late-microphone",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F08-late-avatar",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F09-refresh-no-autostart",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F10-generation-rejected",
+          "status": "FAIL",
+          "errors": [
+            "AssertionError: 同样的真实重复提问不被回声规则误杀"
+          ],
+          "assertions": 3,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F11-log-failure",
+          "status": "FAIL",
+          "errors": [
+            "Error: Page.goto: net::ERR_EMPTY_RESPONSE at http://127.0.0.1:4394/app/\nCall log:\n  - navigating to \"http://127.0.0.1:4394/app/\", waiting until \"load\"\n",
+            "Selected output silent"
+          ],
+          "assertions": 0,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F12-avatar-sign-timeout",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F13-vendor-disconnect",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 3,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F14-mobile-viewport",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        }
+      ]
+    },
+    {
+      "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-003/summary.json",
+      "sha256": "6be5b0c2ecfec34625d9a6a203cf7ac00712b627622ae64a1ec8c6b00b7d846b",
+      "run": "fault-next-003",
+      "cases": [
+        {
+          "case": "F10-generation-rejected",
+          "status": "FAIL",
+          "errors": [
+            "AssertionError: 同样的真实重复提问不被回声规则误杀"
+          ],
+          "assertions": 3,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F11-log-failure",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F15-playback-blocked",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 3,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        }
+      ]
+    },
+    {
+      "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-004/summary.json",
+      "sha256": "f85aaeb126dadde427bf741be5cbde86b893d21cbf194618706a1072ef9edb51",
+      "run": "fault-next-004",
+      "cases": [
+        {
+          "case": "F01-permission-denied",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 2,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F02-device-occupied",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F03-asr-start-rejected",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F04-avatar-failure-replay",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 2,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F05-device-ended",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F06-asr-disconnect",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 2,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F07-late-microphone",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F08-late-avatar",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F09-refresh-no-autostart",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F10-generation-rejected",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 3,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F11-log-failure",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F12-avatar-sign-timeout",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F13-vendor-disconnect",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 3,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F14-mobile-viewport",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        },
+        {
+          "case": "F15-playback-blocked",
+          "status": "PASS",
+          "errors": [],
+          "assertions": 3,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        }
+      ]
+    },
+    {
+      "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-005/summary.json",
+      "sha256": "f6523afaf5f1064114582d499099eba47fca11a0dc78580fc34d1c6dc792fa40",
+      "run": "fault-next-005",
+      "cases": [
+        {
+          "case": "F16-replay-echo",
+          "status": "FAIL",
+          "errors": [
+            "AssertionError: 主动重播后的软件回声不生成额外问题"
+          ],
+          "assertions": 1,
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    "Explicit HTTP rejection keeps safe service reason instead of unknown-state message",
+    "35s bounds avatar signing and native connection; cancellation fences late results",
+    "32-permit map evicts ended permits before rejecting new owner",
+    "Explicit replay uses shared output busy/echo/native completion/cancellation lifecycle and never creates QA"
+  ],
+  "testCorrections": [
+    "Simulated fetch rejection is a submission attempt, not an actual outgoing network request",
+    "Retry assertions read post-retry state",
+    "One preview SSH reconnect caused ERR_EMPTY_RESPONSE while upstream server stayed healthy; retained as environment failure"
+  ],
+  "firstFrameSupplement": {
+    "run": "fault-next-007",
+    "status": "PASS",
+    "summary": {
+      "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-007/summary.json",
+      "sha256": "ab05cc87c57d60060898ed6600183ac6d32e8b285cfce9631a5186b40c21871d"
+    },
+    "cases": [
+      {
+        "case": "F14-mobile-viewport",
+        "status": "PASS",
+        "errors": [],
+        "assertions": 2,
+        "outputPattern": "ToDesk",
+        "defaultOutputChanged": false,
+        "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-007/F14-mobile-viewport/result.json",
+        "sha256": "e7024e76e0c89efb3da68793abeb29d3d322f41e7b9d4758b3cdbce5b1a27f9f",
+        "screenshots": 7,
+        "videos": [
+          {
+            "privatePath": "work/avatar-interaction-lab-20261124/runs/fault-next-007/F14-mobile-viewport/video/page@79eaa13a3a8349d1fad04fccfa475d97.webm",
+            "sha256": "ea1c79451f1a7e67286a276be5b30367ffa14e094708a4a6f5c30e9263b84746"
+          }
+        ],
+        "requests": 0,
+        "nativeFinished": 0,
+        "asrEvents": 1,
+        "distinctDrafts": 0,
+        "assertionsPassed": 2,
+        "outputPeak": null,
+        "outputDevice": null,
+        "captureScope": "controlled_media_stream",
+        "hardwareVerified": false
+      }
+    ],
+    "totals": {
+      "cases": 1,
+      "assertions": 2,
+      "screenshots": 7,
+      "videos": 1
+    }
+  },
+  "testScriptDelta": "F14 layout coverage was strengthened with remotevideoon and explicit first-frame capture; retested separately on unchanged runtime. Other case functions unchanged.",
+  "models": {
+    "passed": 12,
+    "total": 12,
+    "errors": []
+  },
+  "modelContentSHA256": "ebe0947fd0e4c529fbe770fbc26e93382fab5ea67231dfaa851c62564e7f0ac9",
+  "runtime": {
+    "runtimeFilesVerified": 38,
+    "mismatch": [],
+    "logStats": {
+      "files": 3,
+      "bytes": 2342375
+    },
+    "eventKinds": {
+      "voice.state": 6363,
+      "voice.ended": 104,
+      "voice.started": 121,
+      "voice.asr": 609,
+      "run.accepted": 79,
+      "run.cancelled": 38,
+      "evidence.checked": 60,
+      "answer.completed": 60,
+      "voice.output": 40,
+      "metadata.recovery_failed": 6,
+      "metadata.recovery": 27,
+      "http.error": 20,
+      "partial": 493,
+      "result": 49,
+      "answer-ready": 23
+    },
+    "logDirectoryPermissions": "0o700",
+    "logFilePermissions": [
+      "0o600"
+    ],
+    "productionChanged": false,
+    "oldPreviewChanged": false
+  },
+  "sourceSnapshot": {
+    "src/server/annotation-provider.mjs": "7921783d8d360927e3b52ee8a6d6acf3759eeaae125ae558ccaf5f5cf16e77de",
+    "src/server/answer-stream.mjs": "20e7d16a52aa89e2db61447f82df2b36f327f37e6a4bf2717e09f3dcd62e7a6d",
+    "src/server/avatar-provider.mjs": "f651c88280784307d9f92ac5c499b09fea2a9ad488497b224dd45464b3dc4a2e",
+    "src/server/contracts.mjs": "9611c9728f90ab15bb84d96fe60034def24ec1441b03c540f39f1d811eee0988",
+    "src/server/conversation-service.mjs": "67977149f326231543c8bb96f6f3fb687f2e0bf5230efbc35509cc37e511b941",
+    "src/server/diagnostics.mjs": "68ff7d13b04afde33143f8dc5f9b740d1271e53c53728d44e57c51f4da757ec5",
+    "src/server/documents.mjs": "991c80350889626d938c924d4ea1afe2d499458eaaf39801be834ad1e62f5407",
+    "src/server/http.mjs": "e83abb21dfc40cfef370e9b026f91ff8e6489490622ded2a81919369114dee5e",
+    "src/server/image-analysis.mjs": "0b5f03a8adbf016f600e0bf490bded0c10270ab28ec8a9de5ac8b1e9fa9cea88",
+    "src/server/image-annotation.mjs": "c3adbc7534a4e39845874ebf9d1fa039fc136b9c7244c72116c00ee6e6e65f82",
+    "src/server/providers.mjs": "d5d95d4a3917f56bbafa9b48ac050e98316cbf5db9017fd63a7be748145ba92f",
+    "src/server/store.mjs": "62bb302772adf03b3d7c2069b74cc314966f22154d06479d8dd6e6227e74cf26",
+    "src/server/voice-gateway.mjs": "41a8c6bc459c0278e40302e5199f59834648a22dcbd8ebbf76e2726eac775b80",
+    "src/shared/demo-cases.mjs": "3db0907c8806c54e2c4572a6b44839e09a185d196664784117fd34a9162c2203",
+    "src/shared/image-geometry.mjs": "2d48692c0e8a04d13619d27865565dc37930e54b44b0fa802be1ab82bbe15935",
+    "src/shared/image-priority.mjs": "2080f38cdf4a044d2ebb314840f007ffe3d7bc85e227bdc2c75de6f5412ee1bc",
+    "src/ui/voice-state.mjs": "372007cf608ac46dedd89bae256100d90996a1c55acf409d0170812e47d04bb7",
+    "src/ui/workspace.mjs": "798697319cb1b46fd8e3b6742a912e6e379ecb63e7ae083dcd6955dae4230c2b",
+    "src/voice-kit/adapters/baidu-avatar.js": "dc91a68a9a85fa161876b324b602da8d95a4d447f9adae8d5d2820c4fbdf761d",
+    "src/voice-kit/adapters/websocket-asr.js": "da4374574adba20d2c75ce51f60647a4d688d657ff009cb79a2a1d675372f323",
+    "src/voice-kit/mic-capability.js": "2367578466dc96f2d01afc48775fd47a117b20e039260b4249d7b854bd896ead",
+    "src/voice-kit/session.js": "fb10dc3b077a397e69bbc59fdce3d85bf648296738140eb17af7a98db4c81684",
+    "src/voice-kit/speech-policy.js": "b07e8fbb3d8d0a9877c5aba065d5113af87b135ab8a4157a5d9630c86518edd8",
+    "src/voice-kit/speech-stream.js": "69a6cf24118c80e9ed4bb0f5401e1615975100188e7add6760c2ca4ca8f52d95",
+    "src/voice-kit/voice-call.js": "858f1532e140f960b7d1c1672dfcf4b163bc0309107205d394683cd20188228d",
+    "app/answer-format.mjs": "3929d8863c542865507482afb843034207a8f9a667be54128d7e3d6823c6b5e9",
+    "app/answer-speech.mjs": "0dd62ac345162cd11d829dd1e0be0e6538430cc146db6629d3a8af5c21fc1719",
+    "app/app.css": "608e5d4ace750b50da8e5c561864b7e68589a4c02f7d1293c388037d83a3635b",
+    "app/app.mjs": "a5e0655c948fed59c3c46eabd8c8c640b0e3f64d6c2413c136c988bee6bbaff9",
+    "app/avatar-adapter.mjs": "8f388be4db8649a67238f5823f5e751e1cc9622de328c9b0bc22d60a0b679a4b",
+    "app/image-overlay.mjs": "a809aa265c16f70fabfe1991276a949784f27009f7987d64ae5ab4efe7bcd130",
+    "app/image-result.mjs": "86214f23e192d17389541d05ea089b2d1f2bd03373eb2a6a7eda41e39eeed3f7",
+    "app/index.html": "ff0d04f8a1f11733ce43679e692d25d93a140fcab058031278bd5104202fa300",
+    "app/pending-avatar.mjs": "dcc16c3ff2436fabaa8a36a2bddf2110829f21938e4325969dd0fd5ab6bbf28a",
+    "app/source-reader.mjs": "71e1520d6a24db98cd7c18f3de57de2bfac856c36ae7cde3a5248f21d698304f",
+    "app/voice-controller.mjs": "5a578d3a8449013309173656de4f6facd7cea8e1dccdde861ae37b3514bba6a5",
+    "app/voice-view.mjs": "55d5da96211c1bc617c061fc1171b930e4433d35c295b8b545828f5e698fe01b",
+    "app/voice.css": "f8d44771456643676aadace2c21cf631fca8756d050cdd2694ac542c39244e8e",
+    "tools/backend-models.mjs": "52c3854f40e433093b47c96876c9888f77c4e1a0fe5c6f5fa2ce29e36a10c287",
+    "tools/check-source.mjs": "8927a5a2cf4a853ae2070d314abc937565f815777cc5f32bc86ca37f172d49b0",
+    "tools/model-docs.mjs": "3ba339526d3427c3878c97fc35bca31a120c39ca10d4bd7f25df0588340c0abe",
+    "tools/prepare-voice-test.mjs": "18168b0b9776bc049addf62b7ce4aa8a86a18f5b3dea64ea847b314143e49d96",
+    "tools/preview.mjs": "3f1c3cfc42f0bef310d990b79f9305fb37b6a2f763f7244c9ff9d9c615fd0344",
+    "tools/state-review.mjs": "92f99d3bcf885f38111e0b5b38bf5d3f91a8bff14b5fdb66be4d3ce5f9a9ffbf",
+    "tools/voice-models.mjs": "6ac15bd5521c21707867cb4266acd23945fe0179dad39de04fc91409eea0fc8c",
+    "tests/answer-format.test.mjs": "23b1bf63290c02ef08146c6f4e1f1f87fb4371a31e0b258f92efa62e6fb714a0",
+    "tests/backend.test.mjs": "597f93a43d9c76db1622ef0618f341da3c0f89945ebe867498066a71100a86a0",
+    "tests/backend_browser_qa.py": "c6e27f50a3977275b22ac0eeaff7ef14b5aa7c9c4b4e36b24213caf24448c3ae",
+    "tests/backend_fixture.mjs": "c46bc1046cc27237915f84800b08b1c7d66775a92f388274f085f3665e42ffeb",
+    "tests/browser_qa.py": "bf186e44f4645fe7e852b9b2453c10c2f1080d18d8166c8b1e5f522296ec67e9",
+    "tests/image-annotation.test.mjs": "aa34064a96781cdd5990168e0f762c50eb9fddad6c98ada363b97b227b5871d5",
+    "tests/image-cases.test.mjs": "1b959935de4f11782c54a1c26b6fd625c875dee428a36ca18019a5495c4d8739",
+    "tests/live_s1.py": "352c4d36cdc259cc41553ecff24193e9eae93e01d4b53bde42f8e8bbe8051533",
+    "tests/model-projection.test.mjs": "d2a444c6c4b880933405cb8d57564a1cddded8da242d35e41e007a8f8269dadb",
+    "tests/navigation.test.mjs": "b2dfe1c9aa328a0f61015c942f27fda1f640d9d1cac7e69945f023039ddf70e0",
+    "tests/pending-avatar.test.mjs": "b9d723cf34ca9616dfe730942f314562f59088def3134afca384fd40e95d1f37",
+    "tests/preview-boundary.test.mjs": "066e659b3f9cbfd6c2aebb8d2b3b4eabf818c4ea47eb0ab2cfa911760da7159d",
+    "tests/providers.test.mjs": "8a2ebdcc7d4d0a1d912a40b5d88dc7cf2440219f751992b6bee76d51f0db4414",
+    "tests/render.test.mjs": "c8564a8600dd4550197a7b47c443db3576f0eea89e3b1196e20e7f396cabdc18",
+    "tests/scenarios/README.md": "95af30d41c1f5291e324a4aea3cb2b3b852843facbbb9c73cafcd83a0142dedf",
+    "tests/scenarios/voice-adapter.json": "68d0d8996caa96c0a50bd026e1242caf3edf1125cc0f807c566c140ead95afb4",
+    "tests/scenarios/voice-ui.json": "43ac0539da722f5a0ef538618eba7d4162a438605ffdb521bbfc14d461a49adb",
+    "tests/source-reader.test.mjs": "64e7e15816dee3c523d560b4ab5becb81dce604e16621a4914d028e78c72c287",
+    "tests/store.test.mjs": "95c9ec921abee59fa6e5e4556bf06111f86b07dfd30d5d334b3eafb98e9f8ee8",
+    "tests/voice-adapters.fixture.mjs": "1b3b44adb6f66ea5d6f3546eae4ff33657b816647880d30873a18b2efc7e12cf",
+    "tests/voice-deadline.test.mjs": "517053c5f7a0018863b3f601a4e90068c61f96336b5fc1152673f91381052d68",
+    "tests/voice-gateway.test.mjs": "d9f730bdd0dc20ebd66ea683deffbd51fc737c74a224a1acedd99e318a93a5e0",
+    "tests/voice-http.test.mjs": "68f406f4d8891baf92fa19286805a1ce88ee47b59b774b59bb6915508a3f3e79",
+    "tests/voice-interaction.test.mjs": "1c6cb2de49c11c2ab04f7b98802dfbf4534a5b0de8e1c309935feb05c8832b1e",
+    "tests/voice-media-failure.test.mjs": "aad83ce4532b1f86218cb89932b8ac591451e0ca1ac2e15b696fa86b5beb19ed",
+    "tests/voice-preview.test.mjs": "622504bf8b43fa0bc16610f275df5ca85a55e9bdf1b22da2399b1a527e3be274",
+    "tests/voice-replay.test.mjs": "03592e2f487446bdb06ebb808c5ebcbf0512a98aa2708d1e0fee02fb9332a76b",
+    "tests/voice-state.test.mjs": "9e9a8dc89fa3b8f241fad0afe6f1eb1a16072257fd72710e933c04941452ebfa",
+    "tests/voice_browser_qa.py": "3a825b9c4ac7589d10be03c3517dfdc3d40723654a7be28e314bef5b6e83546b",
+    "tests/voice_fault_ui.py": "57c2af8fc69b9dedb066b0c3d11984d93fa23f7682b39ee5ab9bbfef9071c352",
+    "tests/workspace.test.mjs": "f1b129c3a9132dda9831c542c9e155895fcc0e80247726445c6be5af1ca3ccd0",
+    "design/styles.css": "f45241f0cc0da469547c42ef4eb2f230acb2b0be2eee8a893506aafcdd39d004"
+  },
+  "devices": {
+    "input": "Realtek microphone array selected by package device adapter",
+    "output": "ToDesk Virtual Audio",
+    "defaultOutputChanges": 0,
+    "syntheticInputOnly": true,
+    "physicalMicOrAECVerified": false
+  },
+  "limitations": [
+    "Fault injection is not physical OS denial, actual hardware unplug or genuine browser autoplay-policy certification",
+    "390px desktop viewport is not mobile/WeCom device compatibility",
+    "Software echo is not physical room AEC",
+    "No vendor billing statement verification",
+    "No user acceptance",
+    "Real BI is not implemented; normal N04 verifies truthful unavailable feedback",
+    "Lossless client log retry remains unimplemented; logging failures are side channel"
+  ],
+  "mediaPolicy": "Raw screenshots/webm/output WAV and full text remain private local; metadata/hashes only in Git",
+  "visualReview": {
+    "privateScreenshot": "work/avatar-interaction-lab-20261124/runs/fault-next-007/F14-mobile-viewport/state-first-frame.jpg",
+    "sha256": "eb8e45523041a8270f475ba40d983818c227c3b86ec89e9b72d35fc4b4d3a4ed",
+    "observed": "390px scene shows the real person, persistent chat, real-time input bar and accessible end control after remotevideoon",
+    "reviewer": "development visual inspection, not user acceptance"
+  }
+}

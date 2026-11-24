@@ -874,6 +874,7 @@ async function startTurn(question, {
       state.attempts.delete(id);
       notify(error.message);
       syncMessages(id);
+      if(voiceContext)throw error;
     }else if(!a.done)await recover(id,a);
   }finally{voiceContext?.signal.removeEventListener('abort',voiceAbort);}
   const result=c.messages.find(m=>m.id===a.answerId);

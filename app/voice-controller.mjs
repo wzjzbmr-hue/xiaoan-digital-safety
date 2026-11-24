@@ -40,7 +40,7 @@ export function createVoiceController({videoHost,conversationId,answer,onChange,
     async replay(message){
       if(!session?.state().active||session.state().busy)return;
       replay?.abort();const controller=new AbortController();replay=controller;publish();
-      try{await session.avatar.speak(toSpeech(message.text),controller.signal);log({kind:'output',type:'replay-finished',messageId:message.id});}
+      try{const finished=await session.replay(message.text,{signal:controller.signal});if(finished)log({kind:'output',type:'replay-finished',messageId:message.id});}
       catch(error){if(error.name!=='AbortError')onChange({...session.state(),error:error.message});}
       finally{if(replay===controller)replay=null;publish();}
     },
