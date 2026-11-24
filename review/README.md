@@ -16,3 +16,5 @@
 `model.json`记录实际UI源摘要、截图哈希、状态节点及转移条件；build_review.py在源码或截图失配时失败，防止旧截图冒充当前界面。测试与用户验收分别记录，详情见../docs/ui-refresh-20261125.md。
 
 BI展示重设计：`python review/test_bi_review.py`独立对照原HTML与新展示、导入导出及手机布局。原数据及脚本不在本仓库复制，演示/展开只改变视图，详见../docs/bi-ui-redesign-20261125.md。
+
+最新视觉按flare原稿统一，visual-tokens.css与concept-scene.svg复用到站点和BI；不是把含有假数据/控件的生图贴在网页上。原图人物只用于显式标注的布局预览；正式app仍不得导入本评审目录。

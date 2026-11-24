@@ -1,0 +1,2 @@
+/* Shared flare visual language. No application state or business values. */
+:root{--ui-blue:#2364ff;--ui-blue-light:#58aaff;--ui-ink:#112250;--ui-muted:#637da9;--ui-line:#cbdfff;--ui-glass:rgba(255,255,255,.72);--ui-shadow:0 10px 30px rgba(42,101,199,.08);--ui-scene:url('/concept-scene.svg')}

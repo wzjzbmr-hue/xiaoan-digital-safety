@@ -20,6 +20,7 @@ with sync_playwright()as pw:
  try:
   p.goto('http://127.0.0.1:4396/');ready(p);p.wait_for_timeout(200);shot(p,'D00','首页','首次进入；未点击语音')
   check('首页采用闪电形象且保留小安名称',p.locator('.home-orb .orb-glyph svg path').count()==1 and p.locator('.orb-glyph').inner_text()=='' and '小安' in p.locator('[data-orb]').get_attribute('aria-label'))
+  check('共享视觉样式及空间背景加载成功',p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--ui-blue').trim()==='#2364ff'&&getComputedStyle(document.querySelector('.shell')).backgroundImage.includes('concept-scene.svg')"))
   check('首页只有语音主按钮重点且无媒体框',p.locator('.hero-actions .primary').inner_text()=='开始语音对话'and p.locator('.human-preview,iframe').count()==0)
   p.locator('.starters [data-action=question]').first.click();p.wait_for_selector('.source-chip');shot(p,'D01','文字问答','点击冷启动问题，当前会话生成合成UI答复')
   check('正常结果恰好三个可点建议',p.locator('.suggestions button').count()==3)
@@ -77,5 +78,5 @@ with sync_playwright()as pw:
   check('浏览器无脚本异常',not result['errors']);result['status']='PASS'
  except Exception as exc:result['status']='FAIL';result['errors'].append(type(exc).__name__+': '+str(exc));p.screenshot(path=str(OUT/'failure.png'))
  finally:
-  context.close();browser.close();result['sourceSnapshot']={p.name:hashlib.sha256(p.read_bytes()).hexdigest()for p in ROOT.iterdir()if p.name in ['review.mjs','orb.mjs','review.css','index.html','serve.py','test_review.py','board-theme.css','board-presentation.mjs']};(OUT/'result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8',newline='\n');print(json.dumps({'status':result['status'],'assertions':len(result['assertions']),'screenshots':len(result['screenshots']),'errors':result['errors']},ensure_ascii=True));
+  context.close();browser.close();result['sourceSnapshot']={p.name:hashlib.sha256(p.read_bytes()).hexdigest()for p in ROOT.iterdir()if p.name in ['review.mjs','orb.mjs','review.css','index.html','serve.py','test_review.py','board-theme.css','board-presentation.mjs','visual-tokens.css','concept-scene.svg']};(OUT/'result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8',newline='\n');print(json.dumps({'status':result['status'],'assertions':len(result['assertions']),'screenshots':len(result['screenshots']),'errors':result['errors']},ensure_ascii=True));
 if result['status']!='PASS':raise SystemExit(1)

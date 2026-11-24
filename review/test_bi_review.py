@@ -75,5 +75,5 @@ with sync_playwright()as pw:
  except Exception as exc:
   R['status']='FAIL';R['errors'].append(type(exc).__name__+': '+str(exc));p.screenshot(path=str(OUT/'failure.png'))
  finally:
-  context.close();original_context.close();browser.close();R['sourceSnapshot']={name:sha((ROOT/name).read_bytes())for name in ['board-theme.css','board-presentation.mjs','serve.py','test_bi_review.py']};(OUT/'result.json').write_text(json.dumps(R,ensure_ascii=False,indent=2),encoding='utf-8',newline='\n');print(json.dumps({'status':R['status'],'assertions':len(R['assertions']),'comparisons':len(R['comparisons']),'screenshots':len(R['screenshots']),'errors':R['errors']},ensure_ascii=True))
+  context.close();original_context.close();browser.close();R['sourceSnapshot']={name:sha((ROOT/name).read_bytes())for name in ['board-theme.css','board-presentation.mjs','serve.py','test_bi_review.py','visual-tokens.css','concept-scene.svg']};(OUT/'result.json').write_text(json.dumps(R,ensure_ascii=False,indent=2),encoding='utf-8',newline='\n');print(json.dumps({'status':R['status'],'assertions':len(R['assertions']),'comparisons':len(R['comparisons']),'screenshots':len(R['screenshots']),'errors':R['errors']},ensure_ascii=True))
 if R['status']!='PASS':raise SystemExit(1)

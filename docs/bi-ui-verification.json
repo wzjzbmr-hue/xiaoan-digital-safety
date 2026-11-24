@@ -1,14 +1,16 @@
 {
-  "recordedAt": "2026-11-24T17:51:37.757669+00:00",
+  "recordedAt": "2026-11-24T18:05:10.262708+00:00",
   "baseCommit": "df19623",
   "branch": "design/voice-ui-refresh-20261125",
   "status": "display_redesign_verified_user_review_pending",
   "scope": "UI only; original provided dashboard computation, data and import/export retained; isolated browser contexts",
   "sourceSnapshot": {
-    "review/board-theme.css": "f5f9bf8fc56953dcbc8fdea8ffaacdf63707efb663ae13c28f68e2b22ad5a2e8",
+    "review/board-theme.css": "a609330fbbd35d1dadc211ba08e6221def55683775f33628609b2b909c5b282e",
     "review/board-presentation.mjs": "e9a0f9b9343e45e85abc3228b19ccc6ea843edfb00ecdd2c8ea899a876789735",
     "review/serve.py": "59fc3dd200e985f14474401deb0fd8d673f991ee5915330fc0d99cdce8afca0f",
-    "review/test_bi_review.py": "f0c122c1bc759f808bd81a6a99bfe09606cdf41c016e05d1cc259745c98806b3"
+    "review/test_bi_review.py": "12459571708a4c6167a5074804ab9ecd42088be487d7289663ca9c0c3bdff470",
+    "review/visual-tokens.css": "3387fd0b9c19f727c7c81265bf6d7f08fd4c71e85d25ccb0f975cd8cd51d1fca",
+    "review/concept-scene.svg": "5bb16bb1fb792aff7c8df842ad5263a489507da2dcf3b663a9cf721137ae3d9b"
   },
   "originalArchiveSHA256": "83f1793dceda4c5748ea9a94f061095f8a57f0d16e5e0f53fbd304345ec08afe",
   "originalHTMLSHA256": "67b8630d51bc59822221d24e68b96258d7225d627a226fcd9bfcca135cab210f",
@@ -419,7 +421,7 @@
       },
       "view": "board",
       "phase": "display-only",
-      "sha256": "b4fea5eed56098348e86b3bfef66ce58336269c49b279982367ac558b6c8d549"
+      "sha256": "b407aea48cd5b28d6118c7866288e43bc49aa9b0ac7ddcad6c7c815be9b8881c"
     },
     {
       "id": "B01",
@@ -432,7 +434,7 @@
       },
       "view": "board",
       "phase": "display-only",
-      "sha256": "734686219d1e5a3069b78e70cb6336b8a9d53c173e649fc6dafee3b88503c697"
+      "sha256": "1f186ae4cb381106905dfda288bdb08ac185f1f69964818964ba800d0b3060ee"
     },
     {
       "id": "B02",
@@ -445,7 +447,7 @@
       },
       "view": "board",
       "phase": "display-only",
-      "sha256": "068ae3c96a79876f2fb3621258687a34aac14e6479f27ec9eb183790cae77f47"
+      "sha256": "b3a95635e9c43e1083e64f41d172ba8038e70f1e3de15832920de5ef0e173ee6"
     },
     {
       "id": "B03",
@@ -458,7 +460,7 @@
       },
       "view": "board",
       "phase": "display-only",
-      "sha256": "36e0d47465ff4040b79e1dcb4345cd3449d99ee013ed279426c57ed94697a922"
+      "sha256": "65c42d445040440795882a05472eebf13e9e929fbc986e7e9cfe3dfae31f32fd"
     },
     {
       "id": "B04",
@@ -471,7 +473,7 @@
       },
       "view": "board",
       "phase": "display-only",
-      "sha256": "46baeee9a1e2812c18f65ef02f89c8c5426a32fca260516019ff661550af6352"
+      "sha256": "fd3b662a4c56864d02b2295ed28e44c98ce00d799bf20103a8255b8b2e58631d"
     },
     {
       "id": "B05",
@@ -484,7 +486,7 @@
       },
       "view": "board",
       "phase": "display-only",
-      "sha256": "4dcaf52750b07549fae1ba1931a8b108d1b96ef5e6a84258f3a7b81dc0801aa9"
+      "sha256": "67ec832af8fd6a85a3915f75b063204e5402a0723c33a7892952ec5ada0d9853"
     },
     {
       "id": "B06",
@@ -497,7 +499,7 @@
       },
       "view": "board",
       "phase": "display-only",
-      "sha256": "70994130c8771dfeab05594683fdd89201fae5dabb36c0afb067ad6e7668f88b"
+      "sha256": "b66308b944dd42862a7c4e3d1bc2533ad5844916b37b23c52ee64febe14ce308"
     },
     {
       "id": "B07",
@@ -510,7 +512,7 @@
       },
       "view": "board",
       "phase": "display-only",
-      "sha256": "3180930fb94eb39ca5d76396ca85b37b4969a7267fb31d4ba60eef841a28b0e1"
+      "sha256": "98a019056e001d93bdfe86557e5e343134558bc40856966a51fae1614de0d4fc"
     },
     {
       "id": "B08",
@@ -523,7 +525,7 @@
       },
       "view": "board",
       "phase": "display-only",
-      "sha256": "c359efeb22f3f9d87c9e580de01c97b8fcd20e015d6cb53c884717a1ebc61e40"
+      "sha256": "76770d958f8868b6f75a8ad454f1a804c03b6095bdd7cb4c252eaaee62dfe0ed"
     },
     {
       "id": "B09",
@@ -536,10 +538,10 @@
       },
       "view": "board",
       "phase": "display-only",
-      "sha256": "31963f154463d6fafd35d9f22df69f71582e7b5d4ec2d4532d4cc3dc24ad52a9"
+      "sha256": "d67fd49fc93ba5009ad36537e8ce783b9bbb4343c52e38c5e06bf4818b29af9d"
     }
   ],
-  "privateManifestSHA256": "5fc32b04ce2ea86878024e0c4af390f0d2ed33bd6fbbc7ae903935a88990ebc9",
+  "privateManifestSHA256": "ec1822175b385d4d21c257957e6df98c85ea273493fdc834b36fe0ae4c347345",
   "diagram": {
     "status": "PASS",
     "graphs": 7,

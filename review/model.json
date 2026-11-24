@@ -1,17 +1,19 @@
 {
   "kind": "actual_clickable_ui_design_not_business_implementation",
   "date": "2026-11-25",
-  "style": "latest supplied blue/white presentation, restrained green and soft glow",
+  "style": "faithful flare visual language: shared blue space, navy type, glass cards and blue capsule actions; latest audio-driven breathing preserved",
   "sourceSnapshot": {
     "board-presentation.mjs": "e9a0f9b9343e45e85abc3228b19ccc6ea843edfb00ecdd2c8ea899a876789735",
-    "board-theme.css": "f5f9bf8fc56953dcbc8fdea8ffaacdf63707efb663ae13c28f68e2b22ad5a2e8",
+    "board-theme.css": "a609330fbbd35d1dadc211ba08e6221def55683775f33628609b2b909c5b282e",
+    "concept-scene.svg": "5bb16bb1fb792aff7c8df842ad5263a489507da2dcf3b663a9cf721137ae3d9b",
     "index.html": "399c47a9d48c18fd1b01698164bfe64692a220e3c3471e8db3e5144d590123fe",
-    "orb.mjs": "3aca8f70427624e3d8d729bd9be8c28909d53930ec9d02285b5ea67d790dd15f",
-    "review.css": "166c21d54736fb5328867420c57b531b08bc039955358d9be992fa21b4060ea0",
-    "review.mjs": "6b21ace87dd95b475458597cc912213003a86d48042e7152dc23c0f465faa5df",
+    "orb.mjs": "6fea070864a7debe074df176ee2d0ca828a462f96356fcb1b899b60b8386ab47",
+    "review.css": "5bbd6f9e758ccc01d9a348c2bae9c71f7a2d3a5909f43704b463ddc9f32562fb",
+    "review.mjs": "43e1a2dfa135be101fe8c337f7899977528fbd652b5041b4035e2de262308e63",
     "serve.py": "59fc3dd200e985f14474401deb0fd8d673f991ee5915330fc0d99cdce8afca0f",
-    "test_review.py": "540ae2966cd0dfe57b4b5e47f00649a36016e5a9f5253bceb87423b6508d04c9",
-    "test_bi_review.py": "f0c122c1bc759f808bd81a6a99bfe09606cdf41c016e05d1cc259745c98806b3"
+    "test_review.py": "2993d12b71a9c91a7f5cfa9b408ab2117634819b598455e87d01cbb141201ca3",
+    "visual-tokens.css": "3387fd0b9c19f727c7c81265bf6d7f08fd4c71e85d25ccb0f975cd8cd51d1fca",
+    "test_bi_review.py": "12459571708a4c6167a5074804ab9ecd42088be487d7289663ca9c0c3bdff470"
   },
   "presenterStatesExtractedFromCode": [
     "audio-error",
@@ -47,7 +49,7 @@
       },
       "view": "home",
       "phase": "ready",
-      "sha256": "c7d99bb93fd7151e233e65acbbfb6f20d8536afd77bcb794a47f557aa0802364"
+      "sha256": "0e07412fa832272b653e75643a5437014b0224109bb661d3172b5bc7d397d2d0"
     },
     {
       "id": "D01",
@@ -60,7 +62,7 @@
       },
       "view": "chat",
       "phase": "ready",
-      "sha256": "30d0d8545adbd5c1c5aa8930207df356b76e2549be6b026a2e54ec85f4240a77"
+      "sha256": "d10ea7b2a74964fe366347b224d07782505a3cba06d6e0e4599fb39024278dd0"
     },
     {
       "id": "D02",
@@ -73,7 +75,7 @@
       },
       "view": "chat",
       "phase": "ready",
-      "sha256": "7e5e2ddfba10e9451a633c02c2ce3b224c20b444d6c4750513667b3260236936"
+      "sha256": "0040b33bf91f7837fc5a37941746005d127d8d8863bb9a8be19f3177917709f3"
     },
     {
       "id": "D03",
@@ -86,7 +88,7 @@
       },
       "view": "chat",
       "phase": "ready",
-      "sha256": "65557217f8d96f6f45f8625a488c7f2134a15316e3f385dde15bce3be14bf9e0"
+      "sha256": "b2bd08a907ea44044533c2da1e298438b2f2d17de41435e91b51d19ee2917a1a"
     },
     {
       "id": "V00",
@@ -99,7 +101,7 @@
       },
       "view": "voice",
       "phase": "connecting",
-      "sha256": "819bcbde3ba94f4268b85b91ca0baadcd8cefb76c62ec25791ae6a9392fdedde"
+      "sha256": "023d3119179f00d2b0e6c2813049522ac0c2561a4f53d8f5ad45d7ca77b92fc7"
     },
     {
       "id": "V01",
@@ -112,7 +114,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "19516a6295cd1fbde383fb05270722ffc0d7f59f04727e6d34ff684b99e57ac8"
+      "sha256": "8fd13c1fff8cc041cac11996a4e909d3f1e5b26f9bd2c459b6bbb805e943cfe8"
     },
     {
       "id": "V02",
@@ -125,7 +127,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "26757715f7b171af69fada7cf1bdc7e7dd752b3fddcab7131de9951051c4816c"
+      "sha256": "1039070e076b66118ccd0599edd5672153e804286f92dbf09fe633d33f70a0fa"
     },
     {
       "id": "V03",
@@ -138,7 +140,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "9176ef12936ea7ea068fe11fd7b1ce3501cd464b84e970922c0705f99c7f1849"
+      "sha256": "b7ae35472559ddb2d2957af9efcc1fdd50b1422fb73602a84262e02bd7d199a3"
     },
     {
       "id": "V04",
@@ -151,7 +153,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "6e80b1c0368ae81f095038ecd78678718a4e465f99d45f1051bd08b9c0bae0f4"
+      "sha256": "6726a9d801a4342c1cba973c75a33c0da8d29d934804a8290326d57fbcc8edce"
     },
     {
       "id": "V08",
@@ -164,7 +166,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "7ae220b6e416f13c615434640c3eedf3e1ac4c9a0c8f8f4c169f015046cf1e80"
+      "sha256": "11291382a5982098def8309713d9756d12a4b28c96f0a19cb4e19474452e68ca"
     },
     {
       "id": "V05",
@@ -177,7 +179,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "495cdb541cc32979d5abf966845c03964598992e5be47b66393ad67fde530db5"
+      "sha256": "28b7844d0b5b74105677c8324df0ffd4109fdf7b25c287e03d0cd3329b847e38"
     },
     {
       "id": "V06",
@@ -190,7 +192,7 @@
       },
       "view": "voice",
       "phase": "speaking",
-      "sha256": "409f447e94dee1751fd37946d93f80649ad41cdcf3757309eac6c273f54ef697"
+      "sha256": "70b25cb9004abb73f663fda8ac9e3591af860aade6e8252f895832235c03b55c"
     },
     {
       "id": "V07",
@@ -203,7 +205,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "478a1c770d2f8a6c53f26c9b366ee19cbe66dfb97f3a22b6451de49f33a45727"
+      "sha256": "763dc4e07537eae7334b7962e1f85af5d9fd301c8ba91dc6fbd592adc5068c54"
     },
     {
       "id": "E00",
@@ -216,7 +218,7 @@
       },
       "view": "voice",
       "phase": "permission",
-      "sha256": "9ecc3c4369d13a6552a79108198caca2beae31b40811f9122d78d66a73ce4b8d"
+      "sha256": "0588788f4d19b578906755175284189a48954cdcecf09831d6e98c2470ac6afc"
     },
     {
       "id": "E01",
@@ -229,7 +231,7 @@
       },
       "view": "voice",
       "phase": "audio-error",
-      "sha256": "1ead941c7de170bcc742a1e497e9d300681a41e28a69b0f569c664f9e196a509"
+      "sha256": "0192a5aba3913a61f93ebbee46c770ec072fe0af4c461bada919825b75ca273b"
     },
     {
       "id": "D04",
@@ -242,7 +244,7 @@
       },
       "view": "chat",
       "phase": "ready",
-      "sha256": "58487467f52df29315ce7a2d5aa8f65462c1f35ae9631c9ab7d403f3a4117fb3"
+      "sha256": "98ba442115c4847a0dd0ce13c71530afcfc853c737956b84f5c80b304e78b4a4"
     },
     {
       "id": "D05",
@@ -255,7 +257,7 @@
       },
       "view": "board",
       "phase": "ready",
-      "sha256": "ec081d03439bc0699fa0f2cb9c8a924581f23230050aa500b3054bd33a1a2e5b"
+      "sha256": "f91e9dc4537c169a25ff0f9b5a688398b95b0515883291d955250ecf23137af6"
     },
     {
       "id": "D06",
@@ -268,7 +270,7 @@
       },
       "view": "chat",
       "phase": "thinking",
-      "sha256": "7718c8845339246a8b6eb0afdfb45402250a838df6d00f63d2810d33161a407f"
+      "sha256": "79b97d1f55f5684638de26e6a4312597dfc4ad4b11bf9b7f446afa62633cf200"
     },
     {
       "id": "D07",
@@ -281,7 +283,7 @@
       },
       "view": "chat",
       "phase": "ready",
-      "sha256": "7718c8845339246a8b6eb0afdfb45402250a838df6d00f63d2810d33161a407f"
+      "sha256": "67ff27c33a4fbd3157f1a5f5c404678aa96ef08b1c9b3346767430173ee2936b"
     },
     {
       "id": "M00",
@@ -294,7 +296,7 @@
       },
       "view": "home",
       "phase": "ready",
-      "sha256": "1df4c34dc82d509d670384f8cab71c345b2b27c72c2f969de421702a18305432"
+      "sha256": "51a7a63361e7046867e2c7eb789b0b98292f382adac6762050a03f08a0d4e9f2"
     },
     {
       "id": "M01",
@@ -307,7 +309,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "d9ac1927f203d58f7968fb1304069f39be8339568083359be3139ab53d439ca5"
+      "sha256": "ba53eb2ee4f358e531e44d9b5d2fbf2acd7e37ba277a4ae1a536ac9c6a24b844"
     },
     {
       "id": "M02",
@@ -320,7 +322,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "78ab012185a6149587288459520038eca2b66947ae30ab7ce86e0e6ba2c9e9de"
+      "sha256": "f699c0abe059561e19e09b77bfb553667cfc0ce11dde71237cddc28c8fa7b98a"
     },
     {
       "id": "M03",
@@ -333,7 +335,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "a27adf4dda7b9552098d0de6c08375146c81607108bf931d72359ea87960ab9b"
+      "sha256": "8a81c15873740cd5109d7f1cd27f5d0613d07bd5a60fda5a585fc149829614db"
     },
     {
       "id": "M04",
@@ -346,7 +348,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "2f4d2cebdf92a667c09aeac9544e8d6d662186f64fafab4e63216f4156ca0302"
+      "sha256": "2a9266690f68f28dd34cbccebefd6437c7f5a79732d5bb3fd3c2a14d22356448"
     },
     {
       "id": "M05",
@@ -359,7 +361,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "208c92460808792bdb9e5bcb79c9420e44575a9d45c73149f5007b5be9c5ed2d"
+      "sha256": "211f37203270cdb147a93ad1b0023307bfd507ff3258cbbc94bdbe675c5ea1d3"
     },
     {
       "id": "M06",
@@ -372,7 +374,7 @@
       },
       "view": "voice",
       "phase": "listening",
-      "sha256": "a94220fee4e8e9bf89b88e3827fb07513dd855c88768cf1a4f920b8f780a0dde"
+      "sha256": "4c23216eb12f96a3ed9232798d64d95b070edd6e2f244735677714032208e448"
     },
     {
       "id": "B00",
@@ -385,7 +387,7 @@
       },
       "view": "board",
       "phase": "display-only",
-      "sha256": "b4fea5eed56098348e86b3bfef66ce58336269c49b279982367ac558b6c8d549",
+      "sha256": "b407aea48cd5b28d6118c7866288e43bc49aa9b0ac7ddcad6c7c815be9b8881c",
       "suite": "bi"
     },
     {
@@ -399,7 +401,7 @@
       },
       "view": "board",
       "phase": "display-only",
-      "sha256": "734686219d1e5a3069b78e70cb6336b8a9d53c173e649fc6dafee3b88503c697",
+      "sha256": "1f186ae4cb381106905dfda288bdb08ac185f1f69964818964ba800d0b3060ee",
       "suite": "bi"
     },
     {
@@ -413,7 +415,7 @@
       },
       "view": "board",
       "phase": "display-only",
-      "sha256": "068ae3c96a79876f2fb3621258687a34aac14e6479f27ec9eb183790cae77f47",
+      "sha256": "b3a95635e9c43e1083e64f41d172ba8038e70f1e3de15832920de5ef0e173ee6",
       "suite": "bi"
     },
     {
@@ -427,7 +429,7 @@
       },
       "view": "board",
       "phase": "display-only",
-      "sha256": "36e0d47465ff4040b79e1dcb4345cd3449d99ee013ed279426c57ed94697a922",
+      "sha256": "65c42d445040440795882a05472eebf13e9e929fbc986e7e9cfe3dfae31f32fd",
       "suite": "bi"
     },
     {
@@ -441,7 +443,7 @@
       },
       "view": "board",
       "phase": "display-only",
-      "sha256": "46baeee9a1e2812c18f65ef02f89c8c5426a32fca260516019ff661550af6352",
+      "sha256": "fd3b662a4c56864d02b2295ed28e44c98ce00d799bf20103a8255b8b2e58631d",
       "suite": "bi"
     },
     {
@@ -455,7 +457,7 @@
       },
       "view": "board",
       "phase": "display-only",
-      "sha256": "4dcaf52750b07549fae1ba1931a8b108d1b96ef5e6a84258f3a7b81dc0801aa9",
+      "sha256": "67ec832af8fd6a85a3915f75b063204e5402a0723c33a7892952ec5ada0d9853",
       "suite": "bi"
     },
     {
@@ -469,7 +471,7 @@
       },
       "view": "board",
       "phase": "display-only",
-      "sha256": "70994130c8771dfeab05594683fdd89201fae5dabb36c0afb067ad6e7668f88b",
+      "sha256": "b66308b944dd42862a7c4e3d1bc2533ad5844916b37b23c52ee64febe14ce308",
       "suite": "bi"
     },
     {
@@ -483,7 +485,7 @@
       },
       "view": "board",
       "phase": "display-only",
-      "sha256": "3180930fb94eb39ca5d76396ca85b37b4969a7267fb31d4ba60eef841a28b0e1",
+      "sha256": "98a019056e001d93bdfe86557e5e343134558bc40856966a51fae1614de0d4fc",
       "suite": "bi"
     },
     {
@@ -497,7 +499,7 @@
       },
       "view": "board",
       "phase": "display-only",
-      "sha256": "c359efeb22f3f9d87c9e580de01c97b8fcd20e015d6cb53c884717a1ebc61e40",
+      "sha256": "76770d958f8868b6f75a8ad454f1a804c03b6095bdd7cb4c252eaaee62dfe0ed",
       "suite": "bi"
     },
     {
@@ -511,7 +513,7 @@
       },
       "view": "board",
       "phase": "display-only",
-      "sha256": "31963f154463d6fafd35d9f22df69f71582e7b5d4ec2d4532d4cc3dc24ad52a9",
+      "sha256": "d67fd49fc93ba5009ad36537e8ce783b9bbb4343c52e38c5e06bf4818b29af9d",
       "suite": "bi"
     }
   ],
@@ -1114,8 +1116,8 @@
   ],
   "privateHTML": "work/ui-review-20261125/map.html",
   "verification": {
-    "assertions": 61,
-    "passed": 61,
+    "assertions": 62,
+    "passed": 62,
     "BIComparisons": 11,
     "originalBusinessScriptsUnchanged": true,
     "runtimeScriptErrors": [],

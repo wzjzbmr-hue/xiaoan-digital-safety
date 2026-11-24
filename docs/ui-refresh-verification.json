@@ -1,29 +1,35 @@
 {
-  "recordedAt": "2026-11-24T17:51:37.757669+00:00",
+  "recordedAt": "2026-11-24T18:05:10.262708+00:00",
   "branch": "design/voice-ui-refresh-20261125",
   "baseCommit": "cb0a170",
   "status": "design_preview_verified_pending_user_review",
   "scope": "UI design review plus real original dashboard data-consistency comparisons; synthetic conversation and local actual RMS; no vendor/enterprise certification",
   "sourceSnapshot": {
     "review/board-presentation.mjs": "e9a0f9b9343e45e85abc3228b19ccc6ea843edfb00ecdd2c8ea899a876789735",
-    "review/board-theme.css": "f5f9bf8fc56953dcbc8fdea8ffaacdf63707efb663ae13c28f68e2b22ad5a2e8",
+    "review/board-theme.css": "a609330fbbd35d1dadc211ba08e6221def55683775f33628609b2b909c5b282e",
+    "review/concept-scene.svg": "5bb16bb1fb792aff7c8df842ad5263a489507da2dcf3b663a9cf721137ae3d9b",
     "review/index.html": "399c47a9d48c18fd1b01698164bfe64692a220e3c3471e8db3e5144d590123fe",
-    "review/orb.mjs": "3aca8f70427624e3d8d729bd9be8c28909d53930ec9d02285b5ea67d790dd15f",
-    "review/review.css": "166c21d54736fb5328867420c57b531b08bc039955358d9be992fa21b4060ea0",
-    "review/review.mjs": "6b21ace87dd95b475458597cc912213003a86d48042e7152dc23c0f465faa5df",
+    "review/orb.mjs": "6fea070864a7debe074df176ee2d0ca828a462f96356fcb1b899b60b8386ab47",
+    "review/review.css": "5bbd6f9e758ccc01d9a348c2bae9c71f7a2d3a5909f43704b463ddc9f32562fb",
+    "review/review.mjs": "43e1a2dfa135be101fe8c337f7899977528fbd652b5041b4035e2de262308e63",
     "review/serve.py": "59fc3dd200e985f14474401deb0fd8d673f991ee5915330fc0d99cdce8afca0f",
-    "review/test_review.py": "540ae2966cd0dfe57b4b5e47f00649a36016e5a9f5253bceb87423b6508d04c9",
-    "review/test_bi_review.py": "f0c122c1bc759f808bd81a6a99bfe09606cdf41c016e05d1cc259745c98806b3"
+    "review/test_review.py": "2993d12b71a9c91a7f5cfa9b408ab2117634819b598455e87d01cbb141201ca3",
+    "review/visual-tokens.css": "3387fd0b9c19f727c7c81265bf6d7f08fd4c71e85d25ccb0f975cd8cd51d1fca",
+    "review/test_bi_review.py": "12459571708a4c6167a5074804ab9ecd42088be487d7289663ca9c0c3bdff470"
   },
   "designFiles": {
-    "review/build_review.py": "41f1fa35af9e621c4870fe85c34e684bdc6c87f77fb4d0c3ded1eaa6f2c29efe",
+    "review/build_review.py": "2cf8c877c34eb65edd3e40b55c99423d2fc64471f0975437863a088c5c6de3b2",
     "review/concepts.html": "f2b590cafdc2ab842afb9d2b0c0fbfc04da4f552dedf9ac1a4bd09cd70b8149e",
-    "review/model.json": "f2ddbf111173464fc8a602d859ecb392a51351d971b9d2678cfe0a389bab3eca",
-    "review/README.md": "8242e4769e193f604557a06c4ac872cb4eb8de4b5348092ab07c8dc1c67a58c1"
+    "review/model.json": "5d25de5be51df4d5f1de50cc953a6682d61578da165766d26e97d45ab7749f7a",
+    "review/README.md": "e86668e5d47847d2f1f3c67fe549b2795567be6a069b270162fcd2cb0f1fb9a9"
   },
   "assertions": [
     {
       "name": "首页采用闪电形象且保留小安名称",
+      "pass": true
+    },
+    {
+      "name": "共享视觉样式及空间背景加载成功",
       "pass": true
     },
     {
@@ -268,8 +274,8 @@
     }
   ],
   "screenshots": 36,
-  "privateCaptureManifestSHA256": "d2f51572e8cb75fe70722645277558ff0921f924a484d8a7f866edbf34e25cc8",
-  "privateHTMLSHA256": "6223caf545a4dd85b3ed8d2b633d69879421df5ba1214fbf7092cd70d1f66701",
+  "privateCaptureManifestSHA256": "8b1f04e3ba5e68248d9a055cdc6211c3e1a3464a788853ae1cc87388d1597dc9",
+  "privateHTMLSHA256": "e3a90d5d508ec754528782ac94295aa1f9993daa77cf9080a56c96e3f88a8d74",
   "diagram": {
     "status": "PASS",
     "graphs": 7,
@@ -357,7 +363,7 @@
   ],
   "biValidation": {
     "path": "bi-ui-verification.json",
-    "sha256": "e6d4ddc03480788ae5a9fbce8929671d437c92c3fe7b6a50fae47a57741cdc67",
+    "sha256": "72956cf423d8234d842e638a66584e0d142fb07b08783f0da3c0067bd4f2527b",
     "dataComparisons": 11,
     "originalBusinessScriptsUnchanged": true
   },
@@ -370,5 +376,16 @@
     "automaticRetry": false,
     "billingVerified": false,
     "note": "No image returned; no repeated request because remote usage cannot be confirmed."
+  },
+  "visualFidelity": {
+    "reference": "Existing user-approved flare home/voice/BI images",
+    "sharedAssets": [
+      "review/visual-tokens.css",
+      "review/concept-scene.svg"
+    ],
+    "generatedValuesOrControlsCopied": false,
+    "newGenerationRequests": false,
+    "portrait": "CSS-masked original flare concept, design-only; not a live avatar",
+    "userAcceptance": "pending"
   }
 }

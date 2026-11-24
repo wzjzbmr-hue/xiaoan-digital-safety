@@ -2,7 +2,7 @@
 // Canvas presentation is independent of microphones, vendors and domain state.
 export class OrbPresenter{
  constructor(host,{phase='ready',small=false}={}){
-  this.host=host;this.phase=phase;this.energy=0;this.envelope=0;this.breathAngle=0;this.lastFrame=null;this.frame=0;this.destroyed=false;this.small=small;this.reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  this.host=host;this.framing=host.dataset.framing||'square';this.phase=phase;this.energy=0;this.envelope=0;this.breathAngle=0;this.lastFrame=null;this.frame=0;this.destroyed=false;this.small=small;this.reduced=matchMedia('(prefers-reduced-motion: reduce)');
   host.innerHTML='<canvas aria-hidden="true"></canvas><span class="orb-glyph" aria-hidden="true"><svg viewBox="0 0 64 88" focusable="false"><path d="M38 4C40 1 44 3 43 7L37 33H54C59 33 60 37 57 41L27 83C24 87 21 85 22 81L28 54H11C6 54 5 50 8 46Z" fill="white"/></svg></span>';
   host.classList.add('orb');host.setAttribute('role','img');host.setAttribute('aria-label','小安闪电轨道形象');this.canvas=host.querySelector('canvas');this.ctx=this.canvas.getContext('2d');this.resize=new ResizeObserver(()=>this.draw(performance.now()));this.resize.observe(host);this.tick=this.tick.bind(this);this.motionChanged=()=>this.tick(performance.now());this.reduced.addEventListener('change',this.motionChanged);this.tick(performance.now());
  }
@@ -10,9 +10,9 @@ export class OrbPresenter{
  setEnergy(value,audible){this.energy=audible&&this.phase==='speaking'?Math.max(0,Math.min(1,Number(value)||0)):0;this.host.dataset.outputRms=this.energy.toFixed(4);if(!audible){this.envelope=0;this.breathAngle=0;this.host.style.setProperty('--orb-breath-scale','1');this.host.dataset.breathScale='1';this.host.dataset.breathHz='0';}}
  tick(t){if(this.destroyed)return;cancelAnimationFrame(this.raf);this.draw(t);if(!this.reduced.matches)this.raf=requestAnimationFrame(this.tick);}
  draw(t){
-  if(this.destroyed)return;const rect=this.host.getBoundingClientRect(),size=Math.max(1,Math.min(rect.width,rect.height)),dpr=Math.min(devicePixelRatio||1,2),c=this.ctx;
-  if(this.canvas.width!==Math.round(size*dpr)){this.canvas.width=Math.round(size*dpr);this.canvas.height=Math.round(size*dpr);}
-  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,size,size);const center=size/2,r=size*.225,time=this.reduced.matches?0:t/1000,power=this.reduced.matches?0:this.energy;
+  if(this.destroyed)return;const rect=this.host.getBoundingClientRect(),width=Math.max(1,rect.width),height=Math.max(1,rect.height),size=Math.min(width,height),dpr=Math.min(devicePixelRatio||1,2),c=this.ctx;
+  if(this.canvas.width!==Math.round(width*dpr)||this.canvas.height!==Math.round(height*dpr)){this.canvas.width=Math.round(width*dpr);this.canvas.height=Math.round(height*dpr);}
+  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,width,height);const r=size*(this.framing==='wide'?.35:.225),time=this.reduced.matches?0:t/1000,power=this.reduced.matches?0:this.energy;
   // Follow the volume envelope, not individual sample oscillations or voice pitch.
   const dt=this.lastFrame===null?0:Math.min(.05,Math.max(0,(t-this.lastFrame)/1000));this.lastFrame=t;
   const tau=power>this.envelope?.07:.22;this.envelope+=(power-this.envelope)*(1-Math.exp(-dt/tau));
@@ -21,7 +21,7 @@ export class OrbPresenter{
   this.breathAngle=(this.breathAngle+dt*hz*Math.PI*2)%(Math.PI*2);
   const breathScale=1+level*.1*(.35+.65*(1-Math.cos(this.breathAngle))/2);
   this.host.dataset.breathScale=breathScale.toFixed(5);this.host.dataset.breathHz=hz.toFixed(3);this.host.style.setProperty('--orb-breath-scale',String(breathScale));
-  c.save();c.translate(center,center);
+  c.save();c.translate(width/2,height/2);
   const halo=c.createRadialGradient(0,0,r*.6,0,0,r*2.15);halo.addColorStop(0,'rgba(111,176,255,.24)');halo.addColorStop(.6,'rgba(181,217,255,.12)');halo.addColorStop(1,'rgba(181,217,255,0)');c.fillStyle=halo;c.beginPath();c.arc(0,0,r*2.15,0,Math.PI*2);c.fill();
   const rings=[{angle:-.37,color:'#68c7b1',height:.67,speed:.29},{angle:-.37,color:'#d8c579',height:.48,speed:-.22},{angle:.12,color:'#afceff',height:.44,speed:.18}];
   const orbit=(ring,i,front)=>{
