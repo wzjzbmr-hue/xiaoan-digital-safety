@@ -1,6 +1,6 @@
 {
   "version": "S1-S2-voice-candidate-20261124",
-  "recordedAt": "2026-11-24T09:48:49.467179+00:00",
+  "recordedAt": "2026-11-24T13:17:38.019795+00:00",
   "branch": "feature/voice-kit-integration",
   "baseCommit": "5d85b43",
   "uiBaseline": "93b92b1",
@@ -28,8 +28,15 @@
     },
     "voice": {
       "file": "docs/evaluation/voice-integration-validation.json",
-      "sha256": "710ff7286e933b331cd98f19f6921a6f0e40db927c7aae2e2f0783081a36d753",
-      "status": "partial_external_resource_blocked"
+      "sha256": "d58365510e103cc3e78a145f09f8738121fad2654b05c39fa81912066f18402b",
+      "status": "six_real_ui_scenarios_passed_user_acceptance_pending",
+      "realUIScenarios": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "sourceCommit": "e75ef3f",
+        "userAcceptance": "pending"
+      }
     },
     "models": {
       "passed": 11,
@@ -146,7 +153,6 @@
     "design/styles.css": "f45241f0cc0da469547c42ef4eb2f230acb2b0be2eee8a893506aafcdd39d004"
   },
   "remaining": [
-    "Final six-case real avatar suite after balance recharge",
     "Physical clip microphone, room noise and hardware AEC",
     "WeCom devices",
     "Provider billing termination",
@@ -156,5 +162,5 @@
     "Lossless client log retry",
     "Alternative avatar/provider adapters"
   ],
-  "note": "Current code is a reviewable candidate. Earlier real successes preserved, final real avatar acceptance blocked by supplier 50002; no production merge."
+  "note": "All six real voice UI scenarios passed after user restored Baidu quota. Physical microphone/room conditions, billing and user acceptance remain pending. No production merge."
 }

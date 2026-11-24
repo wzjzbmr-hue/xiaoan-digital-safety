@@ -1,3 +1,5 @@
+> 2026-11-24恢复测试：百度额度恢复后，e75ef3f运行代码的六项真实语音UI场景全部通过；输入Realtek、输出ToDesk均逐场核对。此前余额不足为保留的历史失败，已不阻塞当前自测。完整阶段/实体环境/账单与用户验收仍待完成，真实BI未实现。见[本次复测](voice-integration.md#余额恢复后复测2026-11-24)。
+
 > 2026-11-24更新：独立 `feature/voice-kit-integration` 已接入S2真实语音/人物候选，使用批准S0界面；候选4394。下面“尚无真实ASR/数字人”均为S1历史快照，当前以 [语音接入记录](voice-integration.md) 和 [验证元数据](evaluation/voice-integration-validation.json) 为准。未改4391或生产，S3真实BI尚未实现，完整S2和用户验收仍待确认。
 
 # 当前施工状态与目标差距

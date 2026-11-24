@@ -1,10 +1,10 @@
 {
   "version": "S2-voice-candidate-20261124",
-  "recordedAt": "2026-11-24T09:48:49.467179+00:00",
+  "recordedAt": "2026-11-24T13:17:38.019795+00:00",
   "branch": "feature/voice-kit-integration",
   "baseCommit": "5d85b43",
   "uiBaseline": "93b92b1",
-  "status": "partial_external_resource_blocked",
+  "status": "six_real_ui_scenarios_passed_user_acceptance_pending",
   "fullS2Passed": false,
   "userAcceptance": "pending",
   "contractDigest": "2ad56338ef5209f5b1e0aecad01af69e63950bc5b78371945132c11cb58483dd",
@@ -293,7 +293,22 @@
         ]
       }
     ],
-    "finalSuite": {
+    "remainingCases": [],
+    "supplierErrors": [
+      {
+        "case": "NEXT-N01",
+        "code": 50002,
+        "action": "CONNECT"
+      },
+      {
+        "case": "NEXT-N02",
+        "code": 50002,
+        "action": "CONNECT"
+      }
+    ],
+    "blockedBy": null,
+    "successApplicability": "All six cases apply to unchanged e75ef3f runtime and current contract. Historical failures remain in previousBlockedEvidence and historicalSuites.",
+    "previousBalanceBlockedSuite": {
       "run": "rehearsal-next-004",
       "summary": {
         "privatePath": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-004/summary.json",
@@ -319,21 +334,195 @@
         }
       ]
     },
-    "remainingCases": "Stopped test runner and its own browser processes after explicit 50002; cases without completed result remain incomplete, not passed",
-    "supplierErrors": [
-      {
-        "case": "NEXT-N01",
-        "code": 50002,
-        "action": "CONNECT"
-      },
-      {
-        "case": "NEXT-N02",
-        "code": 50002,
-        "action": "CONNECT"
-      }
-    ],
-    "blockedBy": "Baidu CONNECT 50002: insufficient balance",
-    "successApplicability": "Earlier successful UI samples predate final error-message/log classification fixes; retained as historical evidence, never relabelled as final six-case pass"
+    "finalSuite": {
+      "run": "rehearsal-next-005",
+      "sourceCommit": "e75ef3f",
+      "status": "PASS",
+      "summarySHA256": "529ffcbe53e68f82c2a05353620ba3e3b06344b6cd688e2209d966526f19a0ac",
+      "cases": [
+        {
+          "case": "NEXT-N01",
+          "status": "PASS",
+          "code": 0,
+          "errors": [],
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false,
+          "outputPeak": 0.6271442174911499,
+          "resultSHA256": "8dfca4b225fd70d13adc93bfce9e6b9b971c3524a6a109f682fcbcb01232aeac",
+          "privateResult": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-005/NEXT-N01/result.json",
+          "screenshots": 26,
+          "videoFiles": [
+            {
+              "path": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-005/NEXT-N01/video/page@b2be2ec22051d6e70b6fc30d16bea941.webm",
+              "sha256": "eb3c56cc1399324e3b4ef66d83c63631c952b0971643f767fbe6390f2499bec3",
+              "bytes": 2787714
+            }
+          ],
+          "asrEvents": 19,
+          "distinctLiveDrafts": 10,
+          "firstDraftSeconds": 7.281,
+          "requests": 1,
+          "nativeFinished": 1,
+          "inputDevice": "Realtek microphone array (selected event verified)",
+          "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+          "assertions": 2,
+          "assertionsPassed": 2,
+          "captureScope": "controlled_media_stream",
+          "hardwareVerified": false
+        },
+        {
+          "case": "NEXT-N02",
+          "status": "PASS",
+          "code": 0,
+          "errors": [],
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false,
+          "outputPeak": 0.6922294497489929,
+          "resultSHA256": "373c1743db8514d79e1f242d367356e489879145e888161f18479fa0202fb39b",
+          "privateResult": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-005/NEXT-N02/result.json",
+          "screenshots": 53,
+          "videoFiles": [
+            {
+              "path": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-005/NEXT-N02/video/page@39ea88ebe841f90a06097e6f749bdc9d.webm",
+              "sha256": "46682c8c501e8cb9367a3caab0ae6dbf7e8f72ba5752c6e5300e3c342ad3a4e2",
+              "bytes": 4433118
+            }
+          ],
+          "asrEvents": 37,
+          "distinctLiveDrafts": 31,
+          "firstDraftSeconds": 8.109,
+          "requests": 2,
+          "nativeFinished": 1,
+          "inputDevice": "Realtek microphone array (selected event verified)",
+          "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+          "assertions": 3,
+          "assertionsPassed": 3,
+          "captureScope": "controlled_media_stream",
+          "hardwareVerified": false
+        },
+        {
+          "case": "NEXT-N03",
+          "status": "PASS",
+          "code": 0,
+          "errors": [],
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false,
+          "outputPeak": 0.5657801032066345,
+          "resultSHA256": "7798f07c6035d0756a0d7139aa9abead41ac82ae175a7b1a9a1933a45de48e78",
+          "privateResult": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-005/NEXT-N03/result.json",
+          "screenshots": 87,
+          "videoFiles": [
+            {
+              "path": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-005/NEXT-N03/video/page@5a00357037be87fbb5af61a2ad92642b.webm",
+              "sha256": "41891b856fae811ed968a10eb7a7c1efe9659a15c33c625648e13ecb76e011f4",
+              "bytes": 8487765
+            }
+          ],
+          "asrEvents": 66,
+          "distinctLiveDrafts": 31,
+          "firstDraftSeconds": 14.781,
+          "requests": 3,
+          "nativeFinished": 2,
+          "inputDevice": "Realtek microphone array (selected event verified)",
+          "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+          "assertions": 4,
+          "assertionsPassed": 4,
+          "captureScope": "controlled_media_stream",
+          "hardwareVerified": false
+        },
+        {
+          "case": "NEXT-N04-unavailable",
+          "status": "PASS",
+          "code": 0,
+          "errors": [],
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false,
+          "outputPeak": 2.9693072065128945e-05,
+          "resultSHA256": "2ad3d4ba656e558fa4be71812b2dfced6f6f20dc4b806d7ae51dc1f5990d6bb0",
+          "privateResult": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-005/NEXT-N04-unavailable/result.json",
+          "screenshots": 13,
+          "videoFiles": [
+            {
+              "path": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-005/NEXT-N04-unavailable/video/page@a5d41012242ff42281c31641a261f34d.webm",
+              "sha256": "f0bf96551b551abe9eb086becfb22b195b796ce2237ce79b1e24eb1256fffd00",
+              "bytes": 805063
+            }
+          ],
+          "asrEvents": 8,
+          "distinctLiveDrafts": 5,
+          "firstDraftSeconds": 9.657,
+          "requests": 0,
+          "nativeFinished": 0,
+          "inputDevice": "Realtek microphone array (selected event verified)",
+          "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+          "assertions": 3,
+          "assertionsPassed": 3,
+          "captureScope": "controlled_media_stream",
+          "hardwareVerified": false
+        },
+        {
+          "case": "NEXT-N05",
+          "status": "PASS",
+          "code": 0,
+          "errors": [],
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false,
+          "outputPeak": 0.6338131427764893,
+          "resultSHA256": "0da9c02dc8446525f4403cec193b58df3e2afb62486bf064383060afb24a9201",
+          "privateResult": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-005/NEXT-N05/result.json",
+          "screenshots": 71,
+          "videoFiles": [
+            {
+              "path": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-005/NEXT-N05/video/page@7c9ce58e1cf637a82f57bf895afffff2.webm",
+              "sha256": "c579d929e469fe11e64b50adbe365f629520b7f7345ff9e0b546bbf152e1f1f0",
+              "bytes": 5578253
+            }
+          ],
+          "asrEvents": 36,
+          "distinctLiveDrafts": 21,
+          "firstDraftSeconds": 14.328,
+          "requests": 2,
+          "nativeFinished": 1,
+          "inputDevice": "Realtek microphone array (selected event verified)",
+          "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+          "assertions": 5,
+          "assertionsPassed": 5,
+          "captureScope": "controlled_media_stream",
+          "hardwareVerified": false
+        },
+        {
+          "case": "NEXT-Q01",
+          "status": "PASS",
+          "code": 0,
+          "errors": [],
+          "outputPattern": "ToDesk",
+          "defaultOutputChanged": false,
+          "outputPeak": 0.7234560251235962,
+          "resultSHA256": "8957df9fb30148fdd248d898fb2ad765e5e9efd309116d835ab9aeb2ab94bb22",
+          "privateResult": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-005/NEXT-Q01/result.json",
+          "screenshots": 52,
+          "videoFiles": [
+            {
+              "path": "work/avatar-interaction-lab-20261124/runs/rehearsal-next-005/NEXT-Q01/video/page@f5415cb1c60d15687b5c5f7be88edcc0.webm",
+              "sha256": "01d2dcb194b708361c99815fd228ad915e34f6200d185479f29ebbccbc1dfe85",
+              "bytes": 12263208
+            }
+          ],
+          "asrEvents": 15,
+          "distinctLiveDrafts": 14,
+          "firstDraftSeconds": 14.796,
+          "requests": 1,
+          "nativeFinished": 1,
+          "inputDevice": "Realtek microphone array (selected event verified)",
+          "outputDevice": "扬声器 (ToDesk Virtual Audio)",
+          "assertions": 4,
+          "assertionsPassed": 4,
+          "captureScope": "controlled_media_stream",
+          "hardwareVerified": false
+        }
+      ],
+      "scope": "Approved actual UI; real Ali ASR/Bailian/Baidu; synthetic audio only; N04 asserts truthful BI-unavailable feedback, not real BI functionality"
+    }
   },
   "corrections": [
     "Optional avatar failure preserves ASR/QA",
@@ -418,7 +607,6 @@
   },
   "privateArtifactsPolicy": "Full UI/network/ASR traces and output WAV stay outside Git; only hashes, counts, error codes and test names here",
   "unverified": [
-    "Final six-case real avatar suite after balance recharge",
     "Physical clip microphone, room noise and hardware AEC",
     "WeCom devices",
     "Provider billing termination",
@@ -511,5 +699,17 @@
     "tests/voice_browser_qa.py": "3a825b9c4ac7589d10be03c3517dfdc3d40723654a7be28e314bef5b6e83546b",
     "tests/workspace.test.mjs": "f1b129c3a9132dda9831c542c9e155895fcc0e80247726445c6be5af1ca3ccd0",
     "design/styles.css": "f45241f0cc0da469547c42ef4eb2f230acb2b0be2eee8a893506aafcdd39d004"
+  },
+  "previousBlockedEvidence": "docs/evaluation/voice-integration-before-balance-restored.json",
+  "resumption": {
+    "userConfirmedBalanceRestored": true,
+    "inputSelection": "Realtek microphone array",
+    "outputSelection": "ToDesk Virtual Audio",
+    "deviceRecheckedBeforeAndAfterEachCase": true,
+    "deviceChanges": 0,
+    "testData": "Package synthetic Chinese audio, no on-site recording upload",
+    "publicMediaUploaded": false,
+    "result": "6/6 scenarios passed",
+    "fullStageOrUserAcceptanceClaimed": false
   }
 }
