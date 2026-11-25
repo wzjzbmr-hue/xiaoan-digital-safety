@@ -12,7 +12,7 @@
   },
   "sourceSnapshot": {
     "algorithm": "sha256",
-    "digest": "2dfe92cdcf66f411e7d363b4c3576e491ce7994e66cdc99e60b7405ccb85bda7",
+    "digest": "cb950304b5b9ec4888402383d7bfe017e82fbeb9b30ddb6cc361d793ef443729",
     "files": [
       {
         "path": "app/answer-format.mjs",
@@ -31,8 +31,8 @@
       },
       {
         "path": "app/app.mjs",
-        "bytes": 56418,
-        "sha256": "9b941464f62b60f75837ca1ddaa5136780090a6f7c94c310bb0daa3c5ec60243"
+        "bytes": 57643,
+        "sha256": "0cff74a0b34f480754c4dc9bff16149f63ea2951a5c66a93089f9d5248099d51"
       },
       {
         "path": "app/avatar-adapter.mjs",
@@ -56,8 +56,8 @@
       },
       {
         "path": "app/concept-scene.svg",
-        "bytes": 2062,
-        "sha256": "5bb16bb1fb792aff7c8df842ad5263a489507da2dcf3b663a9cf721137ae3d9b"
+        "bytes": 2071,
+        "sha256": "313454cfc08a4fabecb262ad595a5ca132c556b52e0905581ed0dded65ccf899"
       },
       {
         "path": "app/image-overlay.mjs",
@@ -81,8 +81,8 @@
       },
       {
         "path": "app/orb-presenter.mjs",
-        "bytes": 5909,
-        "sha256": "53a05a7e1f8e1aa28db8a21f3c32409d4a429de376d0352cba8a82754a462ce8"
+        "bytes": 6250,
+        "sha256": "64a4b667fc49ba72613eca8eb287f059e1e1475ca7e0707b6166ee86fd28af6a"
       },
       {
         "path": "app/pending-avatar.mjs",
@@ -91,8 +91,8 @@
       },
       {
         "path": "app/presentation.css",
-        "bytes": 13836,
-        "sha256": "0891467ddcc164a0a8adaf8a13d657a42667194a3992cb492726b57d55c026c9"
+        "bytes": 23067,
+        "sha256": "96a116d79c816e59515ba86ce69af13bdf6d11955a3538d7b11171300f7a809b"
       },
       {
         "path": "app/presentation.mjs",
@@ -111,8 +111,8 @@
       },
       {
         "path": "app/voice-view.mjs",
-        "bytes": 9064,
-        "sha256": "de06dbed86d07900c2f346a3dd20b28f7bbaecc6114aa7f112f940abcec5c5e0"
+        "bytes": 9111,
+        "sha256": "fd4aae178f221d435013455159830874c5da646710e9355c04e6ded40be50031"
       },
       {
         "path": "app/voice.css",

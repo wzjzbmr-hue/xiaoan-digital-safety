@@ -12,7 +12,7 @@ export class OrbPresenter{
  draw(t){
   if(this.destroyed)return;const rect=this.host.getBoundingClientRect(),width=Math.max(1,rect.width),height=Math.max(1,rect.height),size=Math.min(width,height),dpr=Math.min(devicePixelRatio||1,2),c=this.ctx;
   if(this.canvas.width!==Math.round(width*dpr)||this.canvas.height!==Math.round(height*dpr)){this.canvas.width=Math.round(width*dpr);this.canvas.height=Math.round(height*dpr);}
-  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,width,height);const r=size*(this.framing==='wide'?.35:.225),time=this.reduced.matches?0:t/1000,power=this.reduced.matches?0:this.energy;
+  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,width,height);const r=size*(this.framing==='wide'?.40:.225),time=this.reduced.matches?0:t/1000,power=this.reduced.matches?0:this.energy;
   // Follow the volume envelope, not individual sample oscillations or voice pitch.
   const dt=this.lastFrame===null?0:Math.min(.05,Math.max(0,(t-this.lastFrame)/1000));this.lastFrame=t;
   const tau=power>this.envelope?.07:.22;this.envelope+=(power-this.envelope)*(1-Math.exp(-dt/tau));
@@ -23,9 +23,9 @@ export class OrbPresenter{
   this.host.dataset.breathScale=breathScale.toFixed(5);this.host.dataset.breathHz=hz.toFixed(3);this.host.style.setProperty('--orb-breath-scale',String(breathScale));
   c.save();c.translate(width/2,height/2);
   const halo=c.createRadialGradient(0,0,r*.6,0,0,r*2.15);halo.addColorStop(0,'rgba(111,176,255,.24)');halo.addColorStop(.6,'rgba(181,217,255,.12)');halo.addColorStop(1,'rgba(181,217,255,0)');c.fillStyle=halo;c.beginPath();c.arc(0,0,r*2.15,0,Math.PI*2);c.fill();
-  const rings=[{angle:-.37,color:'#68c7b1',height:.67,speed:.29},{angle:-.37,color:'#d8c579',height:.48,speed:-.22},{angle:.12,color:'#afceff',height:.44,speed:.18}];
+  const rings=[{angle:-.34,color:'#68c7b1',height:.56,speed:.22},{angle:-.13,color:'#adceff',height:.44,speed:-.18},{angle:.12,color:'#c5e2ff',height:.37,speed:.16}];
   const orbit=(ring,i,front)=>{
-   c.save();c.rotate(ring.angle);c.lineWidth=Math.max(.65,size*(i===2?.003:.006));c.lineCap='round';c.strokeStyle=ring.color;c.globalAlpha=front?.62:.28;c.beginPath();
+   c.save();c.rotate(ring.angle);c.lineWidth=Math.max(.65,size*(i===0?.014:.004));c.lineCap='round';const ribbon=c.createLinearGradient(-r*1.95,0,r*1.95,0);ribbon.addColorStop(0,i===0?'#51baa3':ring.color);ribbon.addColorStop(.47,i===0?'#b2e4db':'#d0e8ff');ribbon.addColorStop(1,i===0?'#e0c573':ring.color);c.strokeStyle=ribbon;c.globalAlpha=front?(i===0?.78:.34):.16;c.beginPath();
    const start=front?0:Math.PI;
    for(let j=0;j<=96;j++){const a=start+j/96*Math.PI,x=Math.cos(a)*r*1.95,y=Math.sin(a)*r*ring.height;j?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();
    const a=(time*ring.speed+i*2.4)%(Math.PI*2),normalized=(a+Math.PI*2)%(Math.PI*2);
@@ -33,10 +33,10 @@ export class OrbPresenter{
   };
   rings.forEach((ring,i)=>orbit(ring,i,false));
   c.save();c.scale(breathScale,breathScale);const radius=r;c.shadowColor='rgba(123,183,255,.38)';c.shadowBlur=size*.05;
-  const core=c.createRadialGradient(-r*.4,-r*.5,r*.03,r*.15,r*.2,r*1.45);core.addColorStop(0,'#c8e6ff');core.addColorStop(.25,'#93beff');core.addColorStop(.52,'#6395ff');core.addColorStop(.75,'#4072ed');core.addColorStop(1,'#b4d7ff');c.fillStyle=core;c.beginPath();c.arc(0,0,radius,0,Math.PI*2);c.fill();c.shadowBlur=0;
-  const glass=c.createRadialGradient(-r*.16,-r*.15,r*.58,0,0,radius);glass.addColorStop(0,'rgba(255,255,255,0)');glass.addColorStop(.87,'rgba(230,249,255,.14)');glass.addColorStop(1,'rgba(244,253,255,.86)');c.fillStyle=glass;c.fill();
+  const core=c.createRadialGradient(-r*.42,-r*.55,r*.03,r*.1,r*.15,r*1.4);core.addColorStop(0,'#e0f4ff');core.addColorStop(.16,'#b4daff');core.addColorStop(.42,'#6ca5ff');core.addColorStop(.68,'#5187f7');core.addColorStop(.88,'#9ecbff');core.addColorStop(1,'#def3ff');c.fillStyle=core;c.beginPath();c.arc(0,0,radius,0,Math.PI*2);c.fill();c.shadowBlur=0;
+  const glass=c.createRadialGradient(-r*.16,-r*.15,r*.58,0,0,radius);glass.addColorStop(0,'rgba(255,255,255,0)');glass.addColorStop(.70,'rgba(230,249,255,.03)');glass.addColorStop(.90,'rgba(215,243,255,.25)');glass.addColorStop(1,'rgba(244,253,255,.93)');c.fillStyle=glass;c.fill();
   c.strokeStyle='rgba(242,253,255,.85)';c.lineWidth=Math.max(.65,size*.004);c.beginPath();c.arc(0,0,radius,Math.PI*.96,Math.PI*1.86);c.stroke();
-  c.save();c.rotate(-.55);const shine=c.createRadialGradient(-r*.15,-r*.65,0,-r*.15,-r*.65,r*.55);shine.addColorStop(0,'rgba(255,255,255,.56)');shine.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=shine;c.beginPath();c.ellipse(-r*.15,-r*.65,r*.52,r*.19,0,0,Math.PI*2);c.fill();c.restore();
+  c.save();c.rotate(-.55);const shine=c.createRadialGradient(-r*.15,-r*.65,0,-r*.15,-r*.65,r*.55);shine.addColorStop(0,'rgba(255,255,255,.32)');shine.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=shine;c.beginPath();c.ellipse(-r*.15,-r*.65,r*.52,r*.19,0,0,Math.PI*2);c.fill();c.restore();
   c.restore();rings.forEach((ring,i)=>orbit(ring,i,true));
   c.restore();this.frame++;this.host.dataset.frame=String(this.frame);this.host.dataset.reduced=String(this.reduced.matches);
  }

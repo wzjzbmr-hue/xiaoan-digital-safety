@@ -1,31 +1,31 @@
 {
-  "version": "weekly-work-plan-20261125",
+  "version": "ui-fidelity-20261125",
   "recordedAt": "2026-11-25",
-  "branch": "feature/presentation-rehearsal-20261125",
-  "baseCommit": "c47e8d1",
-  "stage": "S1指定周计划案例＋既有展示集文档段替换",
-  "contractDigest": "2dfe92cdcf66f411e7d363b4c3576e491ce7994e66cdc99e60b7405ccb85bda7",
+  "branch": "design/ui-fidelity-20261125",
+  "baseCommit": "fc3a1d2",
+  "stage": "S0/S5实际UI精修与原有业务契约回归",
+  "contractDigest": "cb950304b5b9ec4888402383d7bfe017e82fbeb9b30ddb6cc361d793ef443729",
   "sourceSnapshot": {
     "app/answer-format.mjs": "3929d8863c542865507482afb843034207a8f9a667be54128d7e3d6823c6b5e9",
     "app/answer-speech.mjs": "2607fd5c35bbe06d183817516db6095d32be90f8854337e314e95c2e345ce5f7",
     "app/app.css": "608e5d4ace750b50da8e5c561864b7e68589a4c02f7d1293c388037d83a3635b",
-    "app/app.mjs": "9b941464f62b60f75837ca1ddaa5136780090a6f7c94c310bb0daa3c5ec60243",
+    "app/app.mjs": "0cff74a0b34f480754c4dc9bff16149f63ea2951a5c66a93089f9d5248099d51",
     "app/avatar-adapter.mjs": "8f388be4db8649a67238f5823f5e751e1cc9622de328c9b0bc22d60a0b679a4b",
     "app/bi-controller.mjs": "7166673c81a955915496774b30378471449c7f45631a50119fca1b4608e13f7f",
     "app/bi-view.mjs": "a0d9f5e060704eac18374788b286dfc787f7dd984b1df841b1938cf0835e1bde",
     "app/bi.css": "01b7cc5365a4427aa2f7717638bfc7862cc98c7fd8183ebf7cb4f2cff408c865",
-    "app/concept-scene.svg": "5bb16bb1fb792aff7c8df842ad5263a489507da2dcf3b663a9cf721137ae3d9b",
+    "app/concept-scene.svg": "313454cfc08a4fabecb262ad595a5ca132c556b52e0905581ed0dded65ccf899",
     "app/image-overlay.mjs": "a809aa265c16f70fabfe1991276a949784f27009f7987d64ae5ab4efe7bcd130",
     "app/image-result.mjs": "86214f23e192d17389541d05ea089b2d1f2bd03373eb2a6a7eda41e39eeed3f7",
     "app/index.html": "8aef1a84987b379075a367a1df429f970456716da7bda6de2f224bd7b7fb04c8",
     "app/input-devices.mjs": "e204000265461c49d3ce5c0aac22fc3eea91c84da8bfc3a1707e25b4773a7be2",
-    "app/orb-presenter.mjs": "53a05a7e1f8e1aa28db8a21f3c32409d4a429de376d0352cba8a82754a462ce8",
+    "app/orb-presenter.mjs": "64a4b667fc49ba72613eca8eb287f059e1e1475ca7e0707b6166ee86fd28af6a",
     "app/pending-avatar.mjs": "dcc16c3ff2436fabaa8a36a2bddf2110829f21938e4325969dd0fd5ab6bbf28a",
-    "app/presentation.css": "0891467ddcc164a0a8adaf8a13d657a42667194a3992cb492726b57d55c026c9",
+    "app/presentation.css": "96a116d79c816e59515ba86ce69af13bdf6d11955a3538d7b11171300f7a809b",
     "app/presentation.mjs": "e38f2426c9b034352e41841a3ce6d6529f0a86a15919ac0ff1c0f31c3b0c6af8",
     "app/source-reader.mjs": "71e1520d6a24db98cd7c18f3de57de2bfac856c36ae7cde3a5248f21d698304f",
     "app/voice-controller.mjs": "6e84bc1f3cf9b06e5dca37ea3020cbed4138c4d9387ab0a31dd8c9bd1365a5af",
-    "app/voice-view.mjs": "de06dbed86d07900c2f346a3dd20b28f7bbaecc6114aa7f112f940abcec5c5e0",
+    "app/voice-view.mjs": "fd4aae178f221d435013455159830874c5da646710e9355c04e6ded40be50031",
     "app/voice.css": "b8484025aeefe90ed3f71b8a6da7e5958f305340fe4b148a71c944c6f47840e3",
     "assets/cases/site-worker.png": "f7342854fb30ad00e3cf7df1934bc03479f45c320f77efaf97e8c2015270105e",
     "design/styles.css": "f45241f0cc0da469547c42ef4eb2f230acb2b0be2eee8a893506aafcdd39d004",
@@ -63,216 +63,32 @@
     "tools/voice-models.mjs": "12e75ff2fd09264d049d4cc45ef9249649c530e343d634d36f571796dd9f2b71",
     "tools/work-plan-models.mjs": "438c33f3d9c7f11e9b9d3c05826e54c866111ffd2a5c3284f56c86eca5be6f08"
   },
-  "fullS1Passed": false,
-  "fullS2Passed": false,
-  "fullS3Passed": false,
-  "fullS4Passed": false,
-  "userAcceptance": "pending",
-  "historicalEvidence": "docs/evaluation/backend-verification-before-work-plan-20261125.json",
-  "tests": {
-    "node": {
-      "tests": 232,
-      "pass": 232,
-      "fail": 0,
-      "file": "C:\\Users\\popka\\Documents\\Codex\\2026-11-16\\x20-https-182-92-212-141\\work\\weekly-plan-20261125\\tests-final.log",
-      "sha256": "bc9fe77975b860f7862a46d560c08ffc2628e556eee81df303377e1de871521f"
-    },
-    "models": {
-      "passed": 19,
-      "total": 19,
-      "errors": [],
-      "modelSourcesSha256": "decdb8f7a6c496ef90b858c4696b152c4b66180030cf9b19846e98cf66810800"
-    },
-    "workbook": {
-      "sheets": 4,
-      "dateCellsChanged": 673,
-      "expectedDateChanges": 673,
-      "unexpectedChanges": [],
-      "hiddenRowsAndMergesPreserved": true,
-      "formulasPreserved": true,
-      "originalUnchanged": true
-    },
-    "videoQuality": {
-      "videos": [
-        {
-          "file": "00_发布会四大功能精华版.mp4",
-          "width": 1920,
-          "height": 1080,
-          "duration": 163.214906,
-          "advanced": 0.567815,
-          "ready": 4,
-          "error": null
-        },
-        {
-          "file": "01_规程问答与原文溯源.mp4",
-          "width": 1920,
-          "height": 1080,
-          "duration": 54.733333,
-          "advanced": 0.566286,
-          "ready": 4,
-          "error": null
-        },
-        {
-          "file": "01_规程问答与原文溯源_纯净版.mp4",
-          "width": 1920,
-          "height": 1080,
-          "duration": 54.733333,
-          "advanced": 0.567505,
-          "ready": 4,
-          "error": null
-        },
-        {
-          "file": "02_文档持续上下文.mp4",
-          "width": 1920,
-          "height": 1080,
-          "duration": 112.843708,
-          "advanced": 0.56695,
-          "ready": 4,
-          "error": null
-        },
-        {
-          "file": "02_文档持续上下文_发布会剪辑版.mp4",
-          "width": 1920,
-          "height": 1080,
-          "duration": 48.033333,
-          "advanced": 0.569398,
-          "ready": 4,
-          "error": null
-        },
-        {
-          "file": "02_文档持续上下文_纯净版.mp4",
-          "width": 1920,
-          "height": 1080,
-          "duration": 112.843708,
-          "advanced": 0.56473,
-          "ready": 4,
-          "error": null
-        },
-        {
-          "file": "03_图片风险识别与框选.mp4",
-          "width": 1920,
-          "height": 1080,
-          "duration": 103.833333,
-          "advanced": 0.564955,
-          "ready": 4,
-          "error": null
-        },
-        {
-          "file": "03_图片风险识别与框选_发布会剪辑版.mp4",
-          "width": 1920,
-          "height": 1080,
-          "duration": 51.033333,
-          "advanced": 0.5617570000000001,
-          "ready": 4,
-          "error": null
-        },
-        {
-          "file": "03_图片风险识别与框选_纯净版.mp4",
-          "width": 1920,
-          "height": 1080,
-          "duration": 103.833333,
-          "advanced": 0.568225,
-          "ready": 4,
-          "error": null
-        },
-        {
-          "file": "04_数字人语音控制与分析BI.mp4",
-          "width": 1920,
-          "height": 1080,
-          "duration": 129,
-          "advanced": 0.567866,
-          "ready": 4,
-          "error": null
-        },
-        {
-          "file": "04_数字人语音控制与分析BI_纯净版.mp4",
-          "width": 1920,
-          "height": 1080,
-          "duration": 129,
-          "advanced": 0.565824,
-          "ready": 4,
-          "error": null
-        }
-      ],
-      "all_playable": true,
-      "ui_script_errors": [],
-      "graphs": {
-        "views": 4,
-        "screenshot_nodes": 27
-      },
-      "real_voice_segment_rms": 0.13882185518741608,
-      "speech_sample_at_seconds": 28.74679999999702,
-      "limits": "Playback/encoding/sampled frame and native audio verification; physical venue AEC and speaker projection not certified"
-    }
+  "nodeTests": {
+    "passed": 232,
+    "failed": 0,
+    "kind": "existing automated regression",
+    "log": "work/ui-fidelity-20261125/node-tests-final.log"
   },
-  "realProviders": {
-    "name": "existing Ali Bailian/DashScope generation and Bailian retrieval",
-    "authorization": "User explicitly approved location/content/time/risk/measures for this case; no raw XLSX/person/contact columns",
-    "samples": [
-      {
-        "queryDate": "2026-11-25",
-        "records": 184,
-        "distinctLocationTexts": 145
-      },
-      {
-        "queryDate": "2026-11-26",
-        "records": 99,
-        "distinctLocationTexts": 66
-      }
-    ],
-    "caseStartFollowupTomorrowReload": "PASS",
-    "evidenceFile": "C:\\Users\\popka\\Documents\\Codex\\2026-11-16\\x20-https-182-92-212-141\\work\\weekly-plan-20261125\\real-check-final\\result.json",
-    "evidenceSha256": "a48913c0564a9c8934bc1405db0f8647ff4fbd771e47b72782d87dacc3ddf734",
-    "limits": "Professional risk interpretation still requires review; not a population accuracy score"
+  "browser": {
+    "passed": 189,
+    "failed": 0,
+    "screenshots": 63,
+    "viewports": 7,
+    "kind": "controlled_browser_UI_not_real_ASR_or_model",
+    "log": "work/ui-fidelity-20261125/reproducible/result.json"
   },
-  "actualUIRecording": {
-    "verdict": "PASS",
-    "sameConversation": true,
-    "questionRounds": 2,
-    "firstSummaryAndFollowupEvidenceHighlighted": true,
-    "httpErrors": [],
-    "file": "C:\\Users\\popka\\Documents\\Codex\\2026-11-16\\x20-https-182-92-212-141\\work\\weekly-plan-20261125\\takes\\02-document\\take.json",
-    "sha256": "d1b20fb330a731ea1ec8eaccc70f5642430eca894c7579e06135703e60c17fe5",
-    "compatibility": "Final midnight retry/history protection tested with controlled clock; recorded daytime behavior unchanged. Runtime files independently matched to current source."
+  "realSmoke": {
+    "kind": "existing backend navigation and local BI only",
+    "log": "work/ui-fidelity-20261125/real-smoke.json",
+    "paidProviderCalls": 0
   },
-  "deployment": {
-    "candidatePort": 4398,
-    "runtimeChecked": 52,
-    "mismatch": [],
-    "productionChanged": false
-  },
-  "data": {
-    "privateDatasetSha256": "ed6bcd8fe89efb761cf5afb518c3684d6e4c9aeb6e62b60c06d0f4f92b6c288c",
-    "dateShiftDays": 12,
-    "originalAsOf": "2026-11-13",
-    "demoAsOf": "2026-11-25",
-    "rows": 673,
-    "sheets": 4,
-    "originalFileUnchanged": true
-  },
-  "failuresRetained": [
-    "Initial evidence selection overfavoured generic task vocabulary; priority corrected",
-    "Initial long-table verification returned HTTP500/no highlight; structured anchor and optional metadata failure isolation fixed",
-    "Offline alternate fixture import path failed and not counted as passed",
-    "Auto-review initially required explicit business-field authorization; user subsequently approved"
+  "priorRealProviderEvidence": "evaluation/backend-verification-before-ui-fidelity-20261125.json",
+  "limits": [
+    "UI and automated checks do not certify cloud voice/media with modified layout",
+    "subjective user visual acceptance pending",
+    "previous videos not rerecorded",
+    "production unchanged"
   ],
-  "unverified": [
-    "professional confirmation of risk conclusions",
-    "native Excel application testing beyond artifact render/XML value/native-structure comparisons",
-    "physical venue microphone/AEC/projector",
-    "user acceptance"
-  ],
-  "notImplemented": [
-    "arbitrary XLSX upload pipeline",
-    "unbounded full-week source rendering over context limit"
-  ],
-  "deferred": [
-    "voiceprint",
-    "dialect-specific ASR",
-    "alternative avatar/WeCom",
-    "Higgs",
-    "RAG OCR table reconstruction"
-  ],
-  "priorMedia": "Other three domains retain prior real recordings; not claimed as fresh supplier regressions this increment",
-  "publicArtifacts": "outputs/周管控文档案例-20261125 and outputs/发布会实机演示-20261125"
+  "modelImpact": "No persistent schema/event/domain state change; initial voice BI visibility guard and loading notification lifetime corrected; source snapshots regenerated",
+  "publicArtifacts": "outputs/UI精修评审-20261125"
 }
