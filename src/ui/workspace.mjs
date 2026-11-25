@@ -176,5 +176,5 @@ export const UI_VIEWS = Object.freeze([
   Object.freeze({id: 'home', label: '欢迎页', effect: '独立入口；保留会话内容，不开启语音或数字人连接', requirement: 'R01/R12'}),
   Object.freeze({id: 'workspace', label: '工作台', effect: '同会话文字RAG的输入、资料、消息及来源；不保持语音活动', requirement: 'R01/R03/R05'}),
   Object.freeze({id: 'voice', label: '全屏语音舞台', effect: '同会话人物/BI舞台、修订字幕与独立历史回放预览', requirement: 'R01/R07/R08/R10'}),
-  Object.freeze({id: 'dashboard', label: 'BI看板', effect: '同会话筛选与分析；活动语音内保session，普通BI不启动语音', requirement: 'R01/R10'}),
+  Object.freeze({id: 'dashboard', label: '违章积分看板', effect: '同会话筛选与分析；活动语音内保session，普通BI不启动语音', requirement: 'R01/R10'}),
 ]);

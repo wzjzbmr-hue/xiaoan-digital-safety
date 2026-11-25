@@ -29,6 +29,7 @@ test('BI rejects invalid scope, unsupported actions and malformed data',()=>{
  assert.throws(()=>svc.resolve({...biReference(svc.snapshot()),action:'delete'}),{code:'BI_REQUEST_INVALID'});const d=data();d.UNITS[0].m[1][4]=NaN;assert.throws(()=>service(d).snapshot(),{code:'BI_DATA_INVALID'});assert.throws(()=>createBIService(null).snapshot(),{code:'BI_UNAVAILABLE'});
 });
 test('BI intents execute commands but not questions, negations or ambiguous units',()=>{
+ assert.deepEqual(biIntent('打开违章记分看板。'),{action:'open',analyze:false});assert.deepEqual(biIntent('退出违章积分看板。',null,{open:true}),{action:'close'});
  const c=service().snapshot().catalog;
  for(const text of ['打开BI看板','请进入看板','打开比爱看板','请帮我打开。违章积分看板。'])assert.equal(biIntent(text,c)?.action,'open');
  for(const text of ['不要打开BI看板','如何打开BI看板？','刚才打开BI看板了吗','为什么显示单位排名'])assert.equal(biIntent(text,c,{open:true}),null);
@@ -54,7 +55,7 @@ test('BI analysis freezes server facts, three suggestions and context without tr
  assert.equal((await f.req(f.path+'/turns',{question:'伪造数据',idempotencyKey:'bi-analysis-3',bi:{...biReference(s),facts:{points:1}}})).status,400);
 });
 test('BI controls skip model, deduplicate and retry original facts after dataset changes',async t=>{
- const d=data(),f=await fixture(t,{biProvider:provider(d),textProvider:null});const {snapshot:s}=await(await f.req(f.path+'/bi')).json();const request={question:'打开BI看板',idempotencyKey:'bi-control-1',bi:biReference(s,'open')};const first=parsed(await(await f.req(f.path+'/turns',request)).text());assert.ok(first.find(e=>e.type==='answer_done').payload.text.includes('已打开BI看板'));const runId=first[0].runId;d.UNITS[0].m[1][4]=20;
+ const d=data(),f=await fixture(t,{biProvider:provider(d),textProvider:null});const {snapshot:s}=await(await f.req(f.path+'/bi')).json();const request={question:'打开BI看板',idempotencyKey:'bi-control-1',bi:biReference(s,'open')};const first=parsed(await(await f.req(f.path+'/turns',request)).text());assert.ok(first.find(e=>e.type==='answer_done').payload.text.includes('已打开违章积分看板'));const runId=first[0].runId;d.UNITS[0].m[1][4]=20;
  const repeated=parsed(await(await f.req(f.path+'/turns',request)).text());assert.equal(repeated[0].runId,runId);assert.equal(repeated.at(-1).payload.status,'completed');
  const retry=parsed(await(await f.req(f.path+'/turns',{...request,idempotencyKey:'bi-control-retry',retryRunId:runId})).text());assert.equal(retry.find(e=>e.type==='answer_done').payload.provenance.bi.facts.points,2.9);
  assert.equal((await f.req(f.path+'/turns',{...request,idempotencyKey:'bi-control-2'})).status,409);assert.equal((await(await f.req(f.path)).json()).conversation.messages.length,4);

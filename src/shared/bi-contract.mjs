@@ -3,7 +3,7 @@ export const BI_ACTIONS=Object.freeze(['open','close','filter','chart','reset'])
 export function biIntent(text,catalog,{open=false}={}){
  const s=String(text).replace(/[，,。！!？?\s]/g,'').replace(/ＢＩ|比爱|必爱/gi,'BI');
  if(!s||/不要|别打开|不打开|不能|如何|怎么打开|能否|是否|刚才|为什么/.test(s))return null;
- const board='(?:BI(?:看板)?|(?:违章积分|安全监察|数据)?看板)';
+ const board='(?:BI(?:看板)?|(?:违章(?:积分|记分)|安全监察|数据)?看板)';
  if(new RegExp('^(?:小安)?(?:请)?(?:帮我)?(?:打开|进入|展示|显示|调出)'+board+'(?:吧|一下|并分析.*|分析.*)?$','i').test(s))return {action:'open',analyze:/分析/.test(s)};
  if(open&&new RegExp('^(?:小安)?(?:请)?(?:帮我)?(?:退出|关闭|收起)'+board+'(?:吧|一下)?$','i').test(s))return {action:'close'};
  if(!open)return null;

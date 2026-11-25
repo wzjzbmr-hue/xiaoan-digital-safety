@@ -299,7 +299,7 @@ function brand() {
 </button>`;
 }
 function nav(cls='view-navigation') {
-  return `<nav class="${cls}" aria-label="主导航">${[['home','首页','home'],['workspace','文字问答','chat'],['open-bi','BI看板','chart'],['voice','全屏语音','mic']].map(([action,label,glyph])=>`<button class="nav-item ${state.view===action?'selected':''}" type="button" data-action="${action}" ${state.view===action?'aria-current="page"':''}>${icons[glyph]}<span>${label}</span>
+  return `<nav class="${cls}" aria-label="主导航">${[['home','首页','home'],['workspace','文字问答','chat'],['open-bi','违章积分看板','chart'],['voice','全屏语音','mic']].map(([action,label,glyph])=>`<button class="nav-item ${state.view===action?'selected':''}" type="button" data-action="${action}" ${state.view===action?'aria-current="page"':''}>${icons[glyph]}<span>${label}</span>
 </button>`).join('')}</nav>`;
 }
 function statusBar() {
@@ -310,7 +310,7 @@ function statusBar() {
 }
 function home() {
  return `<div class="workspace-shell presentation-home" data-home-page>${sidebar()}<main class="main-workspace"><header class="workspace-header"><span>工作台 / 首页</span><span class="presentation-domain">电力安全监察</span></header><div class="presentation-home-scroll"><section class="presentation-hero"><div data-presentation-orb data-framing="wide" class="presentation-home-orb"></div><h1>你好，我是小安</h1><p>电力安全监察，让每一次回答有据可依</p><div class="home-entry-actions"><button class="home-voice-entry" type="button" data-action="voice">${icons.mic}开始语音对话</button><button class="home-text-entry" type="button" data-action="workspace">${icons.chat}文字提问</button></div>${starterQuestions()}</section><section class="starter-grid app-home-cards">${[
- ['workspace','book','规程问答与溯源','自由提问，点击引用核对原文'],[state.status?.capabilities?.documentCase?'document-case':'document','file','围绕文档持续提问',state.status?.capabilities?.documentCase?'今天有哪些作业现场？哪些作业点需重点关注？':'添加资料，持续在同一会话提问'],['image-case','image','图片违章识别','查看现场风险与对应标注'],['open-bi','chart','BI看板分析','点击或语音打开，继续同一会话']
+ ['workspace','book','规程问答与溯源','自由提问，点击引用核对原文'],[state.status?.capabilities?.documentCase?'document-case':'document','file','围绕文档持续提问',state.status?.capabilities?.documentCase?'今天有哪些作业现场？哪些作业点需重点关注？':'添加资料，持续在同一会话提问'],['image-case','image','图片违章识别','查看现场风险与对应标注'],['open-bi','chart','违章积分看板分析','点击或语音打开，继续同一会话']
  ].map(([action,glyph,title,description])=>`<button class="starter-card" type="button" data-action="${action}"><span class="starter-icon">${icons[glyph]}</span><span class="starter-title">${title}</span><span class="starter-description">${description}</span>${icons.arrow}</button>`).join('')}</section><p class="presentation-home-foot">依据可核验 · AI建议需结合现场复核<span>进入语音才连接数字人 · 文字问答不启动媒体</span></p></div></main></div>`;
 }
 function sidebar() {
@@ -415,7 +415,7 @@ function workspace() {
   return `<div class="workspace-shell app-workspace">${sidebar()}<main class="main-workspace">
 <header class="workspace-header">
 <div>
-<span class="workspace-eyebrow">当前会话 / ${state.view==='dashboard'?'BI看板':'文字问答'}</span>
+<span class="workspace-eyebrow">当前会话 / ${state.view==='dashboard'?'违章积分看板':'文字问答'}</span>
 <p>${e(c?.title||'新会话')}</p>
 </div>
 <span class="app-session-state" data-draft-state>草稿自动保存</span>

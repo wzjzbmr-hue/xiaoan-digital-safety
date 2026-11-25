@@ -3,7 +3,7 @@
   "scope": "actual_design_preview_only",
   "storage": "browser_memory_only",
   "sourceDigests": {
-    "src/ui/workspace.mjs": "798697319cb1b46fd8e3b6742a912e6e379ecb63e7ae083dcd6955dae4230c2b",
+    "src/ui/workspace.mjs": "cbaeff241004b6805c9d331be9906a38b09e7aab2fcbddaaf94e09e211dede68",
     "src/ui/voice-state.mjs": "372007cf608ac46dedd89bae256100d90996a1c55acf409d0170812e47d04bb7",
     "design/app.mjs": "6d150e8ae2b096a13df80ec338954562aac46e0a2b07ce9c5750241176b345c9",
     "design/render.mjs": "8fadcb752000ebdd93590e9aed514c675c9399a2d96c24d37db200c3ee2e58fb",
@@ -48,7 +48,7 @@
     },
     {
       "id": "dashboard",
-      "label": "BI看板",
+      "label": "违章积分看板",
       "effect": "同会话筛选与分析；活动语音内保session，普通BI不启动语音",
       "requirement": "R01/R10"
     }

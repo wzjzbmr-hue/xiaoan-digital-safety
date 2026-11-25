@@ -12,7 +12,7 @@
   },
   "sourceSnapshot": {
     "algorithm": "sha256",
-    "digest": "53c3d96e972e44e9d01e4a994a86eb554ae449c816a8bd4171b5ffbdd6d630c9",
+    "digest": "65d9aef01b1266f94af88b0f98cf04e1118452a7b28e713be4ea3778baca7881",
     "files": [
       {
         "path": "app/answer-format.mjs",
@@ -31,8 +31,8 @@
       },
       {
         "path": "app/app.mjs",
-        "bytes": 57767,
-        "sha256": "f3737ab0316521e3144dd2919bae672d37a0d493c8dcc7a861e3f0337ea8adb0"
+        "bytes": 57797,
+        "sha256": "865adca8ec5331ef803e20cc3f0cd49637b48838e6d80e53f88144c65804c7c8"
       },
       {
         "path": "app/avatar-adapter.mjs",
@@ -46,8 +46,8 @@
       },
       {
         "path": "app/bi-view.mjs",
-        "bytes": 6731,
-        "sha256": "fa1f90aed018f5f4efb62b363479659d08d62c6123f61344fe611814ad86f3ee"
+        "bytes": 6736,
+        "sha256": "170ea7edd34bebcddc8b342564ab405b28bef90f1b397492698ad31cb93b9073"
       },
       {
         "path": "app/bi.css",
@@ -111,8 +111,8 @@
       },
       {
         "path": "app/voice-view.mjs",
-        "bytes": 9111,
-        "sha256": "fd4aae178f221d435013455159830874c5da646710e9355c04e6ded40be50031"
+        "bytes": 9121,
+        "sha256": "2e0d561f268c06d7ca0c9b2c7d31f1951ea54ec92d0ddabea01c963a37ff26da"
       },
       {
         "path": "app/voice.css",
@@ -151,8 +151,8 @@
       },
       {
         "path": "src/server/bi-service.mjs",
-        "bytes": 5499,
-        "sha256": "c85fe8897e84eba30a0a7e268c6e6d986048c83139e5ea9333bbdc56d5090f4e"
+        "bytes": 5711,
+        "sha256": "38c27ae037d6f5a451047afa4755c3e3c0cf25cc113318a34ed9b4be4ae96cad"
       },
       {
         "path": "src/server/contracts.mjs",
@@ -216,8 +216,8 @@
       },
       {
         "path": "src/shared/bi-contract.mjs",
-        "bytes": 2209,
-        "sha256": "6006b52536d168f9aeb169201a0eda5d19e18a74dcf5ea4d7d8a53b1c77ed4a8"
+        "bytes": 2242,
+        "sha256": "45ad078258cc13c02b7020ced4990cd8b3a636961bc1f520da56f0dbf91dc99c"
       },
       {
         "path": "src/shared/business-date.mjs",
