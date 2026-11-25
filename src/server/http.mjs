@@ -1,3 +1,4 @@
+import {createWorkPlanCaseProvider} from './work-plan.mjs';
 import {createFileBIProvider} from './bi-provider.mjs';
 import {createBIService} from './bi-service.mjs';
 import {createVoiceGateway} from './voice-gateway.mjs';
@@ -93,6 +94,7 @@ export function createApplication(options = {}) {
   let annotationProvider=options.annotationProvider??null;
   if(options.annotationProvider===undefined&&env.VISUAL_ANNOTATIONS==='true')try{annotationProvider=createQwenAnnotationProvider({url:env.ANNOTATION_API_URL||env.VISION_API_URL||env.TEXT_API_URL||'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',apiKey:env.ANNOTATION_API_KEY||env.VISION_API_KEY||env.DASHSCOPE_API_KEY,model:env.ANNOTATION_MODEL||env.VISION_MODEL});}catch{ /* Optional configuration cannot stop chat. */ }
   const voice=createVoiceGateway({store,diagnostics,asrURL:env.ASR_SERVICE_URL||'',avatarProvider:options.avatarProvider===undefined?createBaiduAvatarProvider({paramsFile:env.BAIDU_PARAMS_FILE}):options.avatarProvider});
+  const documentCase=options.documentCaseProvider===undefined?createWorkPlanCaseProvider(env.DOCUMENT_CASE_FILE):options.documentCaseProvider;
   const bi=createBIService(options.biProvider===undefined?createFileBIProvider({filename:env.BI_DATA_FILE}):options.biProvider);
   const service = createConversationService({store, textProvider, retrievalProvider, visionProvider, annotationProvider, diagnostics, bi});
   const server = http.createServer(async (req, res) => {
@@ -126,7 +128,17 @@ export function createApplication(options = {}) {
       const owner = cookie && /^[a-f0-9]{64}$/.test(cookie) ? cookie : randomBytes(32).toString('hex');
       if (owner !== cookie) res.setHeader('Set-Cookie', 'xiaoan_owner=' + owner + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000');
       if (req.method === 'GET' && pathname === '/api/status') {
-        json(res, 200, {stage: bi.available?'S1+S2+S3-candidate':voice.capabilities.voice?'S1+S2-candidate':'S1', testMode: options.testMode === true, capabilities: {text: Boolean(textProvider), retrieval: Boolean(retrievalProvider), voice: voice.capabilities.voice, avatar: voice.capabilities.avatar, bi: bi.available, vision: Boolean(visionProvider), webSearch: false}, uploads: {extensions: ['.txt', '.md'], maxBytes: LIMITS.uploadBytes}, diagnostics: {healthy: diagnostics.healthy}, storage: 'sqlite'}); return;
+        json(res, 200, {stage: bi.available?'S1+S2+S3-candidate':voice.capabilities.voice?'S1+S2-candidate':'S1', testMode: options.testMode === true, capabilities: {text: Boolean(textProvider), retrieval: Boolean(retrievalProvider), voice: voice.capabilities.voice, avatar: voice.capabilities.avatar, bi: bi.available, vision: Boolean(visionProvider), documentCase: Boolean(documentCase), webSearch: false}, uploads: {extensions: ['.txt', '.md'], maxBytes: LIMITS.uploadBytes}, diagnostics: {healthy: diagnostics.healthy}, storage: 'sqlite'}); return;
+      }
+      const documentCaseRoute=/^\/api\/conversations\/([^/]+)\/document-case$/.exec(pathname);
+      if(documentCaseRoute&&req.method==='POST'){
+        const input=await body(req);const conversation=store.getConversation(owner,documentCaseRoute[1]);
+        if(input.id!=='weekly-work-plan')throw new AppError('DOCUMENT_CASE_NOT_FOUND','未找到这个文档案例。',404);
+        if(!documentCase)throw new AppError('DOCUMENT_CASE_UNAVAILABLE','周管控计划案例尚未配置，可添加资料继续提问。',503);
+        const snapshot=documentCase.read(),existing=conversation.resources.find(r=>r.version===snapshot.version&&r.name===snapshot.name);
+        if(!existing&&conversation.resources.length>=20)throw new AppError('RESOURCE_LIMIT','当前会话资料过多，请移除资料后重试。');
+        const resource=existing||store.addResource(owner,conversation.id,snapshot);
+        json(res,200,{resource,conversation:store.getConversation(owner,conversation.id),case:{id:'weekly-work-plan',asOf:snapshot.asOf}});return;
       }
       if(pathname==='/api/voice/session'&&req.method==='POST'){const input=await body(req);json(res,201,voice.create(owner,input.conversationId));return;}
       const mediaRoute=/^\/api\/voice\/session\/([a-f0-9-]+)(\/avatar)?$/.exec(pathname);

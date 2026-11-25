@@ -6,3 +6,5 @@ export const STARTERS = Object.freeze([
 ]);
 export const IMAGE_CASE = Object.freeze({id:'site-worker', name:'施工现场违章识别', question:'在该施工现场中的作业人员存在哪些违章行为', imageName:'test.png', version:'f7342854fb30ad00e3cf7df1934bc03479f45c320f77efaf97e8c2015270105e', mimeType:'image/png'});
 export const imageCaseUrl = image => '/api/cases/'+encodeURIComponent(image.id)+'/image?version='+encodeURIComponent(image.version);
+
+export const DOCUMENT_CASE=Object.freeze({id:'weekly-work-plan',name:'围绕文档持续提问',question:'今天有哪些作业现场？有哪些存在较高违章风险的作业点？'});

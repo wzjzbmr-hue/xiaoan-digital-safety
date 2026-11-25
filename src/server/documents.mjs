@@ -1,3 +1,5 @@
+import {workPlanSources,parseWorkPlan,workPlanEvidence} from './work-plan.mjs';
+import {shanghaiDate} from '../shared/business-date.mjs';
 import {createHash} from 'node:crypto';
 import {AppError, LIMITS} from './contracts.mjs';
 
@@ -40,13 +42,16 @@ function chunks(resource) {
 }
 
 // Small-document retrieval stays behind a function; it does not require a vector service.
-export function retrieveUploads(resources, question, history = []) {
+export function retrieveUploads(resources, question, history = [], referenceDate = shanghaiDate()) {
+  const plans=resources.flatMap(resource=>workPlanSources(resource,question,history,referenceDate)||[]);
+
   const query = terms(question + ' ' + history.filter(item => item.role === 'user').at(-1)?.content);
-  const candidates = resources.flatMap(chunks).map(chunk => {
+  const candidates = resources.filter(resource=>!parseWorkPlan(resource.text)).flatMap(chunks).map(chunk => {
     const words = terms(chunk.text);
     return {...chunk, score: [...query].filter(word => words.has(word)).length};
   });
-  return candidates.sort((a, b) => b.score - a.score).slice(0, 6);
+  const ranked=candidates.sort((a,b)=>b.score-a.score);
+  return plans.length?[...plans.slice(0,ranked.length?4:6),...ranked.slice(0,2)]:ranked.slice(0,6);
 }
 
 export function locateQuote(text, quote) {
@@ -78,7 +83,7 @@ export function normalizeCitationId(value) {
 export function verifyEvidence(candidates, body, metadata) {
   const cited = new Set([...body.matchAll(/\[(\d+)\]/g)].map(match => match[1]));
   const ids=candidates.map((source,index)=>String(source.citationId ?? index+1));
-  const claims = (Array.isArray(metadata?.evidence) ? metadata.evidence : []).map(value=> {
+  const claims = [...(Array.isArray(metadata?.evidence) ? metadata.evidence : []),...workPlanEvidence(candidates,body)].map(value=> {
     const claim={source:value?.source,quote:value?.quote};
     const id=normalizeCitationId(claim?.source);
     if(ids.includes(id) || !/^\d+(?:\.\d+)+$/.test(id) || typeof claim?.quote!=='string' || claim.quote.length<8)return claim;
@@ -95,7 +100,7 @@ export function verifyEvidence(candidates, body, metadata) {
     const matches = claims.filter(claim => normalizeCitationId(claim?.source) === id && typeof claim.quote === 'string' && claim.quote.length >= 8).map(claim => locateQuote(source.text, claim.quote)).filter(Boolean);
     const matched = [...new Map(matches.map(match => [match.start + ':' + match.end, match])).values()].slice(0, 12);
     const quote = matched[0]?.text ?? '';
-    const verificationMethod=!quote?'unverified':claims.some(claim=>normalizeCitationId(claim?.source)===id && claim.resolvedBy==='unique_verbatim_quote' && typeof claim.quote==='string' && locateQuote(source.text,claim.quote))?'unique_verbatim_quote':'declared_id';
+    const verificationMethod=!quote?'unverified':source.locator?.kind==='work-plan'?'structured_plan_projection':claims.some(claim=>normalizeCitationId(claim?.source)===id && claim.resolvedBy==='unique_verbatim_quote' && typeof claim.quote==='string' && locateQuote(source.text,claim.quote))?'unique_verbatim_quote':'declared_id';
     return [{id, name: source.title, sourceId: source.sourceId, version: source.sourceVersion, versionKnown: source.versionKnown, verificationMethod,
       location: source.locator ?? {}, text: source.text, context: source.context?.includes(source.text) ? source.context : source.text, parentText: source.parentText?.includes(source.text) ? source.parentText : '',
       quote, quotes: matched, verification: quote ? 'verified' : 'unverifiable', origin: source.origin ?? 'knowledge'}];

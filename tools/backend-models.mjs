@@ -1,3 +1,4 @@
+import {workPlanModules,workPlanRoutes,workPlanModels,workPlanDictionary} from './work-plan-models.mjs';
 import {biModels,biModules,biRoutes,biDictionary} from './bi-models.mjs';
 import {voiceModels,voiceRoutes,voiceModules,voiceDictionary} from './voice-models.mjs';
 import assert from 'node:assert/strict';
@@ -27,7 +28,7 @@ async function filesIn(directory) {
   }
   return result.sort();
 }
-const sourceFiles = [...await filesIn('src/server'), ...await filesIn('src/shared'), ...await filesIn('src/voice-kit'), ...await filesIn('app'), 'assets/cases/site-worker.png', 'tools/backend-models.mjs', 'tools/voice-models.mjs', 'design/styles.css'].sort();
+const sourceFiles = [...await filesIn('src/server'), ...await filesIn('src/shared'), ...await filesIn('src/voice-kit'), ...await filesIn('app'), 'assets/cases/site-worker.png', 'tools/backend-models.mjs', 'tools/voice-models.mjs', 'tools/bi-models.mjs', 'tools/work-plan-models.mjs', 'design/styles.css'].sort();
 const sources = [];
 for (const file of sourceFiles) {
   const bytes = await readFile(path.join(root, file)); sourceText.set(file, bytes.toString('utf8'));
@@ -210,8 +211,8 @@ models['S4-S01']={title:'同轮可选标注状态与用户反馈',kind:'stateDia
   unavailable --> [*]: 保留原观察和文字 说明未定位
   disabled --> [*]: 保持原问答
   discarded --> [*]: 不保存标注 不补发旧答案`};
-Object.assign(models,voiceModels,biModels);
-routes.push(...biRoutes);modules.push(...biModules);
+Object.assign(models,voiceModels,biModels,workPlanModels);
+routes.push(...biRoutes,...workPlanRoutes);modules.push(...biModules,...workPlanModules);
 routes.push(...voiceRoutes.map(route=>({...route,source:refs.http})));
 modules.push(...voiceModules);
 const er = ['erDiagram'];
@@ -236,12 +237,13 @@ const traceability = [
   {requirements:['R04','R09','R11','R16'],tests:['T07','T21'],acceptance:['A06'],code:['src/server/image-annotation.mjs','src/server/annotation-provider.mjs','src/shared/image-priority.mjs','app/image-result.mjs'],testFiles:['tests/image-annotation.test.mjs']},
   {requirements:['R16'],tests:['T01','T22'],acceptance:['A01','A11'],code:['tools/backend-models.mjs'],testFiles:[]},
 ].map(item => ({...item,stage:item.requirements.includes('R11')?'S1+S4限定案例':'S1',meaning:'相关范围映射，非整项已通过；T22完整运维与其他阶段变体仍另行验收'}));
+traceability.push({requirements:['R02','R03','R04','R05','R06','R16'],stage:'S1周计划案例',tests:['T04','T07','T09','T10','T22'],acceptance:['A02','A03','A04','A11'],code:[...workPlanModules.map(m=>m.file),'app/app.mjs','src/server/store.mjs','src/server/documents.mjs'],testFiles:['tests/work-plan.test.mjs','tests/work-plan-context.test.mjs','tests/work-plan-evidence.test.mjs','tests/document-focus.test.mjs'],meaning:'日期、统计、持久上下文与表格引用；真实外部测试须获业务字段外发授权，用户验收另记'});
 const contract = {
   version:'S1-S2-S3-actual-3',kind:'actual_implementation_projection',stage:'S1+S2+S3候选',
   verification:{generator:'schema/constants/snapshot consistency only',tests:'linked, not executed by this generator',realProviders:'not certified here',userAcceptance:'not claimed',fullS1Passed:false,evidenceLocation:'status.md / verification.json；各自记录版本及真实或替身边界'},
   sourceSnapshot:{algorithm:'sha256',digest:sha(JSON.stringify(sources)),files:sources},
   modules,references:refs,routes,limits:LIMITS,runStatuses:RUN_STATUSES,stream:{transport:'POST response SSE',envelope:['type','runId','seq','payload'],events:STREAM_EVENTS,sequenceScope:'Each HTTP connection starts from 1; store run.seq is independent'},
-  actualSchema:schema,voiceDictionary,biDictionary,models,traceability:[...traceability,{requirements:['R01','R02','R04','R09','R10','R12','R14','R16'],stage:'S3候选',tests:['T18','T19','T20','T24'],acceptance:['A09','A12'],code:biModules.map(m=>m.file),testFiles:['tests/bi.test.mjs','tests/bi_ui.py'],meaning:'当前控制/分析范围自测与用户验收分别记录'},{requirements:['R07','R08','R09','R12','R15','R16'],stage:'S2候选',tests:['T13','T14','T15','T16','T22','T23'],acceptance:['A07','A08','A11'],code:voiceModules.map(m=>m.file),testFiles:['tests/voice-gateway.test.mjs','tests/voice-interaction.test.mjs','tests/voice-media-failure.test.mjs','tests/pending-avatar.test.mjs','tests/voice-deadline.test.mjs','tests/voice-replay.test.mjs','tests/voice-http.test.mjs','tests/voice_fault_ui.py','tests/input-devices.test.mjs','tests/microphone_ui.py'],meaning:'部分实际与替身场景；完整阶段和用户验收未通过'}],
+  actualSchema:schema,voiceDictionary,biDictionary,workPlanDictionary,models,traceability:[...traceability,{requirements:['R01','R02','R04','R09','R10','R12','R14','R16'],stage:'S3候选',tests:['T18','T19','T20','T24'],acceptance:['A09','A12'],code:biModules.map(m=>m.file),testFiles:['tests/bi.test.mjs','tests/bi_ui.py'],meaning:'当前控制/分析范围自测与用户验收分别记录'},{requirements:['R07','R08','R09','R12','R15','R16'],stage:'S2候选',tests:['T13','T14','T15','T16','T22','T23'],acceptance:['A07','A08','A11'],code:voiceModules.map(m=>m.file),testFiles:['tests/voice-gateway.test.mjs','tests/voice-interaction.test.mjs','tests/voice-media-failure.test.mjs','tests/pending-avatar.test.mjs','tests/voice-deadline.test.mjs','tests/voice-replay.test.mjs','tests/voice-http.test.mjs','tests/voice_fault_ui.py','tests/input-devices.test.mjs','tests/microphone_ui.py'],meaning:'部分实际与替身场景；完整阶段和用户验收未通过'}],
   boundaries:{identity:'owner cookie capability; no account/enterprise identity',input:'Manifest freezes question/resources/history/image and server-resolved BI snapshot; control mode only current round',retry:'new runId from original Manifest; new healthy compatible provider may be used',cancel:'application authority invalidates run before async provider cleanup; remote cost termination not guaranteed',recovery:'single explicit submission-key/run lookup, never normal ready polling',uploads:'txt/md normalized text up to LIMITS.uploadBytes; HTTP maximum 20 active resources',citations:'literal substring verified; not automatic semantic or legal validation; absent locator/version/parent are not fabricated',suggestions:'exactly three valid distinct strings or independent failed state; malformed/oversized metadata does not fail valid text',knowledge:'local uploads/retrieval/model provenance; searchedWeb=false',unconnected:['independent TTS','web search','voiceprint'],noFallback:'formal app never imports design fixtures and never falls back to prerecorded answers'},
 };
 const refLink = ref => '[' + ref.path + ':' + ref.line + '](../' + ref.path + '#L' + ref.line + ')';
@@ -316,6 +318,8 @@ ${diagram(models['S4-S01'].source)}
 ## S2实际语音契约与独立状态
 
 ${table(['字段/实体','含义及生命周期'],voiceDictionary.map(v=>[v.field,v.meaning]))}
+
+${Object.entries(workPlanModels).map(([id,m])=>m.title+'（'+id+'）\n\n'+diagram(m.source)).join('\n\n')}
 
 ${Object.entries(voiceModels).map(([id,m])=>m.title+'（'+id+'）\n\n'+diagram(m.source)).join('\n\n')}
 

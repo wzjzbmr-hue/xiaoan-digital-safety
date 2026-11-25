@@ -6,7 +6,7 @@ import {createVoiceController} from './voice-controller.mjs';
 import {renderEvidence} from './source-reader.mjs';
 import {renderAnswer} from './answer-format.mjs';
 import {renderImageResult} from './image-result.mjs';
-import {STARTERS, IMAGE_CASE, imageCaseUrl} from './demo-cases.mjs';
+import {STARTERS, IMAGE_CASE, DOCUMENT_CASE, imageCaseUrl} from './demo-cases.mjs';
 // S1: server-owned conversations and same-origin streaming. No media or example answers.
 const app=document.querySelector('#app'),picker=document.querySelector('#file-input'),toast=document.querySelector('#toast');
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>( {
@@ -278,6 +278,17 @@ async function runCase(caseId) {
     return startTurn(preset.question,{conversationId:conversation.id,imageCaseId:caseId===IMAGE_CASE.id?caseId:null});
   } finally {state.caseStarting=false;}
 }
+async function runDocumentCase(){
+ if(state.caseStarting)return;if(!state.status?.capabilities?.documentCase){notify('周管控计划案例暂不可用，可添加资料继续问。');return;}
+ if(state.attempts.has(state.currentId)){notify('请先等待或停止当前回答，再载入文档案例。');return;}
+ state.caseStarting=true;
+ try{
+  navigate('workspace');const c=await ensureConversation();notify('正在载入周管控计划…');
+  const result=await request('/api/conversations/'+encodeURIComponent(c.id)+'/document-case',json('POST',{id:DOCUMENT_CASE.id}));
+  state.conversations.set(c.id,result.conversation);updateSummary(result.conversation);render();state.caseStarting=false;
+  return startTurn(DOCUMENT_CASE.question,{conversationId:c.id});
+ }catch(error){showError(error);}finally{state.caseStarting=false;}
+}
 function starterQuestions() {
   return `<section class="app-starters" aria-label="精选提问"><h2>试着问小安</h2><p>点击提问，查看回答与原文依据</p><div>${STARTERS.map(item=>`<button type="button" data-action="start-case" data-id="${e(item.id)}" ${state.caseStarting?'disabled':''}>${icons.book}<span>${e(item.label)}</span>${icons.arrow}</button>`).join('')}</div></section>`;
 }
@@ -299,7 +310,7 @@ function statusBar() {
 }
 function home() {
  return `<div class="workspace-shell presentation-home" data-home-page>${sidebar()}<main class="main-workspace"><header class="workspace-header"><span>工作台 / 首页</span><span class="presentation-domain">电力安全监察</span></header><div class="presentation-home-scroll"><section class="presentation-hero"><div data-presentation-orb data-framing="wide" class="presentation-home-orb"></div><h1>你好，我是小安</h1><p>电力安全监察，让每一次回答有据可依</p><div class="home-entry-actions"><button class="home-voice-entry" type="button" data-action="voice">${icons.mic}开始语音对话</button><button class="home-text-entry" type="button" data-action="workspace">${icons.chat}文字提问</button></div><p class="presentation-cost">进入语音后才连接数字人，退出即结束；文字问答不启动媒体。</p>${starterQuestions()}</section><section class="starter-grid app-home-cards">${[
- ['workspace','book','规程问答与溯源','自由提问，点击引用核对原文'],['document','file','文档分析','添加资料，持续在同一会话提问'],['image-case','image','图片违章识别','查看现场风险与对应标注'],['open-bi','chart','BI看板分析','点击或语音打开，继续同一会话']
+ ['workspace','book','规程问答与溯源','自由提问，点击引用核对原文'],[state.status?.capabilities?.documentCase?'document-case':'document','file','围绕文档持续提问',state.status?.capabilities?.documentCase?'今天有哪些作业现场？哪些作业点需重点关注？':'添加资料，持续在同一会话提问'],['image-case','image','图片违章识别','查看现场风险与对应标注'],['open-bi','chart','BI看板分析','点击或语音打开，继续同一会话']
  ].map(([action,glyph,title,description])=>`<button class="starter-card" type="button" data-action="${action}"><span class="starter-icon">${icons[glyph]}</span><span class="starter-title">${title}</span><span class="starter-description">${description}</span>${icons.arrow}</button>`).join('')}</section><p class="presentation-home-foot">依据可核验 · AI建议需结合现场复核</p></div></main></div>`;
 }
 function sidebar() {
@@ -442,12 +453,12 @@ function overlay() {
   let content,title;
   if(o.type==='source') {
     const s=o.source;
-    title='原文依据';
-    content=`<p class="app-source-verification ${s.verification==='verified'?'':'app-source-unverified'}">${s.checking?'正在核验本次回答的完整原文依据…':s.checkError?'依据核验暂未完成，可关闭后重新打开重试。':s.verification==='verified'?'原文已匹配，红色标记为完整引用依据。':'当前来源尚无已核验的逐字引用；仅展示检索原文，不标红推测依据。'}</p>
+    title=s.location?.kind==='work-plan'?'表格依据':'原文依据';
+    content=`<p class="app-source-verification ${s.verification==='verified'?'':'app-source-unverified'}">${s.checking?'正在核验本次回答的完整原文依据…':s.checkError?'依据核验暂未完成，可关闭后重新打开重试。':s.verification==='verified'?(s.location?.kind==='work-plan'?'已匹配本次表格摘录；汇总数字由程序统计，红色标记为本次参考依据。':'原文已匹配，红色标记为完整引用依据。'):'当前来源尚无已核验的逐字引用；仅展示检索原文，不标红推测依据。'}</p>
 <h3 class="source-document-title">${e(s.name||'来源文档')}</h3>
 <dl class="source-metadata">
 <div>
-<dt>章节位置</dt>
+<dt>${s.location?.kind==='work-plan'?'表格位置':'章节位置'}</dt>
 <dd>${e(locationText(s))}</dd>
 </div>
 <div>
@@ -455,7 +466,7 @@ function overlay() {
 <dd>${s.origin==='upload'?'内容指纹 '+e(String(s.version||'').slice(0,12)):s.versionKnown?e(s.version):'当前检索快照（原文版本未知）'}</dd>
 </div>
 </dl>
-<div class="reading-heading">相邻原文</div>
+<div class="reading-heading">${s.location?.kind==='work-plan'?'表格摘录与统计口径':'相邻原文'}</div>
 <div class="evidence-text">${renderEvidence(s.context||s.text||s.quote,s)}</div>${s.parentText?`<details class="parent-evidence">
 <summary>展开所在完整父片段</summary>
 <div class="evidence-text">${renderEvidence(s.parentText,s)}</div>
@@ -959,6 +970,7 @@ const actions= {
   'bi-question':n=>askBI(n.dataset.question),
   'start-case':n=>runCase(n.dataset.id),
   'image-case':()=>runCase(IMAGE_CASE.id),
+  'document-case':runDocumentCase,
   'annotation-details':n=>{const message=current()?.messages.find(m=>m.id===n.dataset.message);if(message){returnFocus={...n.dataset};state.overlay={type:'annotation',message};render();}},
   'image-details':n=>{
     const image=current()?.messages.find(m=>m.id===n.dataset.message)?.attachments?.find(a=>a.kind==='image'&&a.id===n.dataset.id);

@@ -12,7 +12,7 @@
   },
   "sourceSnapshot": {
     "algorithm": "sha256",
-    "digest": "0058cc7f5478a69d2f046bf4dd14c692ba3998f5996a8dbba574dd760fc70d28",
+    "digest": "2dfe92cdcf66f411e7d363b4c3576e491ce7994e66cdc99e60b7405ccb85bda7",
     "files": [
       {
         "path": "app/answer-format.mjs",
@@ -31,8 +31,8 @@
       },
       {
         "path": "app/app.mjs",
-        "bytes": 55062,
-        "sha256": "f5420780c4d9f5c269047ae455340e44e4274b43602bbeafab8050bbbcba1dca"
+        "bytes": 56418,
+        "sha256": "9b941464f62b60f75837ca1ddaa5136780090a6f7c94c310bb0daa3c5ec60243"
       },
       {
         "path": "app/avatar-adapter.mjs",
@@ -136,8 +136,8 @@
       },
       {
         "path": "src/server/answer-stream.mjs",
-        "bytes": 6773,
-        "sha256": "2ea46a3ec1d850a024408a0d434b3a191ec5352acabc4ca3c6e96833aa4a0ef0"
+        "bytes": 8275,
+        "sha256": "9b53b3a3760af04273b8ecdf93f2a3f6a38086665dac41e051cfe4186ffa13e2"
       },
       {
         "path": "src/server/avatar-provider.mjs",
@@ -161,8 +161,8 @@
       },
       {
         "path": "src/server/conversation-service.mjs",
-        "bytes": 17550,
-        "sha256": "9d52b85ea988621cfc50d96768edf63d0f0e38729c5a803af3f266806eef0465"
+        "bytes": 17761,
+        "sha256": "05fe62155f43c46df1086515b5dad32bfdb3a2809fe54e03346aa0672f7bcdb5"
       },
       {
         "path": "src/server/diagnostics.mjs",
@@ -171,13 +171,13 @@
       },
       {
         "path": "src/server/documents.mjs",
-        "bytes": 7493,
-        "sha256": "991c80350889626d938c924d4ea1afe2d499458eaaf39801be834ad1e62f5407"
+        "bytes": 8012,
+        "sha256": "6437f06f3eef9fc571ac8dce280901be6308fad657bb7fcc844a20f6b8b51f0c"
       },
       {
         "path": "src/server/http.mjs",
-        "bytes": 17473,
-        "sha256": "c0e50f3a0d2d179b047d1bb02368afc02c531c167d71907b73cec96123334f69"
+        "bytes": 18764,
+        "sha256": "dddaa30aaff4c6ea2ca0b176f26014b46db3223f273a1c5ec32e64bf1f9984f0"
       },
       {
         "path": "src/server/image-analysis.mjs",
@@ -201,8 +201,8 @@
       },
       {
         "path": "src/server/store.mjs",
-        "bytes": 17864,
-        "sha256": "346ccc19786242415dae580a15f80fa1a4504e80b38c57dd9f271e5d994188a8"
+        "bytes": 18283,
+        "sha256": "f75b0077c563351d88ff4419112ed6bcdf3a4403c27c51b1056feae1e91cfc46"
       },
       {
         "path": "src/server/voice-gateway.mjs",
@@ -210,14 +210,24 @@
         "sha256": "41a8c6bc459c0278e40302e5199f59834648a22dcbd8ebbf76e2726eac775b80"
       },
       {
+        "path": "src/server/work-plan.mjs",
+        "bytes": 7269,
+        "sha256": "562b2a2d16947a0c62c660403c18209d62538ef86be3dff55fb3fa30d3995cab"
+      },
+      {
         "path": "src/shared/bi-contract.mjs",
         "bytes": 2209,
         "sha256": "6006b52536d168f9aeb169201a0eda5d19e18a74dcf5ea4d7d8a53b1c77ed4a8"
       },
       {
+        "path": "src/shared/business-date.mjs",
+        "bytes": 188,
+        "sha256": "af0d68f9417ff4f8d42afe8cd7014e53ad3a45b6cce8c9740e6d20620a77017e"
+      },
+      {
         "path": "src/shared/demo-cases.mjs",
-        "bytes": 1156,
-        "sha256": "3db0907c8806c54e2c4572a6b44839e09a185d196664784117fd34a9162c2203"
+        "bytes": 1346,
+        "sha256": "c09e6a5aa6c1685c5d41a551e1359c862ec67851d3a803770a95c12a90011c98"
       },
       {
         "path": "src/shared/image-geometry.mjs",
@@ -266,13 +276,23 @@
       },
       {
         "path": "tools/backend-models.mjs",
-        "bytes": 38086,
-        "sha256": "0ac661469c27ecaa5eb3421dab13be411ecb61563a7d131ce8d443e25120061e"
+        "bytes": 38975,
+        "sha256": "21291bd1e94e48d72ae832daf3e0fbd9a0f590ee8fa926f799c5482aa518ad94"
+      },
+      {
+        "path": "tools/bi-models.mjs",
+        "bytes": 6043,
+        "sha256": "ad775c158365f9f372dd88ca6509c7942257d2602f2ce6ef1d35b39ad538619f"
       },
       {
         "path": "tools/voice-models.mjs",
         "bytes": 10981,
         "sha256": "12e75ff2fd09264d049d4cc45ef9249649c530e343d634d36f571796dd9f2b71"
+      },
+      {
+        "path": "tools/work-plan-models.mjs",
+        "bytes": 3771,
+        "sha256": "438c33f3d9c7f11e9b9d3c05826e54c866111ffd2a5c3284f56c86eca5be6f08"
       }
     ]
   },
@@ -366,6 +386,14 @@
       "responsibility": "当前图表与历史不可变数据依据；不计算业务统计或调用供应商"
     },
     {
+      "file": "src/shared/business-date.mjs",
+      "responsibility": "北京时间日期边界；新轮受理冻结，原轮重试复用"
+    },
+    {
+      "file": "src/server/work-plan.mjs",
+      "responsibility": "私有预解析案例、按日期覆盖全量筛选、完整统计、行/单元格证据投影；不调用模型"
+    },
+    {
       "file": "app/voice-view.mjs",
       "responsibility": "批准S0布局的实际DOM与独立局部更新；保持人物iframe、常驻丰富聊天和实时输入条"
     },
@@ -418,12 +446,12 @@
     "http": {
       "path": "src/server/http.mjs",
       "symbol": "createApplication",
-      "line": 82
+      "line": 83
     },
     "owner": {
       "path": "src/server/http.mjs",
       "symbol": "owner cookie boundary",
-      "line": 125
+      "line": 127
     },
     "service": {
       "path": "src/server/conversation-service.mjs",
@@ -433,22 +461,22 @@
     "store": {
       "path": "src/server/store.mjs",
       "symbol": "createStore",
-      "line": 57
+      "line": 58
     },
     "accept": {
       "path": "src/server/store.mjs",
       "symbol": "acceptRun",
-      "line": 127
+      "line": 128
     },
     "documents": {
       "path": "src/server/documents.mjs",
       "symbol": "validateDocument",
-      "line": 4
+      "line": 6
     },
     "evidence": {
       "path": "src/server/documents.mjs",
       "symbol": "verifyEvidence",
-      "line": 78
+      "line": 83
     },
     "filter": {
       "path": "src/server/answer-stream.mjs",
@@ -468,7 +496,7 @@
     "recovery": {
       "path": "app/app.mjs",
       "symbol": "recover",
-      "line": 651
+      "line": 662
     }
   },
   "routes": [
@@ -481,7 +509,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 82
+        "line": 83
       }
     },
     {
@@ -493,7 +521,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 82
+        "line": 83
       }
     },
     {
@@ -505,7 +533,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 82
+        "line": 83
       }
     },
     {
@@ -517,7 +545,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 82
+        "line": 83
       }
     },
     {
@@ -529,7 +557,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 82
+        "line": 83
       }
     },
     {
@@ -541,7 +569,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 82
+        "line": 83
       }
     },
     {
@@ -553,7 +581,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 82
+        "line": 83
       }
     },
     {
@@ -565,7 +593,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 82
+        "line": 83
       }
     },
     {
@@ -577,7 +605,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 82
+        "line": 83
       }
     },
     {
@@ -589,7 +617,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 82
+        "line": 83
       }
     },
     {
@@ -601,7 +629,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 82
+        "line": 83
       }
     },
     {
@@ -613,7 +641,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 82
+        "line": 83
       }
     },
     {
@@ -625,7 +653,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 82
+        "line": 83
       }
     },
     {
@@ -637,6 +665,13 @@
     },
     {
       "method": "POST",
+      "path": "/api/conversations/:id/document-case",
+      "input": "{id:weekly-work-plan}",
+      "output": "{resource,conversation,case:{id,asOf}}；不返回原始JSON或个人列",
+      "boundary": "现有owner会话；重复同版本复用资料；配置缺失503、非法ID404、归属不匹配404；不生成回答、不启动人物"
+    },
+    {
+      "method": "POST",
       "path": "/api/voice/session",
       "request": "{conversationId}",
       "response": "{sessionId,asrPath,avatarAvailable}",
@@ -644,7 +679,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 82
+        "line": 83
       }
     },
     {
@@ -656,7 +691,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 82
+        "line": 83
       }
     },
     {
@@ -668,7 +703,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 82
+        "line": 83
       }
     },
     {
@@ -680,7 +715,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 82
+        "line": 83
       }
     },
     {
@@ -692,7 +727,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 82
+        "line": 83
       }
     }
   ],
@@ -1433,6 +1468,15 @@
     "lifecycle": "文件仅服务器私有路径，600；快照随会话run/message持久，不存媒体。筛选暂存浏览器内存，最近已提交分析/控制随刷新恢复；尚未提问的临时筛选刷新不承诺恢复",
     "safeguards": "加载10s；旧请求/离页AbortController+epoch；失败保留旧范围。10s为当前保护值非SLO；无延后任务/ready轮询。"
   },
+  "workPlanDictionary": {
+    "businessDate": "Manifest新增YYYY-MM-DD北京时间业务日，无新SQL列；普通新轮使用当前受理日，原轮retry复用原值；幂等不重复受理；history.businessDate优先由对应run的受理业务日投影，旧数据才按消息created_at回退，无日期的后续问题按原消息日期解析相对词，避免午夜漂移",
+    "caseData": "xiaoan-work-plan/v1；私有JSON含asOf/originalAsOf/dateShiftDays/records；前处理不预置回答，不自动按运行日伪造计划",
+    "record": "id/sheet/row/site/content/time/startDate/endDate/risk/controls/cells，unit/type/name用于本地筛选且不投影云端证据；原表人员列不进入模型证据。只发送已获授权的作业地点、内容、时间、风险等级、措施及必要溯源位置",
+    "scope": "startDate<=查询结束 && endDate>=查询开始，包含隐藏行；记录总数与地点文字去重数分开，不能称地点文字去重等于实际物理现场数",
+    "source": "origin=upload；location.kind=work-plan；projection=summary或row；统计来源与原表摘录明确区分，包含工作表/行/单元格，不伪称法条；structured_plan_projection由程序匹配已引用统计/字段，不认证专业结论；普通RAG缺引文不被提权",
+    "retrieval": "总览完整统计及全部匹配地点；优先二级/三级标签的详情仅为选取证据，不把作业风险当违章等级。混合其他文档时保留其他资料检索槽位",
+    "limits": "仅指定XLSX经离线预处理，不宣称任意XLSX上传解析已实现；外部真实验证必须有业务字段外发授权"
+  },
   "models": {
     "S1-C01": {
       "title": "实际组件依赖（逻辑职责）",
@@ -1513,6 +1557,14 @@
       "title": "实际快照与持久JSON关系 非新增数据库表",
       "kind": "classDiagram",
       "source": "classDiagram\n class BISnapshot {\n  datasetVersion SHA256\n  snapshotId SHA256\n  scope unitId_month_chart\n  facts programComputed\n  charts trend_ranking_severity\n  coverage missingMonths_note\n }\n class RunManifest {\n  question\n  biContext\n  biActive\n  biAction\n }\n class MessageProvenance {\n  kind\n  bi\n }\n class BIRequest {\n  scope\n  datasetVersion\n  snapshotId\n  action_optional\n }\n RunManifest --> BISnapshot : freezes\n MessageProvenance --> BISnapshot : historicalChart\n BIRequest --> BISnapshot : resolvesAndVerifies"
+    },
+    "S1-WP01": {
+      "title": "周管控案例与资料持续上下文",
+      "source": "flowchart LR\n XLSX[用户工作簿] --> Build[离线日期平移及字段提取]\n Build --> Private[私有计划JSON]\n Private --> Attach[归属校验及版本去重]\n Attach --> Resource[当前会话资料快照]\n Resource --> Scope[按日期覆盖全部记录筛选]\n Scope --> Facts[完整计数与原表行定位]\n Facts --> Normal[正常检索及当前轮生成]\n Normal --> Read[表格摘录及程序统计溯源]\n Resource --> Follow[后续问题或刷新恢复]\n Follow --> Scope"
+    },
+    "S1-WP02": {
+      "title": "周计划冷启动和后续提问活动",
+      "source": "flowchart TD\n Start[点击文档案例] --> Busy{当前回答进行中}\n Busy -->|是| Wait[提示先等待或停止 不自动取消]\n Busy -->|否| Load[沿用当前会话并载入资料]\n Load --> Ready{归属及资料版本有效}\n Ready -->|否| Error[显示失败且不发送裸问题]\n Ready -->|是| Ask[提交启动问题]\n Ask --> Date[冻结北京时间业务日]\n Date --> Filter[解析今天明天或显式日期并筛选跨日任务]\n Filter --> Count[计算完整记录数和地点文字去重数]\n Count --> Answer[同轮生成有依据的风险建议]\n Answer --> Anchors[按实际引用定位表格字段和统计]\n Anchors --> Evidence[点击表格依据或原文]\n Answer --> Follow[继续同一会话提问]\n Follow --> Date\n Error --> Retry[重新载入或添加其他资料]\n Retry --> Load"
     },
     "S1-E01": {
       "title": "实际四表ER（只画DDL外键）",
@@ -1720,6 +1772,44 @@
       "testFiles": [],
       "stage": "S1",
       "meaning": "相关范围映射，非整项已通过；T22完整运维与其他阶段变体仍另行验收"
+    },
+    {
+      "requirements": [
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R16"
+      ],
+      "stage": "S1周计划案例",
+      "tests": [
+        "T04",
+        "T07",
+        "T09",
+        "T10",
+        "T22"
+      ],
+      "acceptance": [
+        "A02",
+        "A03",
+        "A04",
+        "A11"
+      ],
+      "code": [
+        "src/shared/business-date.mjs",
+        "src/server/work-plan.mjs",
+        "app/app.mjs",
+        "src/server/store.mjs",
+        "src/server/documents.mjs"
+      ],
+      "testFiles": [
+        "tests/work-plan.test.mjs",
+        "tests/work-plan-context.test.mjs",
+        "tests/work-plan-evidence.test.mjs",
+        "tests/document-focus.test.mjs"
+      ],
+      "meaning": "日期、统计、持久上下文与表格引用；真实外部测试须获业务字段外发授权，用户验收另记"
     },
     {
       "requirements": [

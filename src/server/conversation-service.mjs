@@ -38,7 +38,8 @@ export function createConversationService({store, textProvider, retrievalProvide
       if (evidenceChecks.has(runId)) return evidenceChecks.get(runId);
       const work = (async () => {
         const candidates = run.sources.map(source => ({...source, citationId: source.id, title: source.name, sourceVersion: source.version, locator: source.location}));
-        const recovered = await recoverMetadata(textProvider, {question: run.manifest.question, answer: run.text, sources: candidates, signal: new AbortController().signal});
+        let recovered=null;
+        if(verifyEvidence(candidates,run.text,{}).some(s=>s.verification!=='verified'))try{recovered=await recoverMetadata(textProvider,{question:run.manifest.question,answer:run.text,sources:candidates,signal:new AbortController().signal});}catch(error){log('evidence.recheck_failed',{runId,code:error.code||'METADATA_FAILED'});}
         const evidence = [...run.sources.flatMap(source => (source.quotes ?? []).map(quote => ({source: source.id, quote: quote.text}))), ...(Array.isArray(recovered?.evidence) ? recovered.evidence : [])];
         const sources = verifyEvidence(candidates, run.text, {evidence});
         store.setEvidence(owner, runId, sources);
@@ -105,7 +106,7 @@ export function createConversationService({store, textProvider, retrievalProvide
           log('retrieval.failed', {runId: run.id, code: error.code ?? 'RETRIEVAL_FAILED'});
           await emit('notice', {code: 'RETRIEVAL_UNAVAILABLE', userMessage: '知识库检索暂不可用；将结合本会话资料和模型知识回答，并说明来源。'}, run.id);
         }
-        const uploads = retrieveUploads(run.manifest.resources, run.manifest.question, run.manifest.history);
+        const uploads = retrieveUploads(run.manifest.resources, run.manifest.question, run.manifest.history, run.manifest.businessDate);
         let budget = LIMITS.contextChars;
         const sources = [...uploads, ...retrieved.slice(0, 5)].flatMap(source => {
           if (!source.text || budget <= 0) return [];

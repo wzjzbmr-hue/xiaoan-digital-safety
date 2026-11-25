@@ -1,19 +1,15 @@
 {
-  "version": "presentation-20261125",
+  "version": "weekly-work-plan-20261125",
+  "recordedAt": "2026-11-25",
   "branch": "feature/presentation-rehearsal-20261125",
-  "baseCommit": "aa29cd6",
-  "stage": "S1/S2/S3/specified-image candidate; presentation assembly",
-  "fullS1Passed": false,
-  "fullS2Passed": false,
-  "fullS3Passed": false,
-  "fullS4Passed": false,
-  "userAcceptance": "pending",
-  "contractDigest": "0058cc7f5478a69d2f046bf4dd14c692ba3998f5996a8dbba574dd760fc70d28",
+  "baseCommit": "c47e8d1",
+  "stage": "S1指定周计划案例＋既有展示集文档段替换",
+  "contractDigest": "2dfe92cdcf66f411e7d363b4c3576e491ce7994e66cdc99e60b7405ccb85bda7",
   "sourceSnapshot": {
     "app/answer-format.mjs": "3929d8863c542865507482afb843034207a8f9a667be54128d7e3d6823c6b5e9",
     "app/answer-speech.mjs": "2607fd5c35bbe06d183817516db6095d32be90f8854337e314e95c2e345ce5f7",
     "app/app.css": "608e5d4ace750b50da8e5c561864b7e68589a4c02f7d1293c388037d83a3635b",
-    "app/app.mjs": "f5420780c4d9f5c269047ae455340e44e4274b43602bbeafab8050bbbcba1dca",
+    "app/app.mjs": "9b941464f62b60f75837ca1ddaa5136780090a6f7c94c310bb0daa3c5ec60243",
     "app/avatar-adapter.mjs": "8f388be4db8649a67238f5823f5e751e1cc9622de328c9b0bc22d60a0b679a4b",
     "app/bi-controller.mjs": "7166673c81a955915496774b30378471449c7f45631a50119fca1b4608e13f7f",
     "app/bi-view.mjs": "a0d9f5e060704eac18374788b286dfc787f7dd984b1df841b1938cf0835e1bde",
@@ -34,23 +30,25 @@
     "assets/cases/site-worker.png": "f7342854fb30ad00e3cf7df1934bc03479f45c320f77efaf97e8c2015270105e",
     "design/styles.css": "f45241f0cc0da469547c42ef4eb2f230acb2b0be2eee8a893506aafcdd39d004",
     "src/server/annotation-provider.mjs": "fb4be163277b38e862ef372732aa39a3c7b3721e2b4206c7594b03548af775ca",
-    "src/server/answer-stream.mjs": "2ea46a3ec1d850a024408a0d434b3a191ec5352acabc4ca3c6e96833aa4a0ef0",
+    "src/server/answer-stream.mjs": "9b53b3a3760af04273b8ecdf93f2a3f6a38086665dac41e051cfe4186ffa13e2",
     "src/server/avatar-provider.mjs": "f651c88280784307d9f92ac5c499b09fea2a9ad488497b224dd45464b3dc4a2e",
     "src/server/bi-provider.mjs": "c8cea1b036f5d03066a452b5b757d22883c7ab2482241ae78ccd3d46bbcffb6e",
     "src/server/bi-service.mjs": "c85fe8897e84eba30a0a7e268c6e6d986048c83139e5ea9333bbdc56d5090f4e",
     "src/server/contracts.mjs": "9611c9728f90ab15bb84d96fe60034def24ec1441b03c540f39f1d811eee0988",
-    "src/server/conversation-service.mjs": "9d52b85ea988621cfc50d96768edf63d0f0e38729c5a803af3f266806eef0465",
+    "src/server/conversation-service.mjs": "05fe62155f43c46df1086515b5dad32bfdb3a2809fe54e03346aa0672f7bcdb5",
     "src/server/diagnostics.mjs": "68ff7d13b04afde33143f8dc5f9b740d1271e53c53728d44e57c51f4da757ec5",
-    "src/server/documents.mjs": "991c80350889626d938c924d4ea1afe2d499458eaaf39801be834ad1e62f5407",
-    "src/server/http.mjs": "c0e50f3a0d2d179b047d1bb02368afc02c531c167d71907b73cec96123334f69",
+    "src/server/documents.mjs": "6437f06f3eef9fc571ac8dce280901be6308fad657bb7fcc844a20f6b8b51f0c",
+    "src/server/http.mjs": "dddaa30aaff4c6ea2ca0b176f26014b46db3223f273a1c5ec32e64bf1f9984f0",
     "src/server/image-analysis.mjs": "0b5f03a8adbf016f600e0bf490bded0c10270ab28ec8a9de5ac8b1e9fa9cea88",
     "src/server/image-annotation.mjs": "c3adbc7534a4e39845874ebf9d1fa039fc136b9c7244c72116c00ee6e6e65f82",
     "src/server/image-answer.mjs": "923097ed27cd51c7e4ae56cd97a3f30a6562842c93a58499b36ab9e8557da6ba",
     "src/server/providers.mjs": "d5d95d4a3917f56bbafa9b48ac050e98316cbf5db9017fd63a7be748145ba92f",
-    "src/server/store.mjs": "346ccc19786242415dae580a15f80fa1a4504e80b38c57dd9f271e5d994188a8",
+    "src/server/store.mjs": "f75b0077c563351d88ff4419112ed6bcdf3a4403c27c51b1056feae1e91cfc46",
     "src/server/voice-gateway.mjs": "41a8c6bc459c0278e40302e5199f59834648a22dcbd8ebbf76e2726eac775b80",
+    "src/server/work-plan.mjs": "562b2a2d16947a0c62c660403c18209d62538ef86be3dff55fb3fa30d3995cab",
     "src/shared/bi-contract.mjs": "6006b52536d168f9aeb169201a0eda5d19e18a74dcf5ea4d7d8a53b1c77ed4a8",
-    "src/shared/demo-cases.mjs": "3db0907c8806c54e2c4572a6b44839e09a185d196664784117fd34a9162c2203",
+    "src/shared/business-date.mjs": "af0d68f9417ff4f8d42afe8cd7014e53ad3a45b6cce8c9740e6d20620a77017e",
+    "src/shared/demo-cases.mjs": "c09e6a5aa6c1685c5d41a551e1359c862ec67851d3a803770a95c12a90011c98",
     "src/shared/image-geometry.mjs": "2d48692c0e8a04d13619d27865565dc37930e54b44b0fa802be1ab82bbe15935",
     "src/shared/image-priority.mjs": "2080f38cdf4a044d2ebb314840f007ffe3d7bc85e227bdc2c75de6f5412ee1bc",
     "src/voice-kit/adapters/baidu-avatar.js": "dc91a68a9a85fa161876b324b602da8d95a4d447f9adae8d5d2820c4fbdf761d",
@@ -60,38 +58,48 @@
     "src/voice-kit/speech-policy.js": "8d3b29d6d17c176c619ec4bb1112471984059e612a19c89887b3413769c8c2d3",
     "src/voice-kit/speech-stream.js": "69a6cf24118c80e9ed4bb0f5401e1615975100188e7add6760c2ca4ca8f52d95",
     "src/voice-kit/voice-call.js": "3fc51c5d34b08bf15ff07c2eae0fa490b5f01b1b6d7d627fa8574b60afc026a1",
-    "tools/backend-models.mjs": "0ac661469c27ecaa5eb3421dab13be411ecb61563a7d131ce8d443e25120061e",
-    "tools/voice-models.mjs": "12e75ff2fd09264d049d4cc45ef9249649c530e343d634d36f571796dd9f2b71"
+    "tools/backend-models.mjs": "21291bd1e94e48d72ae832daf3e0fbd9a0f590ee8fa926f799c5482aa518ad94",
+    "tools/bi-models.mjs": "ad775c158365f9f372dd88ca6509c7942257d2602f2ce6ef1d35b39ad538619f",
+    "tools/voice-models.mjs": "12e75ff2fd09264d049d4cc45ef9249649c530e343d634d36f571796dd9f2b71",
+    "tools/work-plan-models.mjs": "438c33f3d9c7f11e9b9d3c05826e54c866111ffd2a5c3284f56c86eca5be6f08"
   },
-  "historicalEvidence": "docs/evaluation/backend-verification-before-presentation-20261125.json",
+  "fullS1Passed": false,
+  "fullS2Passed": false,
+  "fullS3Passed": false,
+  "fullS4Passed": false,
+  "userAcceptance": "pending",
+  "historicalEvidence": "docs/evaluation/backend-verification-before-work-plan-20261125.json",
   "tests": {
     "node": {
-      "tests": 220,
-      "pass": 220,
+      "tests": 232,
+      "pass": 232,
       "fail": 0,
-      "mode": "serial; completed event assertion; final source",
-      "privatePath": "C:\\Users\\popka\\Documents\\Codex\\2026-11-16\\x20-https-182-92-212-141\\work\\presentation-20261125\\node-tests-final.log",
-      "sha256": "d53edc351f5102f4d6b4d3fe14e8a78dd25d078a891dc17e0e922d036b8410d2"
-    },
-    "actualUI": {
-      "checks": 14,
-      "pass": 14,
-      "jsErrors": [],
-      "privatePath": "work\\presentation-20261125\\ui-corners\\results.json"
+      "file": "C:\\Users\\popka\\Documents\\Codex\\2026-11-16\\x20-https-182-92-212-141\\work\\weekly-plan-20261125\\tests-final.log",
+      "sha256": "bc9fe77975b860f7862a46d560c08ffc2628e556eee81df303377e1de871521f"
     },
     "models": {
-      "passed": 17,
-      "total": 17,
-      "errors": []
+      "passed": 19,
+      "total": 19,
+      "errors": [],
+      "modelSourcesSha256": "decdb8f7a6c496ef90b858c4696b152c4b66180030cf9b19846e98cf66810800"
     },
-    "video": {
+    "workbook": {
+      "sheets": 4,
+      "dateCellsChanged": 673,
+      "expectedDateChanges": 673,
+      "unexpectedChanges": [],
+      "hiddenRowsAndMergesPreserved": true,
+      "formulasPreserved": true,
+      "originalUnchanged": true
+    },
+    "videoQuality": {
       "videos": [
         {
           "file": "00_发布会四大功能精华版.mp4",
           "width": 1920,
           "height": 1080,
-          "duration": 168,
-          "advanced": 0.565771,
+          "duration": 163.214906,
+          "advanced": 0.567815,
           "ready": 4,
           "error": null
         },
@@ -100,7 +108,7 @@
           "width": 1920,
           "height": 1080,
           "duration": 54.733333,
-          "advanced": 0.567939,
+          "advanced": 0.566286,
           "ready": 4,
           "error": null
         },
@@ -109,7 +117,7 @@
           "width": 1920,
           "height": 1080,
           "duration": 54.733333,
-          "advanced": 0.564844,
+          "advanced": 0.567505,
           "ready": 4,
           "error": null
         },
@@ -117,8 +125,17 @@
           "file": "02_文档持续上下文.mp4",
           "width": 1920,
           "height": 1080,
-          "duration": 62.035104,
-          "advanced": 0.566131,
+          "duration": 112.843708,
+          "advanced": 0.56695,
+          "ready": 4,
+          "error": null
+        },
+        {
+          "file": "02_文档持续上下文_发布会剪辑版.mp4",
+          "width": 1920,
+          "height": 1080,
+          "duration": 48.033333,
+          "advanced": 0.569398,
           "ready": 4,
           "error": null
         },
@@ -126,8 +143,8 @@
           "file": "02_文档持续上下文_纯净版.mp4",
           "width": 1920,
           "height": 1080,
-          "duration": 62.035104,
-          "advanced": 0.571102,
+          "duration": 112.843708,
+          "advanced": 0.56473,
           "ready": 4,
           "error": null
         },
@@ -136,7 +153,7 @@
           "width": 1920,
           "height": 1080,
           "duration": 103.833333,
-          "advanced": 0.565903,
+          "advanced": 0.564955,
           "ready": 4,
           "error": null
         },
@@ -145,7 +162,7 @@
           "width": 1920,
           "height": 1080,
           "duration": 51.033333,
-          "advanced": 0.5607019999999991,
+          "advanced": 0.5617570000000001,
           "ready": 4,
           "error": null
         },
@@ -154,7 +171,7 @@
           "width": 1920,
           "height": 1080,
           "duration": 103.833333,
-          "advanced": 0.564769,
+          "advanced": 0.568225,
           "ready": 4,
           "error": null
         },
@@ -163,7 +180,7 @@
           "width": 1920,
           "height": 1080,
           "duration": 129,
-          "advanced": 0.566932,
+          "advanced": 0.567866,
           "ready": 4,
           "error": null
         },
@@ -172,7 +189,7 @@
           "width": 1920,
           "height": 1080,
           "duration": 129,
-          "advanced": 0.566169,
+          "advanced": 0.565824,
           "ready": 4,
           "error": null
         }
@@ -181,159 +198,81 @@
       "ui_script_errors": [],
       "graphs": {
         "views": 4,
-        "screenshot_nodes": 26
+        "screenshot_nodes": 27
       },
       "real_voice_segment_rms": 0.13882185518741608,
       "speech_sample_at_seconds": 28.74679999999702,
       "limits": "Playback/encoding/sampled frame and native audio verification; physical venue AEC and speaker projection not certified"
     }
   },
-  "realScenarios": [
-    {
-      "id": "01-rag",
-      "verdict": "PASS",
-      "privatePath": "C:\\Users\\popka\\Documents\\Codex\\2026-11-16\\x20-https-182-92-212-141\\work\\presentation-20261125\\takes\\01-rag\\take.json",
-      "sha256": "f65e86c007b4b4cf877926d380d4d73b1df7f0e309bfc745ca557206627cdf35",
-      "syntheticInputOnly": true,
-      "httpErrors": 0,
-      "asrPartials": 0,
-      "renderStarts": 0,
-      "nativeFinished": 0,
-      "replayWithoutNewQuestion": null
-    },
-    {
-      "id": "02-document",
-      "verdict": "PASS",
-      "privatePath": "C:\\Users\\popka\\Documents\\Codex\\2026-11-16\\x20-https-182-92-212-141\\work\\presentation-20261125\\takes\\02-document\\take.json",
-      "sha256": "ad96fe3e502dbedbad9e4db932f0094a437de7c9069e4454abd3665978ba68ec",
-      "syntheticInputOnly": true,
-      "httpErrors": 0,
-      "asrPartials": 0,
-      "renderStarts": 0,
-      "nativeFinished": 0,
-      "replayWithoutNewQuestion": null
-    },
-    {
-      "id": "03-image",
-      "verdict": "PASS",
-      "privatePath": "C:\\Users\\popka\\Documents\\Codex\\2026-11-16\\x20-https-182-92-212-141\\work\\presentation-20261125\\takes\\03-image-reviewed\\take.json",
-      "sha256": "23e2393f90889753356d97df33345737be26048fa9ad56fa9e29813455e269c5",
-      "syntheticInputOnly": true,
-      "httpErrors": 0,
-      "asrPartials": 0,
-      "renderStarts": 0,
-      "nativeFinished": 0,
-      "replayWithoutNewQuestion": null
-    },
-    {
-      "id": "04-voice-bi",
-      "verdict": "PASS",
-      "privatePath": "C:\\Users\\popka\\Documents\\Codex\\2026-11-16\\x20-https-182-92-212-141\\work\\presentation-20261125\\takes\\04-voice-bi-final\\take.json",
-      "sha256": "24d774ddfa6532e100d3a5ddb0bb139aac2088ca53e4101735df04d6115109f3",
-      "syntheticInputOnly": true,
-      "httpErrors": 0,
-      "asrPartials": 37,
-      "renderStarts": 8,
-      "nativeFinished": 5,
-      "replayWithoutNewQuestion": true
-    }
-  ],
-  "failuresRetained": [
-    "parallel and serial fixed-15ms test timing failure; test now awaits actual completion",
-    "test harness CSP/selector/file-picker wait errors",
-    "first loopback recording clock drift; final uses same-session native track",
-    "image text second-inference mismatch; new pure reviewed projection module and retake",
-    "MP4 sample aspect ratio incompatibility; reencoded square pixels"
-  ],
-  "deployment": {
-    "port": 4398,
-    "isolation": "new private candidate",
-    "productionChanged": false,
-    "oldCandidatesChanged": false,
-    "sourceFileCount": 52,
-    "candidatePort": 4398,
-    "runtimeChecked": 50,
-    "mismatch": []
+  "realProviders": {
+    "name": "existing Ali Bailian/DashScope generation and Bailian retrieval",
+    "authorization": "User explicitly approved location/content/time/risk/measures for this case; no raw XLSX/person/contact columns",
+    "samples": [
+      {
+        "queryDate": "2026-11-25",
+        "records": 184,
+        "distinctLocationTexts": 145
+      },
+      {
+        "queryDate": "2026-11-26",
+        "records": 99,
+        "distinctLocationTexts": 66
+      }
+    ],
+    "caseStartFollowupTomorrowReload": "PASS",
+    "evidenceFile": "C:\\Users\\popka\\Documents\\Codex\\2026-11-16\\x20-https-182-92-212-141\\work\\weekly-plan-20261125\\real-check-final\\result.json",
+    "evidenceSha256": "a48913c0564a9c8934bc1405db0f8647ff4fbd771e47b72782d87dacc3ddf734",
+    "limits": "Professional risk interpretation still requires review; not a population accuracy score"
   },
-  "deferred": [
-    "voiceprint",
-    "dialect-specific ASR",
-    "Higgs",
-    "alternative avatar/WeCom",
-    "RAG table reprocessing"
+  "actualUIRecording": {
+    "verdict": "PASS",
+    "sameConversation": true,
+    "questionRounds": 2,
+    "firstSummaryAndFollowupEvidenceHighlighted": true,
+    "httpErrors": [],
+    "file": "C:\\Users\\popka\\Documents\\Codex\\2026-11-16\\x20-https-182-92-212-141\\work\\weekly-plan-20261125\\takes\\02-document\\take.json",
+    "sha256": "d1b20fb330a731ea1ec8eaccc70f5642430eca894c7579e06135703e60c17fe5",
+    "compatibility": "Final midnight retry/history protection tested with controlled clock; recorded daytime behavior unchanged. Runtime files independently matched to current source."
+  },
+  "deployment": {
+    "candidatePort": 4398,
+    "runtimeChecked": 52,
+    "mismatch": [],
+    "productionChanged": false
+  },
+  "data": {
+    "privateDatasetSha256": "ed6bcd8fe89efb761cf5afb518c3684d6e4c9aeb6e62b60c06d0f4f92b6c288c",
+    "dateShiftDays": 12,
+    "originalAsOf": "2026-11-13",
+    "demoAsOf": "2026-11-25",
+    "rows": 673,
+    "sheets": 4,
+    "originalFileUnchanged": true
+  },
+  "failuresRetained": [
+    "Initial evidence selection overfavoured generic task vocabulary; priority corrected",
+    "Initial long-table verification returned HTTP500/no highlight; structured anchor and optional metadata failure isolation fixed",
+    "Offline alternate fixture import path failed and not counted as passed",
+    "Auto-review initially required explicit business-field authorization; user subsequently approved"
   ],
   "unverified": [
-    "physical lapel microphone and room AEC/noise",
-    "venue projector and speakers",
-    "billing ledger",
-    "full-domain professional answer accuracy",
+    "professional confirmation of risk conclusions",
+    "native Excel application testing beyond artifact render/XML value/native-structure comparisons",
+    "physical venue microphone/AEC/projector",
     "user acceptance"
   ],
   "notImplemented": [
-    "native six-metric dashboard production migration",
-    "cloud SDK PCM energy bridge",
-    "arbitrary image upload"
+    "arbitrary XLSX upload pipeline",
+    "unbounded full-week source rendering over context limit"
   ],
-  "artifacts": {
-    "date": "2026-11-25",
-    "videos": [
-      {
-        "file": "00_发布会四大功能精华版.mp4",
-        "bytes": 10874947,
-        "sha256": "b675b2334f2c38144a75a93b16eecb208061972aeb8b8252556762741e2bef8a"
-      },
-      {
-        "file": "01_规程问答与原文溯源.mp4",
-        "bytes": 4581618,
-        "sha256": "537c65d5e8e26dde7aabaa4489a804698b4db760a9fe3feff2b3784add156639"
-      },
-      {
-        "file": "01_规程问答与原文溯源_纯净版.mp4",
-        "bytes": 4066157,
-        "sha256": "6150f59f10a8c1c3025d4c4ccf614309454ee2729f6c2ac94b64533eddeafa9c"
-      },
-      {
-        "file": "02_文档持续上下文.mp4",
-        "bytes": 3537668,
-        "sha256": "d7b74a6fcc35c83d59c468dd2ab60fc625e33c5b39b8e5914bbc5b4ee95f73b2"
-      },
-      {
-        "file": "02_文档持续上下文_纯净版.mp4",
-        "bytes": 3254718,
-        "sha256": "6893bf3c730d4924d1ada0d7756e5a3a39cfe19c607931fffc166c3dbd9ac7ce"
-      },
-      {
-        "file": "03_图片风险识别与框选.mp4",
-        "bytes": 7735716,
-        "sha256": "26dd5c233f7e31f9550dd029adb47bd3d83291ba298bea1e9715d732d3e27e6f"
-      },
-      {
-        "file": "03_图片风险识别与框选_发布会剪辑版.mp4",
-        "bytes": 3317275,
-        "sha256": "b4c12d2a0d261c6cbceab8362b3e79e0ef3c7f2762f54efa2dc2e1b115a4a3de"
-      },
-      {
-        "file": "03_图片风险识别与框选_纯净版.mp4",
-        "bytes": 7091001,
-        "sha256": "50f11dbe17eb2c677fbdfbf5d3522e48010c435b0fe3dd5acdefff78629b448a"
-      },
-      {
-        "file": "04_数字人语音控制与分析BI.mp4",
-        "bytes": 10862940,
-        "sha256": "07258b2ea23ee2302d4692bad51a00bf2b250b1d4bbb8afdec6d3dbc44f31a5d"
-      },
-      {
-        "file": "04_数字人语音控制与分析BI_纯净版.mp4",
-        "bytes": 10912824,
-        "sha256": "b582856b60a0df8644195101df051bc99b4168d02f400511db7daaa627f7f699"
-      }
-    ],
-    "encoding": "1920x1080 H.264 yuv420p / AAC / 30fps; MP4 faststart",
-    "synthetic_voice_input": true,
-    "answers": "Current real execution, no pre-recorded answer fallback",
-    "private_raw": "C:\\Users\\popka\\Documents\\Codex\\2026-11-16\\x20-https-182-92-212-141\\work\\presentation-20261125\\takes",
-    "scope": "Candidate4398; production unchanged"
-  },
-  "recordedAt": "2026-11-25",
-  "limits": "Selected real cases, component tests and sampled A/V checks; not complete business or professional safety acceptance. Frozen MVP-B1 historical ledger still reports zero; current implementation is recorded here."
+  "deferred": [
+    "voiceprint",
+    "dialect-specific ASR",
+    "alternative avatar/WeCom",
+    "Higgs",
+    "RAG OCR table reconstruction"
+  ],
+  "priorMedia": "Other three domains retain prior real recordings; not claimed as fresh supplier regressions this increment",
+  "publicArtifacts": "outputs/周管控文档案例-20261125 and outputs/发布会实机演示-20261125"
 }

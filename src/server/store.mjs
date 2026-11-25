@@ -1,3 +1,4 @@
+import {shanghaiDate} from '../shared/business-date.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {createHash, randomUUID} from 'node:crypto';
 import {mkdirSync} from 'node:fs';
@@ -135,6 +136,7 @@ export function createStore({filename, now = () => new Date().toISOString(), id 
         if (existing.request_digest !== requestDigest) throw new StoreError('IDEMPOTENCY_CONFLICT', 409, '同一提交标识不能用于不同问题。');
         return accepted(owner, getRun(owner, existing.id), true);
       }
+      const time = stamp();
       let manifest;
       if (retryRunId) {
         const original = getRun(owner, retryRunId);
@@ -147,13 +149,14 @@ export function createStore({filename, now = () => new Date().toISOString(), id 
         if (resources.some(resource => resource.state !== 'ready')) throw new StoreError('RESOURCE_NOT_READY', 409, '当前资料尚未就绪，请处理或移除后再提问。');
         const previous = query('SELECT manifest_json FROM runs WHERE conversation_id=? ORDER BY rowid DESC LIMIT 1',convo.id);
         const previousInput=previous?JSON.parse(previous.manifest_json):{};
-        const retainedImage = image ?? (biRequest?null:previousInput.image);
+        const addedDocument=resources.some(r=>!previousInput.resources?.some(p=>p.id===r.id&&p.version===r.version));
+        const retainedImage = image ?? (biRequest||addedDocument?null:previousInput.image);
         const biContext=bi??previousInput.biContext??null;
-        manifest = {question, ...(biContext?{biContext}:{}), ...(biRequest?{biActive:true,...(biRequest.action?{biAction:biRequest.action}:{})}:{}), ...(retainedImage ? {image:retainedImage} : {}), resources: resources.map(resource => ({...metadata(resource), text: resource.text})),
-          history: all("SELECT role,text FROM messages WHERE conversation_id=? AND text<>'' ORDER BY rowid", convo.id)
-            .map(item => ({role: item.role, content: item.text}))};
+        manifest = {question, businessDate:shanghaiDate(time), ...(biContext?{biContext}:{}), ...(biRequest?{biActive:true,...(biRequest.action?{biAction:biRequest.action}:{})}:{}), ...(retainedImage ? {image:retainedImage} : {}), resources: resources.map(resource => ({...metadata(resource), text: resource.text})),
+          history: all("SELECT m.role,m.text,m.created_at,json_extract(r.manifest_json,'$.businessDate') AS business_date FROM messages m LEFT JOIN runs r ON r.id=m.run_id WHERE m.conversation_id=? AND m.text<>'' ORDER BY m.rowid", convo.id)
+            .map(item => ({role:item.role,content:item.text,businessDate:item.business_date||shanghaiDate(item.created_at)}))};
       }
-      const time = stamp(), runId = newId('run'), userId = newId('user'), answerId = newId('answer');
+      const runId = newId('run'), userId = newId('user'), answerId = newId('answer');
       const cancelledRunId = convo.active_run_id;
       if (cancelledRunId) {
         execute("UPDATE runs SET status='cancelled',seq=seq+1,updated_at=? WHERE id=? AND status='running'", time, cancelledRunId);

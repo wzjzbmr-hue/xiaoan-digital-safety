@@ -1,6 +1,6 @@
 # S1＋S2＋S3候选｜实际后端、数据与交互模型
 
-由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：0058cc7f5478a69d2f046bf4dd14c692ba3998f5996a8dbba574dd760fc70d28。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
+由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：2dfe92cdcf66f411e7d363b4c3576e491ce7994e66cdc99e60b7405ccb85bda7。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
 
 当前是同一Node进程中的模块化实现，SQLite本地持久化。没有独立问答任务队列、轮询ready、确认交付或确认播报流程。S2实时识别/百度数字人已在隔离候选接入；S3真实BI、完整S4通用图片及网络搜索未接；指定PNG案例已接真实视觉端口，属限定增量；首版没有声纹控件或运行依赖。此文件不宣称完整S1或真实供应商效果通过。
 
@@ -30,6 +30,8 @@
 | src/server/bi-service.mjs | 确定性统计、范围与数据版本快照、引用校验；不依赖人物或模型 |
 | app/bi-controller.mjs | 同会话看板状态、取消/迟到隔离、实际渲染完成后的控制回执 |
 | app/bi-view.mjs | 当前图表与历史不可变数据依据；不计算业务统计或调用供应商 |
+| src/shared/business-date.mjs | 北京时间日期边界；新轮受理冻结，原轮重试复用 |
+| src/server/work-plan.mjs | 私有预解析案例、按日期覆盖全量筛选、完整统计、行/单元格证据投影；不调用模型 |
 | app/voice-view.mjs | 批准S0布局的实际DOM与独立局部更新；保持人物iframe、常驻丰富聊天和实时输入条 |
 | app/input-devices.mjs | 浏览器音频输入枚举、devicechange、选择提交/回退及本机偏好；不采集音频或调用人物 |
 | app/voice-controller.mjs | 同一conversation接入编排、取消/重播、ASR日志与许可释放 |
@@ -126,13 +128,14 @@ sequenceDiagram
 | POST | /api/runs/:id/evidence/verify | {} | {sources} | run所属owner；仅completed；同run并发合并；核验同版本已存原文，不重答 |
 | POST | /api/runs/:id/cancel | 客户端发送{}；服务端不读取正文 | {run} | run所属会话owner；仅running可取消 |
 | GET | /api/conversations/:id/bi?unitId=&month=&chart= |  |  |  |
+| POST | /api/conversations/:id/document-case |  |  |  |
 | POST | /api/voice/session | {conversationId} | {sessionId,asrPath,avatarAvailable} | 同一owner现存会话；新许可撤销旧媒体；不新建业务会话；未配置503/容量429 |
 | POST | /api/voice/session/:id/avatar | {} | {url} | owner+活动媒体许可；人物适配未装配503；迟到签名丢弃 |
 | DELETE | /api/voice/session/:id | 无 | {ok:true} | owner；撤销许可并关闭ASR套接字；浏览器另行销毁iframe |
 | POST | /api/voice/events | {sessionId,events:[{kind,type?,text?,phase?,runId?,messageId?,decision?}]} | {accepted} | owner；最多20事件；白名单字段；记录失败不阻塞业务；不代表无损保存 |
 | WS | /api/voice/asr?sessionId=... | PCM16LE/16kHz/mono | ready/partial/result/error(JSON) | 现有owner cookie+活动许可+匹配本机Host/Origin；拒绝额外query；每许可1连接/全局2连接 |
 
-当前开发服务只接受本机localhost/127.0.0.1及匹配的Origin；静态资源为显式白名单。JSON写入按Content-Type/大小校验，cancel请求不使用正文。预置图片GET不创建owner cookie；其他API的owner来自服务端随机生成、HttpOnly/SameSite=Strict、30天有效的xiaoan_owner cookie，SQLite操作按所属会话校验；跨owner与不存在统一404。它是浏览器持有的隔离凭证，不是登录、账号或企业权限体系；丢失cookie没有账号找回入口。凭据留服务端，公共API不返回Manifest，普通资源列表不含text；已采用引用的片段/相邻/父段可由其owner阅读，小资料可能包含完整原文。证据：[src/server/http.mjs:125](../src/server/http.mjs#L125)。
+当前开发服务只接受本机localhost/127.0.0.1及匹配的Origin；静态资源为显式白名单。JSON写入按Content-Type/大小校验，cancel请求不使用正文。预置图片GET不创建owner cookie；其他API的owner来自服务端随机生成、HttpOnly/SameSite=Strict、30天有效的xiaoan_owner cookie，SQLite操作按所属会话校验；跨owner与不存在统一404。它是浏览器持有的隔离凭证，不是登录、账号或企业权限体系；丢失cookie没有账号找回入口。凭据留服务端，公共API不返回Manifest，普通资源列表不含text；已采用引用的片段/相邻/父段可由其owner阅读，小资料可能包含完整原文。证据：[src/server/http.mjs:127](../src/server/http.mjs#L127)。
 
 流为同一次POST的text/event-stream，事件封套type/runId/seq/payload；连接内seq从1递增，与run持久seq分开。15秒心跳是注释，不伪造进度；EOF本身不构成answer_done。提供器须确认其业务完成（当前文本适配以[DONE]收口），截断按协议失败处理。
 
@@ -225,7 +228,7 @@ stateDiagram-v2
 - HTTP接收TXT/Markdown文本，服务端以UTF-8字节数限制为2097152（2MiB），每会话最多20份活动资料；浏览器可将带BOM的UTF-16转成文本再上传，仍受转换后字节限制。PDF、扫描OCR、通用图片上传尚未接入；预置test.png经同一turn链路真实识别并可选复核/定位。上传绑定发起会话；解绑只影响后续新轮，旧资源版本和引用不改写。
 - 小文档检索由documents模块按真实标题边界和长度分片、中文重叠双字/英文词评分取候选；可加配置的外部检索，未配置时仍可用上传资料。没有向量数据库或无限文档支持承诺；历史/资料实际输入预算按LIMITS处理。
 - 仅正文实际出现的编号才形成采用来源。metadata引用编号兼容纯数字或单一[数字]包装。若模型误将点分条款号填入source，只有完整引文在正文实际采用的来源中逐字唯一，才可确定归位；明确错绑ID、未知数字ID、多个采用源同文均不归位，verificationMethod记录declared_id/unique_verbatim_quote/unverified；模型给出的完整引文必须是该候选原文中至少8字符的逐字子串（仅允许忽略排版空白后映射回实际原文），才标verified；支持同来源多条逐字依据。verified只证明字面包含，不自动证明推理充分、规程有效或已由领域人员复核。未匹配标unverifiable，不臆造红色依据。历史引用打开时可按原run重新核验，只更改引用依据，不改回答/原文版本/建议；引用编号沿用正文实际ID，不连续重排。原文阅读将标准Markdown与保留边界的折叠表格排成真实行列，保持空单元格、数值及原文高亮偏移；标准Markdown按显式行/分隔行辨别空白单元格；行标签、明确分组和重复注释使用对应表格语义。缺表头明确提示，不完整行不跨行借值；所有外来HTML按文本转义。结构审计见table-structure-audit.md。
-- 本地章节/条款来自实际标题；外部源只透传可靠的locator/versionKnown。上下文或父段不包含实际候选text时，阅读context退回text、父段留空；本地整章父段超过12000字符时也不伪称完整。页面缺页码/章条款/版本时明确未知，不能补索引。证据：[src/server/documents.mjs:78](../src/server/documents.mjs#L78)。
+- 本地章节/条款来自实际标题；外部源只透传可靠的locator/versionKnown。上下文或父段不包含实际候选text时，阅读context退回text、父段留空；本地整章父段超过12000字符时也不伪称完整。页面缺页码/章条款/版本时明确未知，不能补索引。证据：[src/server/documents.mjs:83](../src/server/documents.mjs#L83)。
 - 历史原消息不改写；组装模型上下文时去除assistant末尾由应用生成的来源声明，避免教模型重复UI页脚。用户消息不移除该类文本。
 - 本次未联网搜索：来源分上传资料、知识库、混合或模型通识；检索故障与空结果区分。正文末尾给真实来源说明，不因知识库无命中一律拒答，也不把模型知识标成网络搜索。
 - 正文真实流式生成后，附属metadata缺失、建议无效或引用未逐字匹配时，最多在本请求内补取一次附属信息，12秒保护上限；不重新回答、不建立后台任务，页面显示正在核验。原已匹配引文保留，只合并新的逐字有效依据；补验异常保正文。主答案随后completed，建议作为附属状态保存。恰好3条非空、互不重复且不同于当前问题的建议才成功；仍不合格时只标建议失败，不反改主答案。格式校验不证明语义相关性，真实模型样本仍需人工验收。12秒是内部预算，不是测得的SLO。
@@ -256,6 +259,44 @@ stateDiagram-v2
 | counts {submitted,renderStarted,renderFinished} | 媒体命令提交次数/匹配的原生开始/完成次数；submitted可一轮多次，不能当问答轮数或播报完成 |
 | voice log {owner,conversationId,mediaSessionId,eventType?,text?,phase?,runId?,messageId?,decision?} | 复用私有日志30天/100MB；客户端队列上限100条，每批20，text最多8000字符；无原音；当前失败不重试并有缺口 |
 | ASR_SERVICE_URL / BAIDU_PARAMS_FILE / frameOrigins | 部署私有配置/适配器声明；前者ws/wss不得带凭据和query，后者非公开文件；CSP只允许声明的固定HTTPS origin；不承诺换URL即兼容第二厂商 |
+
+周管控案例与资料持续上下文（S1-WP01）
+
+```mermaid
+flowchart LR
+ XLSX[用户工作簿] --> Build[离线日期平移及字段提取]
+ Build --> Private[私有计划JSON]
+ Private --> Attach[归属校验及版本去重]
+ Attach --> Resource[当前会话资料快照]
+ Resource --> Scope[按日期覆盖全部记录筛选]
+ Scope --> Facts[完整计数与原表行定位]
+ Facts --> Normal[正常检索及当前轮生成]
+ Normal --> Read[表格摘录及程序统计溯源]
+ Resource --> Follow[后续问题或刷新恢复]
+ Follow --> Scope
+```
+
+周计划冷启动和后续提问活动（S1-WP02）
+
+```mermaid
+flowchart TD
+ Start[点击文档案例] --> Busy{当前回答进行中}
+ Busy -->|是| Wait[提示先等待或停止 不自动取消]
+ Busy -->|否| Load[沿用当前会话并载入资料]
+ Load --> Ready{归属及资料版本有效}
+ Ready -->|否| Error[显示失败且不发送裸问题]
+ Ready -->|是| Ask[提交启动问题]
+ Ask --> Date[冻结北京时间业务日]
+ Date --> Filter[解析今天明天或显式日期并筛选跨日任务]
+ Filter --> Count[计算完整记录数和地点文字去重数]
+ Count --> Answer[同轮生成有依据的风险建议]
+ Answer --> Anchors[按实际引用定位表格字段和统计]
+ Anchors --> Evidence[点击表格依据或原文]
+ Answer --> Follow[继续同一会话提问]
+ Follow --> Date
+ Error --> Retry[重新载入或添加其他资料]
+ Retry --> Load
+```
 
 麦克风选择、回退与取消（S2-S05）
 
@@ -585,6 +626,7 @@ active_run_id、retry_run_id是应用维护的逻辑引用，当前没有数据�
 | R03/R11 | S1+S4限定案例 | T21 | A03 | src/server/image-analysis.mjs, src/server/providers.mjs, src/shared/demo-cases.mjs, tests/image-cases.test.mjs |
 | R04/R09/R11/R16 | S1+S4限定案例 | T07/T21 | A06 | src/server/image-annotation.mjs, src/server/annotation-provider.mjs, src/shared/image-priority.mjs, app/image-result.mjs, tests/image-annotation.test.mjs |
 | R16 | S1 | T01/T22 | A01/A11 | tools/backend-models.mjs |
+| R02/R03/R04/R05/R06/R16 | S1周计划案例 | T04/T07/T09/T10/T22 | A02/A03/A04/A11 | src/shared/business-date.mjs, src/server/work-plan.mjs, app/app.mjs, src/server/store.mjs, src/server/documents.mjs, tests/work-plan.test.mjs, tests/work-plan-context.test.mjs, tests/work-plan-evidence.test.mjs, tests/document-focus.test.mjs |
 
 此工具只执行内存DDL/PRAGMA、契约导入和产物一致性检查，不调用供应商、不读取真实业务资料、不运行完整测试。上述路径表示追踪关联；测试替身、本机集成、真实厂商和用户验收须在status.md/verification.json分别记录版本与源码摘要。S1尚需真实模型/知识库供数、自由问法、引用语义、建议相关性及用户验收；不能把本文件、HTTP200或旧S0预览通过当完整S1通过。S2计费账单/实体设备与完整联合验收、S3完整用户验收、S4完整视觉/任意图片上传、扫描/PDF、搜索与其他后置能力仍未接。
 
