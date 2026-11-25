@@ -362,9 +362,10 @@ function messageStatus(m) {
 }
 function messageParts(m) {
   const failed=['failed','cancelled','stopped'].includes(m.status);
+  const question=m.runId?current()?.messages.find(item=>item.role==='user'&&item.runId===m.runId)?.text||'':'';
   return {
     sources:sourceList(m),
-    annotation:(m.status==='completed'?renderImageResult(m):'')+renderBIMessage(m),
+    annotation:(m.status==='completed'?renderImageResult(m):'')+renderBIMessage(m,{question}),
     footer:`<span class="app-message-status status-${e(m.status)}">${e(messageStatus(m))}</span>
 <span class="message-tools">${state.view==='voice'&&m.status==='completed'&&m.text?`<button type="button" class="text-button" data-action="voice-replay" data-message="${e(m.id)}" title="重播这条真实回答">重播</button>`:''}${failed&&m.runId?`<button class="text-button" type="button" data-action="retry" data-run="${e(m.runId)}" data-message="${e(m.id)}">${icons.retry}重试原问题</button>`:''}${m.text?`<button class="icon-button" type="button" data-action="copy" data-message="${e(m.id)}" title="复制回答" aria-label="复制回答">${icons.copy}</button>`:''}</span>`,
     suggestions:m.suggestions?.length?`<div class="suggestions">

@@ -1,8 +1,8 @@
 import {BI_CHARTS} from '../src/shared/bi-contract.mjs';
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n=value=>new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2}).format(value);
-export function renderBIChart(s,{compact=false}={}){
- const chart=s.scope.chart,rows=s.charts[chart]||[],unit=chart==='severity'?'条':'分',shown=chart==='ranking'?rows.slice(0,compact?5:10):rows,max=Math.max(1,...shown.map(r=>r.value));
+export function renderBIChart(s,{compact=false,chart=s.scope.chart}={}){
+ const rows=s.charts[chart]||[],unit=chart==='severity'?'条':'分',shown=chart==='ranking'?rows.slice(0,compact?5:10):rows,max=Math.max(1,...shown.map(r=>r.value));
  return `<figure class="bi-chart" data-bi-chart="${e(chart)}"><figcaption>${e(BI_CHARTS[chart])}<span>单位：${unit}${chart==='ranking'?' · 前'+shown.length+'位':''}</span></figcaption><div class="bi-bars">${shown.map(r=>`<div class="bi-bar-row"><span class="bi-bar-label" title="${e(r.label)}">${e(r.label)}</span><span class="bi-bar-track"><i style="width:${r.value/max*100}%"></i></span><strong>${n(r.value)}</strong></div>`).join('')||'<p>所选范围未收录记录。</p>'}</div></figure>`;
 }
 export function renderBIPanel(state={}){
@@ -17,7 +17,22 @@ export function renderBIPanel(state={}){
  <p class="bi-basis">${e(s.coverage.note)}${s.coverage.missingMonths.length?' 缺少'+s.coverage.missingMonths.map(m=>m+'月').join('、')+'数据，不补零。':''}</p>
  <div class="bi-questions"><button type="button" data-action="bi-question" data-question="分析当前看板的数据，指出主要风险和改进建议" ${state.loading?'disabled':''}>分析当前看板</button><button type="button" data-action="bi-question" data-question="当前范围哪个单位违章积分最高？" ${state.loading?'disabled':''}>哪个单位积分最高？</button><button type="button" data-action="bi-question" data-question="当前范围各类违章数量如何分布？" ${state.loading?'disabled':''}>各类违章如何分布？</button></div></section>`;
 }
-export function renderBIMessage(message){
+// Evidence is a projection of this run's immutable question + snapshot, never the live tab.
+// Ambiguous questions keep the audit details without guessing a chart or another metric.
+export function selectBIEvidenceCharts(question,snapshot){
+ const selected=new Set();
+ for(const clause of String(question||'').split(/[，,。；;！？?\n]/)){
+  if(/不要|不用|无需|不需要|别(?:给|展|显|看|附)|不看/.test(clause))continue;
+  const points=/积分/.test(clause),counts=/数量|条数|次数|违章(?:最多|最少|总数)/.test(clause);
+  if((/单位/.test(clause)&&points&&/排名|排行|排序|最高|最低|最多|最少|领先/.test(clause))||/单位排名/.test(clause)&&!counts)selected.add('ranking');
+  if((/月度趋势/.test(clause)&&(!counts||points))||points&&(/(?:哪|每|各)(?:一|个)?月(?:份)?/.test(clause)||/趋势|逐月|环比/.test(clause)||/月.*(?:相比|比|增长|下降|变化|增加|减少)/.test(clause)))selected.add('trend');
+  if(/各类违章|各等级|各级别|违章等级|违章级别|违章分级|[ⅠⅡⅢ一二三]类严重/.test(clause)&&!/安全帽|工作票|操作票|监护|关键词|行为类型/.test(clause))selected.add('severity');
+  if(/(?:当前|这个|这张|该)(?:图表|图)/.test(clause)&&Object.hasOwn(BI_CHARTS,snapshot?.scope?.chart))selected.add(snapshot.scope.chart);
+ }
+ return [...selected].filter(chart=>Array.isArray(snapshot?.charts?.[chart]));
+}
+export function renderBIMessage(message,{question=''}={}){
  const s=message.provenance?.bi;if(!s||message.provenance.kind==='bi-control')return '';
- return `<section class="bi-answer-evidence" data-bi-answer-snapshot="${e(s.snapshotId)}" aria-label="本轮看板数据依据"><p>本轮数据：${e(s.scopeLabel)}<span>快照 ${e(s.snapshotId.slice(0,12))} · 历史图表保持本轮版本</span></p>${renderBIChart(s,{compact:true})}<details><summary>核对统计口径与数值</summary><p>${e(s.coverage.note)}</p><p>台账违章 ${n(s.facts.ledgerViolations)}条；积分 ${n(s.facts.points)}分；通报 ${n(s.facts.reportSites)}个现场、${n(s.facts.reportItems)}条行为。</p></details></section>`;
+ const charts=selectBIEvidenceCharts(question,s);
+ return `<section class="bi-answer-evidence" data-bi-answer-snapshot="${e(s.snapshotId)}" aria-label="本轮看板数据依据"><p>本轮看板范围：${e(s.scopeLabel)}<span>快照 ${e(s.snapshotId.slice(0,12))} · 图表取自本轮数据版本</span></p>${charts.map(chart=>renderBIChart(s,{compact:true,chart})).join('')}<details><summary>核对统计口径与数值</summary><p>${e(s.coverage.note)}</p><p>台账违章 ${n(s.facts.ledgerViolations)}条；积分 ${n(s.facts.points)}分；通报 ${n(s.facts.reportSites)}个现场、${n(s.facts.reportItems)}条行为。</p></details></section>`;
 }

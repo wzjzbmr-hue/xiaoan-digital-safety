@@ -1,18 +1,18 @@
 {
-  "version": "ui-fidelity-20261125",
+  "version": "bi-answer-evidence-20261125",
   "recordedAt": "2026-11-25",
-  "branch": "design/ui-fidelity-20261125",
-  "baseCommit": "fc3a1d2",
-  "stage": "S0/S5实际UI精修与原有业务契约回归",
-  "contractDigest": "cb950304b5b9ec4888402383d7bfe017e82fbeb9b30ddb6cc361d793ef443729",
+  "branch": "fix/bi-answer-evidence-20261125",
+  "baseCommit": "814b18c",
+  "stage": "S3 BI answer evidence display projection",
+  "contractDigest": "53c3d96e972e44e9d01e4a994a86eb554ae449c816a8bd4171b5ffbdd6d630c9",
   "sourceSnapshot": {
     "app/answer-format.mjs": "3929d8863c542865507482afb843034207a8f9a667be54128d7e3d6823c6b5e9",
     "app/answer-speech.mjs": "2607fd5c35bbe06d183817516db6095d32be90f8854337e314e95c2e345ce5f7",
     "app/app.css": "608e5d4ace750b50da8e5c561864b7e68589a4c02f7d1293c388037d83a3635b",
-    "app/app.mjs": "0cff74a0b34f480754c4dc9bff16149f63ea2951a5c66a93089f9d5248099d51",
+    "app/app.mjs": "f3737ab0316521e3144dd2919bae672d37a0d493c8dcc7a861e3f0337ea8adb0",
     "app/avatar-adapter.mjs": "8f388be4db8649a67238f5823f5e751e1cc9622de328c9b0bc22d60a0b679a4b",
     "app/bi-controller.mjs": "7166673c81a955915496774b30378471449c7f45631a50119fca1b4608e13f7f",
-    "app/bi-view.mjs": "a0d9f5e060704eac18374788b286dfc787f7dd984b1df841b1938cf0835e1bde",
+    "app/bi-view.mjs": "fa1f90aed018f5f4efb62b363479659d08d62c6123f61344fe611814ad86f3ee",
     "app/bi.css": "01b7cc5365a4427aa2f7717638bfc7862cc98c7fd8183ebf7cb4f2cff408c865",
     "app/concept-scene.svg": "313454cfc08a4fabecb262ad595a5ca132c556b52e0905581ed0dded65ccf899",
     "app/image-overlay.mjs": "a809aa265c16f70fabfe1991276a949784f27009f7987d64ae5ab4efe7bcd130",
@@ -58,37 +58,33 @@
     "src/voice-kit/speech-policy.js": "8d3b29d6d17c176c619ec4bb1112471984059e612a19c89887b3413769c8c2d3",
     "src/voice-kit/speech-stream.js": "69a6cf24118c80e9ed4bb0f5401e1615975100188e7add6760c2ca4ca8f52d95",
     "src/voice-kit/voice-call.js": "3fc51c5d34b08bf15ff07c2eae0fa490b5f01b1b6d7d627fa8574b60afc026a1",
-    "tools/backend-models.mjs": "21291bd1e94e48d72ae832daf3e0fbd9a0f590ee8fa926f799c5482aa518ad94",
-    "tools/bi-models.mjs": "ad775c158365f9f372dd88ca6509c7942257d2602f2ce6ef1d35b39ad538619f",
+    "tools/backend-models.mjs": "3923c8e95c49031c1918f13573d2a7f935d9b04643e6eda7fb6bb37f82c8ad1f",
+    "tools/bi-models.mjs": "4c6b9d18be6774a0a5efb45957ae00e99886c12cc72b406e9c50b7c00d556fdb",
     "tools/voice-models.mjs": "12e75ff2fd09264d049d4cc45ef9249649c530e343d634d36f571796dd9f2b71",
     "tools/work-plan-models.mjs": "438c33f3d9c7f11e9b9d3c05826e54c866111ffd2a5c3284f56c86eca5be6f08"
   },
-  "nodeTests": {
-    "passed": 232,
-    "failed": 0,
-    "kind": "existing automated regression",
-    "log": "work/ui-fidelity-20261125/node-tests-final.log"
+  "tests": {
+    "nodePassed": 239,
+    "nodeFailed": 0,
+    "specializedBrowserPassed": 49,
+    "existingUIPassed": 189,
+    "uiErrors": [],
+    "modelsRendered": 19,
+    "realProviderCalls": 0,
+    "kind": "controlled UI and local automated regression"
   },
-  "browser": {
-    "passed": 189,
-    "failed": 0,
-    "screenshots": 63,
-    "viewports": 7,
-    "kind": "controlled_browser_UI_not_real_ASR_or_model",
-    "log": "work/ui-fidelity-20261125/reproducible/result.json"
+  "evidence": {
+    "node": "work/bi-evidence-20261125/node-tests.log",
+    "specializedBrowser": "work/bi-evidence-20261125/streaming-and-history/result.json",
+    "uiRegression": "work/bi-evidence-20261125/ui-regression/result.json",
+    "models": "work/bi-evidence-20261125/model-review/mermaid-render.json"
   },
-  "realSmoke": {
-    "kind": "existing backend navigation and local BI only",
-    "log": "work/ui-fidelity-20261125/real-smoke.json",
-    "paidProviderCalls": 0
-  },
-  "priorRealProviderEvidence": "evaluation/backend-verification-before-ui-fidelity-20261125.json",
+  "priorEvidence": "evaluation/backend-verification-before-bi-evidence-20261125.json",
+  "productionChanged": false,
+  "userAcceptance": "pending",
   "limits": [
-    "UI and automated checks do not certify cloud voice/media with modified layout",
-    "subjective user visual acceptance pending",
-    "previous videos not rerecorded",
-    "production unchanged"
-  ],
-  "modelImpact": "No persistent schema/event/domain state change; initial voice BI visibility guard and loading notification lifetime corrected; source snapshots regenerated",
-  "publicArtifacts": "outputs/UI精修评审-20261125"
+    "Conservative evidence display rules; no full natural-language semantic certification",
+    "No provider re-execution this increment",
+    "No change to BI arithmetic, snapshot storage or media lifecycle"
+  ]
 }

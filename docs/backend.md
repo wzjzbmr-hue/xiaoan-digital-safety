@@ -1,6 +1,6 @@
 # S1＋S2＋S3候选｜实际后端、数据与交互模型
 
-由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：cb950304b5b9ec4888402383d7bfe017e82fbeb9b30ddb6cc361d793ef443729。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
+由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：53c3d96e972e44e9d01e4a994a86eb554ae449c816a8bd4171b5ffbdd6d630c9。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
 
 当前是同一Node进程中的模块化实现，SQLite本地持久化。没有独立问答任务队列、轮询ready、确认交付或确认播报流程。S2实时识别/百度数字人已在隔离候选接入；S3真实BI、完整S4通用图片及网络搜索未接；指定PNG案例已接真实视觉端口，属限定增量；首版没有声纹控件或运行依赖。此文件不宣称完整S1或真实供应商效果通过。
 
@@ -29,7 +29,7 @@
 | src/server/bi-provider.mjs | 私有同源台账/通报文件适配；校验与规范化，可按read契约替换 |
 | src/server/bi-service.mjs | 确定性统计、范围与数据版本快照、引用校验；不依赖人物或模型 |
 | app/bi-controller.mjs | 同会话看板状态、取消/迟到隔离、实际渲染完成后的控制回执 |
-| app/bi-view.mjs | 当前图表与历史不可变数据依据；不计算业务统计或调用供应商 |
+| app/bi-view.mjs | 看板当前图独立于回答依据图；按同run问题选择相关图，无明确关系仅保留折叠口径；只用历史快照，不计算业务统计或调用供应商 |
 | src/shared/business-date.mjs | 北京时间日期边界；新轮受理冻结，原轮重试复用 |
 | src/server/work-plan.mjs | 私有预解析案例、按日期覆盖全量筛选、完整统计、行/单元格证据投影；不调用模型 |
 | app/voice-view.mjs | 批准S0布局的实际DOM与独立局部更新；保持人物iframe、常驻丰富聊天和实时输入条 |
@@ -595,7 +595,7 @@ active_run_id、retry_run_id是应用维护的逻辑引用，当前没有数据�
 | provider | read()->{version,label,units,records,months}；首版FileBIProvider，本地真实统计；无第二厂商/动态插件 |
 | input | turns.bi={scope,snapshotId,datasetVersion,action?}；只接收引用，拒绝客户端facts；新轮重算并核对版本；同键恢复/原轮重试复用原Manifest |
 | manifest | biContext为服务器冻结的完整BISnapshot，持续沿后续同会话Manifest保留；biActive表示本轮明确针对看板，biAction只属于本轮控制不继承。conversation.biContext从最近Manifest投影，不增加表/列。 |
-| output | provenance.kind=bi或bi-control；provenance.bi保存本轮完整数据/图快照；控制只在真实UI应用完成后请求回执，模型不执行控制；历史图不随新筛选改变 |
+| output | provenance.kind=bi或bi-control；provenance.bi保存本轮完整数据/图快照；控制只在真实UI应用完成后请求回执，模型不执行控制；历史依据图按同run的user消息问题从本轮快照charts投影；不默认沿scope.chart；未匹配或原问题缺失时不附图，口径可折叠；历史图不随新筛选改变 |
 | scope | {"unitId":"all或稳定单位ID；all排除施工主体防重复","month":"null全部收录月份或已有数字月份；缺月不补零","chart":"BI_CHARTS的键"} |
 | facts | {"points":"单位月度台账积分之和，分","ledgerViolations":"台账四等级数量之和，条","severe":"台账Ⅰ/Ⅱ/Ⅲ合计，条","ledgerCounts":"[Ⅰ,Ⅱ,Ⅲ,一般]，条","reportSites":"通报筛选后的现场记录数，个；不等于台账数量","reportItems":"通报各现场行为条数，条；不等于台账数量","unitCount":"参与责任主体数，个","keywords":"通报行为关键词命中条数；一条可多词，不可相加为总数"} |
 | snapshot | datasetVersion为源内容SHA256；snapshotId为范围、口径、统计、图及目录的SHA256；数据/范围/图任一变化产生新身份；历史已保存快照可离线读取 |
