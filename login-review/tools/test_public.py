@@ -7,7 +7,7 @@ base='https://182.92.212.141/videobook/xiaoan-login-review-20261207'
 checks=[]
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel='chrome',headless=True)
-    context=browser.new_context(viewport={'width':1536,'height':960})
+    context=browser.new_context(viewport={'width':1536,'height':960},reduced_motion='no-preference')
     page=context.new_page();errors=[];api=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('request',lambda r:api.append(r.url) if '/api/' in r.url else None)
@@ -21,6 +21,14 @@ with sync_playwright() as pw:
         assert page.locator('[name=username]').is_enabled() and page.evaluate('!window.THREE')
         assert page.locator('video').get_attribute('data-src')=='assets/reference-loop.mp4'
         checks.append({'name':variant+'-correct-reference-playback-and-form','passed':True})
+        start=page.locator('video').evaluate('v=>v.currentTime')
+        page.evaluate("(()=>{const v=document.querySelector('video');window.__presented=0;function count(){window.__presented++;window.__frameId=v.requestVideoFrameCallback(count)}window.__frameId=v.requestVideoFrameCallback(count)})()")
+        page.wait_for_timeout(2200)
+        progress=page.locator('video').evaluate('v=>({time:v.currentTime,paused:v.paused,frames:window.__presented})')
+        page.evaluate('document.querySelector("video").cancelVideoFrameCallback(window.__frameId)')
+        assert not progress['paused'] and progress['time']>start+1.5 and progress['frames']>=20
+        checks.append({'name':variant+'-continuous-presented-frames','passed':True,'start':start,**progress})
+
         response=context.request.get(base+'/assets/reference-loop.mp4',headers={'Range':'bytes=0-1023'})
         assert response.status==206 and 'video/mp4' in response.headers.get('content-type','')
         checks.append({'name':variant+'-https-video-range','passed':True})

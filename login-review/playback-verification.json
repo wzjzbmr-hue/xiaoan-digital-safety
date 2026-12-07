@@ -1,0 +1,250 @@
+{
+  "date": "2026-12-07",
+  "base": "http://127.0.0.1:4425",
+  "passed": 28,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "chrome-normal-initial-continuous-presented-frames",
+      "passed": true
+    },
+    {
+      "name": "chrome-normal-single-init-attempt",
+      "passed": true
+    },
+    {
+      "name": "chrome-normal-pause-and-label",
+      "passed": true
+    },
+    {
+      "name": "chrome-normal-resume-continuous-presented-frames",
+      "passed": true
+    },
+    {
+      "name": "chrome-delayed-play-completion-initial-continuous-presented-frames",
+      "passed": true
+    },
+    {
+      "name": "chrome-delayed-play-completion-single-init-attempt",
+      "passed": true
+    },
+    {
+      "name": "chrome-delayed-play-completion-pause-and-label",
+      "passed": true
+    },
+    {
+      "name": "chrome-delayed-play-completion-resume-continuous-presented-frames",
+      "passed": true
+    },
+    {
+      "name": "chrome-autoplay-blocked-has-action",
+      "passed": true
+    },
+    {
+      "name": "chrome-autoplay-manual-continuous-presented-frames",
+      "passed": true
+    },
+    {
+      "name": "chrome-visibility-initial-continuous-presented-frames",
+      "passed": true
+    },
+    {
+      "name": "chrome-hidden-stops",
+      "passed": true
+    },
+    {
+      "name": "chrome-visibility-resume-continuous-presented-frames",
+      "passed": true
+    },
+    {
+      "name": "chrome-visibility-keeps-user-pause",
+      "passed": true
+    },
+    {
+      "name": "msedge-normal-initial-continuous-presented-frames",
+      "passed": true
+    },
+    {
+      "name": "msedge-normal-single-init-attempt",
+      "passed": true
+    },
+    {
+      "name": "msedge-normal-pause-and-label",
+      "passed": true
+    },
+    {
+      "name": "msedge-normal-resume-continuous-presented-frames",
+      "passed": true
+    },
+    {
+      "name": "msedge-delayed-play-completion-initial-continuous-presented-frames",
+      "passed": true
+    },
+    {
+      "name": "msedge-delayed-play-completion-single-init-attempt",
+      "passed": true
+    },
+    {
+      "name": "msedge-delayed-play-completion-pause-and-label",
+      "passed": true
+    },
+    {
+      "name": "msedge-delayed-play-completion-resume-continuous-presented-frames",
+      "passed": true
+    },
+    {
+      "name": "msedge-autoplay-blocked-has-action",
+      "passed": true
+    },
+    {
+      "name": "msedge-autoplay-manual-continuous-presented-frames",
+      "passed": true
+    },
+    {
+      "name": "msedge-visibility-initial-continuous-presented-frames",
+      "passed": true
+    },
+    {
+      "name": "msedge-hidden-stops",
+      "passed": true
+    },
+    {
+      "name": "msedge-visibility-resume-continuous-presented-frames",
+      "passed": true
+    },
+    {
+      "name": "msedge-visibility-keeps-user-pause",
+      "passed": true
+    }
+  ],
+  "measurements": [
+    {
+      "case": "chrome-normal-initial",
+      "start": 0.144,
+      "time": 2.3988,
+      "paused": false,
+      "frames": 54,
+      "state": "playing",
+      "browser": "chrome",
+      "mode": "normal"
+    },
+    {
+      "case": "chrome-normal-resume",
+      "start": 4.9864,
+      "time": 7.2161,
+      "paused": false,
+      "frames": 53,
+      "state": "playing"
+    },
+    {
+      "case": "chrome-delayed-play-completion-initial",
+      "start": 0.118,
+      "time": 2.3469,
+      "paused": false,
+      "frames": 54,
+      "state": "playing",
+      "browser": "chrome",
+      "mode": "delayed-play-completion"
+    },
+    {
+      "case": "chrome-delayed-play-completion-resume",
+      "start": 2.4003,
+      "time": 4.623,
+      "paused": false,
+      "frames": 54,
+      "state": "playing"
+    },
+    {
+      "case": "chrome-autoplay-manual",
+      "start": 0.0337,
+      "time": 2.2495,
+      "paused": false,
+      "frames": 54,
+      "state": "playing"
+    },
+    {
+      "case": "chrome-visibility-initial",
+      "start": 0.0652,
+      "time": 2.2886,
+      "paused": false,
+      "frames": 54,
+      "state": "playing"
+    },
+    {
+      "case": "chrome-visibility-resume",
+      "start": 2.3115,
+      "time": 4.5319,
+      "paused": false,
+      "frames": 52,
+      "state": "playing"
+    },
+    {
+      "case": "msedge-normal-initial",
+      "start": 0.3296,
+      "time": 2.5631,
+      "paused": false,
+      "frames": 55,
+      "state": "playing",
+      "browser": "msedge",
+      "mode": "normal"
+    },
+    {
+      "case": "msedge-normal-resume",
+      "start": 2.6502,
+      "time": 4.8773,
+      "paused": false,
+      "frames": 54,
+      "state": "playing"
+    },
+    {
+      "case": "msedge-delayed-play-completion-initial",
+      "start": 0.112,
+      "time": 2.3342,
+      "paused": false,
+      "frames": 55,
+      "state": "playing",
+      "browser": "msedge",
+      "mode": "delayed-play-completion"
+    },
+    {
+      "case": "msedge-delayed-play-completion-resume",
+      "start": 2.4237,
+      "time": 4.6448,
+      "paused": false,
+      "frames": 53,
+      "state": "playing"
+    },
+    {
+      "case": "msedge-autoplay-manual",
+      "start": 0.0279,
+      "time": 2.2481,
+      "paused": false,
+      "frames": 53,
+      "state": "playing"
+    },
+    {
+      "case": "msedge-visibility-initial",
+      "start": 0.1081,
+      "time": 2.3345,
+      "paused": false,
+      "frames": 54,
+      "state": "playing"
+    },
+    {
+      "case": "msedge-visibility-resume",
+      "start": 2.3667,
+      "time": 4.5877,
+      "paused": false,
+      "frames": 53,
+      "state": "playing"
+    }
+  ],
+  "controlledCases": [
+    "450ms delayed play Promise completion",
+    "NotAllowedError before button click",
+    "document.hidden visibility event injection"
+  ],
+  "physicalUserBrowserVerified": false,
+  "source": "actual H.264 decoding and requestVideoFrameCallback frame presentation",
+  "originalMediaUnchanged": true
+}

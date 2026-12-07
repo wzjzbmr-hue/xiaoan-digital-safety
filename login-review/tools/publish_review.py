@@ -8,7 +8,7 @@ revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root.parent,text
 host,user,password=[x.strip() for x in (Path.home()/'Desktop/SSH_Connections.txt').read_text(encoding='utf-8-sig').splitlines() if x.strip()][:3]
 assert host=='182.92.212.141'
 destination='/opt/videobook/current/output/xiaoan-login-review-20261207'
-files=[root/n for n in ['index.html','a.html','b.html','c.html','login.css','login.js','verification.json','motion-export.json','reference-provenance.json']]
+files=[root/n for n in ['index.html','a.html','b.html','c.html','login.css','login.js','verification.json','motion-export.json','reference-provenance.json','playback-verification.json']]
 files+=list((root/'assets').glob('*.mp4'))+list((root/'assets').glob('*.webp'))+list((root/'screenshots').glob('*.png'))
 for source in files:
     key=source.relative_to(root).as_posix()

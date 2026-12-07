@@ -1,7 +1,7 @@
 {
   "date": "2026-12-07",
   "base": "http://127.0.0.1:4425",
-  "passed": 73,
+  "passed": 78,
   "failed": 0,
   "checks": [
     {
@@ -10,6 +10,10 @@
     },
     {
       "name": "a-correct-reference-media",
+      "passed": true
+    },
+    {
+      "name": "a-continuous-playback",
       "passed": true
     },
     {
@@ -85,6 +89,10 @@
       "passed": true
     },
     {
+      "name": "b-continuous-playback",
+      "passed": true
+    },
+    {
       "name": "b-video-format",
       "passed": true
     },
@@ -154,6 +162,10 @@
     },
     {
       "name": "c-correct-reference-media",
+      "passed": true
+    },
+    {
+      "name": "c-continuous-playback",
       "passed": true
     },
     {
@@ -245,7 +257,15 @@
       "passed": true
     },
     {
-      "name": "reduced-motion-accurate-control",
+      "name": "reduced-motion-play-choice",
+      "passed": true
+    },
+    {
+      "name": "reduced-motion-explicit-play-is-visible",
+      "passed": true
+    },
+    {
+      "name": "reduced-motion-explicit-pause",
       "passed": true
     },
     {
@@ -300,15 +320,15 @@
   "measurements": [
     {
       "variant": "a",
-      "localReadyAndPlayingMs": 1047
+      "localReadyAndPlayingMs": 2797
     },
     {
       "variant": "b",
-      "localReadyAndPlayingMs": 266
+      "localReadyAndPlayingMs": 2281
     },
     {
       "variant": "c",
-      "localReadyAndPlayingMs": 187
+      "localReadyAndPlayingMs": 2078
     }
   ],
   "measurementLimits": "Warm local static server, desktop headless Chrome; not Internet, device or SLO evidence.",
@@ -328,12 +348,12 @@
   "autoplayFallback": true,
   "publicAppModified": false,
   "sourceSha256": {
-    "a.html": "fac9f2fb1373feaf1d7f85933e3b78c1500f0f0bf43fa59e5f93bec97881f299",
-    "b.html": "3841fc4a61d5e7d8f32025f97169e98166123c2a93b79079e55f7dd4ed883ef0",
-    "c.html": "272a6b193aa86952ef6c425bf4e561bea3d00269fc678ed8ae1745521670d32f",
+    "a.html": "06b5bc21e538d2a51005c1558b36d0bdbb9244de3b680141882632e4026329f2",
+    "b.html": "b8ddfd13dd354bc7f80b5da3c62303d457fc43a215f1e1ff2d4e0d0351a54f79",
+    "c.html": "06bd0d553932d440d8906c39470e262073d5fe2d082c367c6edc0986aca9a719",
     "index.html": "2020a960097ccca81884acb826000a1902cef123457c3ee80b88811efaa9b3b7",
-    "login.css": "d6135bd6f9459c6e7b836ebd89ad6fcc6f00da2f458ead81b0660885886b3bef",
-    "login.js": "6509468c3062d0bdb422e8177b30f85c20baf1f6bd9f3d09c22bccdfcab1c7a1",
+    "login.css": "93bf23e4ff897d2cddf01f236964d3409cf86cc6d00402b5a0c9097dcc489563",
+    "login.js": "d88363a6bce27898bf093351ceb05ce092cd3bf48a43a6431b8ff657b28704cf",
     "reference-provenance.json": "f8315a0767d3b938d069e8ef46f87089494c438e4507a40fb4a56fdd0cd3b871",
     "source-manifest.json": "407bdca46e4d1e5816c0e77698a5d2129dcbf8c401d3c7104f33d6b373792b23",
     "assets/reference-loop.mp4": "1b6d69230fcca480608fcfec1e52ff063314f98dae7b3ca0740590af59e68560",

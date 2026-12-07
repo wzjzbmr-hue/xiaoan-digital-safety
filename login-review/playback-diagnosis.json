@@ -1,0 +1,478 @@
+[
+  {
+    "mode": "normal",
+    "samples": [
+      {
+        "t": 0,
+        "paused": false,
+        "ready": 0,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      },
+      {
+        "t": 0,
+        "paused": false,
+        "ready": 1,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      },
+      {
+        "t": 0.0021,
+        "paused": true,
+        "ready": 4,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      },
+      {
+        "t": 0.0021,
+        "paused": true,
+        "ready": 4,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      },
+      {
+        "t": 0.0021,
+        "paused": true,
+        "ready": 4,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      },
+      {
+        "t": 0.0021,
+        "paused": true,
+        "ready": 4,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      },
+      {
+        "t": 0.0021,
+        "paused": true,
+        "ready": 4,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      },
+      {
+        "t": 0.0021,
+        "paused": true,
+        "ready": 4,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      },
+      {
+        "t": 0.0021,
+        "paused": true,
+        "ready": 4,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      },
+      {
+        "t": 0.0021,
+        "paused": true,
+        "ready": 4,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      },
+      {
+        "t": 0.0021,
+        "paused": true,
+        "ready": 4,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      },
+      {
+        "t": 0.0021,
+        "paused": true,
+        "ready": 4,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      }
+    ],
+    "events": [
+      {
+        "event": "play",
+        "at": 1049,
+        "t": 0,
+        "paused": false
+      },
+      {
+        "event": "waiting",
+        "at": 1049.1000000238419,
+        "t": 0,
+        "paused": false
+      },
+      {
+        "event": "canplay",
+        "at": 1513.5,
+        "t": 0.0015,
+        "paused": false
+      },
+      {
+        "event": "playing",
+        "at": 1513.6000000238419,
+        "t": 0.0016,
+        "paused": false
+      },
+      {
+        "event": "pause",
+        "at": 1516.2000000476837,
+        "t": 0.0021,
+        "paused": true
+      }
+    ]
+  },
+  {
+    "mode": "reduced",
+    "samples": [
+      {
+        "t": 0,
+        "paused": true,
+        "ready": 0,
+        "visible": true,
+        "reduced": true,
+        "src": false,
+        "button": "静态展示",
+        "buttonDisabled": true,
+        "error": null
+      },
+      {
+        "t": 0,
+        "paused": true,
+        "ready": 0,
+        "visible": true,
+        "reduced": true,
+        "src": false,
+        "button": "静态展示",
+        "buttonDisabled": true,
+        "error": null
+      },
+      {
+        "t": 0,
+        "paused": true,
+        "ready": 0,
+        "visible": true,
+        "reduced": true,
+        "src": false,
+        "button": "静态展示",
+        "buttonDisabled": true,
+        "error": null
+      },
+      {
+        "t": 0,
+        "paused": true,
+        "ready": 0,
+        "visible": true,
+        "reduced": true,
+        "src": false,
+        "button": "静态展示",
+        "buttonDisabled": true,
+        "error": null
+      },
+      {
+        "t": 0,
+        "paused": true,
+        "ready": 0,
+        "visible": true,
+        "reduced": true,
+        "src": false,
+        "button": "静态展示",
+        "buttonDisabled": true,
+        "error": null
+      },
+      {
+        "t": 0,
+        "paused": true,
+        "ready": 0,
+        "visible": true,
+        "reduced": true,
+        "src": false,
+        "button": "静态展示",
+        "buttonDisabled": true,
+        "error": null
+      },
+      {
+        "t": 0,
+        "paused": true,
+        "ready": 0,
+        "visible": true,
+        "reduced": true,
+        "src": false,
+        "button": "静态展示",
+        "buttonDisabled": true,
+        "error": null
+      },
+      {
+        "t": 0,
+        "paused": true,
+        "ready": 0,
+        "visible": true,
+        "reduced": true,
+        "src": false,
+        "button": "静态展示",
+        "buttonDisabled": true,
+        "error": null
+      },
+      {
+        "t": 0,
+        "paused": true,
+        "ready": 0,
+        "visible": true,
+        "reduced": true,
+        "src": false,
+        "button": "静态展示",
+        "buttonDisabled": true,
+        "error": null
+      },
+      {
+        "t": 0,
+        "paused": true,
+        "ready": 0,
+        "visible": true,
+        "reduced": true,
+        "src": false,
+        "button": "静态展示",
+        "buttonDisabled": true,
+        "error": null
+      },
+      {
+        "t": 0,
+        "paused": true,
+        "ready": 0,
+        "visible": true,
+        "reduced": true,
+        "src": false,
+        "button": "静态展示",
+        "buttonDisabled": true,
+        "error": null
+      },
+      {
+        "t": 0,
+        "paused": true,
+        "ready": 0,
+        "visible": true,
+        "reduced": true,
+        "src": false,
+        "button": "静态展示",
+        "buttonDisabled": true,
+        "error": null
+      }
+    ],
+    "events": []
+  },
+  {
+    "mode": "delayed-play-resolution",
+    "samples": [
+      {
+        "t": 0,
+        "paused": false,
+        "ready": 0,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      },
+      {
+        "t": 0,
+        "paused": false,
+        "ready": 1,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      },
+      {
+        "t": 0,
+        "paused": false,
+        "ready": 1,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      },
+      {
+        "t": 0,
+        "paused": false,
+        "ready": 1,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      },
+      {
+        "t": 0.3637,
+        "paused": true,
+        "ready": 4,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      },
+      {
+        "t": 0.3637,
+        "paused": true,
+        "ready": 4,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      },
+      {
+        "t": 0.3637,
+        "paused": true,
+        "ready": 4,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      },
+      {
+        "t": 0.3637,
+        "paused": true,
+        "ready": 4,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      },
+      {
+        "t": 0.3637,
+        "paused": true,
+        "ready": 4,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      },
+      {
+        "t": 0.3637,
+        "paused": true,
+        "ready": 4,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      },
+      {
+        "t": 0.3637,
+        "paused": true,
+        "ready": 4,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      },
+      {
+        "t": 0.3637,
+        "paused": true,
+        "ready": 4,
+        "visible": true,
+        "reduced": false,
+        "src": true,
+        "button": "暂停动画",
+        "buttonDisabled": false,
+        "error": null
+      }
+    ],
+    "events": [
+      {
+        "event": "play",
+        "at": 10841.799999952316,
+        "t": 0,
+        "paused": false
+      },
+      {
+        "event": "waiting",
+        "at": 10842,
+        "t": 0,
+        "paused": false
+      },
+      {
+        "event": "canplay",
+        "at": 12184.600000023842,
+        "t": 0.0005,
+        "paused": false
+      },
+      {
+        "event": "playing",
+        "at": 12185.399999976158,
+        "t": 0.0014,
+        "paused": false
+      },
+      {
+        "event": "pause",
+        "at": 12548.5,
+        "t": 0.3637,
+        "paused": true
+      }
+    ]
+  }
+]
