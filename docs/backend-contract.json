@@ -12,7 +12,7 @@
   },
   "sourceSnapshot": {
     "algorithm": "sha256",
-    "digest": "912ef08aca05c8101cf613bd69408a011a831e321c55f1d9940916eeb69b7a5a",
+    "digest": "761aa2172c294b388e5e71bd3866160575d3c1f5febd95cd74e213c7a58d9ac6",
     "files": [
       {
         "path": "app/answer-format.mjs",
@@ -51,8 +51,8 @@
       },
       {
         "path": "app/bi.css",
-        "bytes": 6001,
-        "sha256": "01b7cc5365a4427aa2f7717638bfc7862cc98c7fd8183ebf7cb4f2cff408c865"
+        "bytes": 6126,
+        "sha256": "a87717dd399e9d1f5563cad7b1fa92c79e72ee211969eb779277fee707c30231"
       },
       {
         "path": "app/concept-scene.svg",
@@ -286,8 +286,8 @@
       },
       {
         "path": "tools/voice-models.mjs",
-        "bytes": 11477,
-        "sha256": "b5a1cef32e720773109c4a65b7e851c6e9d5c9ca7c94ca6577b6f14ad3a0f617"
+        "bytes": 11559,
+        "sha256": "1928dbab188bfe47ecc41963d5ccf32afb8e5087eb13e2169be5d997fcdb3792"
       },
       {
         "path": "tools/work-plan-models.mjs",
@@ -1381,7 +1381,7 @@
   "voiceDictionary": [
     {
       "field": "iframe data-media-fit / --avatar-frame-ratio",
-      "meaning": "浏览器呈现状态；依据当前人物URL有效的resolutionWidth/Height计算源画幅，CSS按媒体容器宽高取较小缩放，不裁掉透明抠像画布；缺少有效分辨率时沿用原展示；不入SQL，不触发人物重连"
+      "meaning": "浏览器呈现状态；依据当前人物URL有效的resolutionWidth/Height计算源画幅，主舞台按容器宽高取较小缩放完整包含画布；BI小窗保持源比例并按容器高度放大、定位脸部，退出BI恢复完整构图；缺少有效分辨率时沿用原展示；不入SQL，不触发人物重连"
     },
     {
       "field": "devices {selectedId,items:[{id,label}],loading,switching,error} / currentId",
