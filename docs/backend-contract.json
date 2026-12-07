@@ -12,7 +12,7 @@
   },
   "sourceSnapshot": {
     "algorithm": "sha256",
-    "digest": "65d9aef01b1266f94af88b0f98cf04e1118452a7b28e713be4ea3778baca7881",
+    "digest": "912ef08aca05c8101cf613bd69408a011a831e321c55f1d9940916eeb69b7a5a",
     "files": [
       {
         "path": "app/answer-format.mjs",
@@ -116,8 +116,8 @@
       },
       {
         "path": "app/voice.css",
-        "bytes": 29918,
-        "sha256": "b8484025aeefe90ed3f71b8a6da7e5958f305340fe4b148a71c944c6f47840e3"
+        "bytes": 30596,
+        "sha256": "59e40af246a4756ac43275184442f04b2dd78b26b57e76292f4868c2b8a21e4a"
       },
       {
         "path": "assets/cases/site-worker.png",
@@ -241,8 +241,8 @@
       },
       {
         "path": "src/voice-kit/adapters/baidu-avatar.js",
-        "bytes": 12509,
-        "sha256": "dc91a68a9a85fa161876b324b602da8d95a4d447f9adae8d5d2820c4fbdf761d"
+        "bytes": 12988,
+        "sha256": "fef41463bd766dc25581d4f8a32f2e3d8d2e58ab3b72b7a5ee88c6782e713d6c"
       },
       {
         "path": "src/voice-kit/adapters/websocket-asr.js",
@@ -286,8 +286,8 @@
       },
       {
         "path": "tools/voice-models.mjs",
-        "bytes": 10981,
-        "sha256": "12e75ff2fd09264d049d4cc45ef9249649c530e343d634d36f571796dd9f2b71"
+        "bytes": 11477,
+        "sha256": "b5a1cef32e720773109c4a65b7e851c6e9d5c9ca7c94ca6577b6f14ad3a0f617"
       },
       {
         "path": "tools/work-plan-models.mjs",
@@ -431,7 +431,7 @@
     },
     {
       "file": "src/voice-kit/adapters/baidu-avatar.js",
-      "responsibility": "唯一音视频输出、原生requestId关联、打断与销毁"
+      "responsibility": "唯一音视频输出、原生requestId关联、按源画幅等比适配、打断与销毁"
     },
     {
       "file": "src/server/voice-gateway.mjs",
@@ -1379,6 +1379,10 @@
     ]
   },
   "voiceDictionary": [
+    {
+      "field": "iframe data-media-fit / --avatar-frame-ratio",
+      "meaning": "浏览器呈现状态；依据当前人物URL有效的resolutionWidth/Height计算源画幅，CSS按媒体容器宽高取较小缩放，不裁掉透明抠像画布；缺少有效分辨率时沿用原展示；不入SQL，不触发人物重连"
+    },
     {
       "field": "devices {selectedId,items:[{id,label}],loading,switching,error} / currentId",
       "meaning": "浏览器临时目录；selectedId在切换中为待选目标，currentId为已成功提交的偏好；静音不代表有活动轨道；丢失设备显示不可用，不静默换用其他麦克风"

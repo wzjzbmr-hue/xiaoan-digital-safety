@@ -8,7 +8,7 @@ export const voiceModules=[
  ['src/voice-kit/session.js','输入/本轮生成/媒体的协调；原生完成与回答完成分别确认'],
  ['src/voice-kit/voice-call.js','输入保护、短停顿合并、关键词插话、静音/挂断与资源生命周期'],
  ['src/voice-kit/adapters/websocket-asr.js','PCM16k单声道与partial/result协议、音频设备和WS清理'],
- ['src/voice-kit/adapters/baidu-avatar.js','唯一音视频输出、原生requestId关联、打断与销毁'],
+ ['src/voice-kit/adapters/baidu-avatar.js','唯一音视频输出、原生requestId关联、按源画幅等比适配、打断与销毁'],
  ['src/server/voice-gateway.mjs','内存语音许可、owner/Origin校验、无声纹WS中继和受限旁路日志'],
  ['src/server/avatar-provider.mjs','服务端读取私有参数、构造百度受限URL；frameOrigins声明'],
 ].map(([file,responsibility])=>({file,responsibility}));
@@ -20,6 +20,7 @@ export const voiceRoutes=[
  ['WS','/api/voice/asr?sessionId=...','PCM16LE/16kHz/mono','ready/partial/result/error(JSON)','现有owner cookie+活动许可+匹配本机Host/Origin；拒绝额外query；每许可1连接/全局2连接'],
 ].map(([method,path,request,response,permission])=>({method,path,request,response,permission}));
 export const voiceDictionary=[
+ {field:'iframe data-media-fit / --avatar-frame-ratio',meaning:'浏览器呈现状态；依据当前人物URL有效的resolutionWidth/Height计算源画幅，CSS按媒体容器宽高取较小缩放，不裁掉透明抠像画布；缺少有效分辨率时沿用原展示；不入SQL，不触发人物重连'},
  {field:'devices {selectedId,items:[{id,label}],loading,switching,error} / currentId',meaning:'浏览器临时目录；selectedId在切换中为待选目标，currentId为已成功提交的偏好；静音不代表有活动轨道；丢失设备显示不可用，不静默换用其他麦克风'},
  {field:'localStorage xiaoan.microphone.device',meaning:'只保存本浏览器成功选择的设备ID，跨会话/显式重入沿用；不入SQLite或发给RAG/人物；浏览器清理、权限变化可能使ID失效'},
  {field:'ASR setDevice(deviceId) / acquireMicrophone',meaning:'只暂停输入与清未提交草稿，保留当前回答和人物；新流采集最长25秒，旧流保留到新ASR就绪；新socket隔离旧半句，失败回退旧流；挂断/静音取消并关闭迟到流'},

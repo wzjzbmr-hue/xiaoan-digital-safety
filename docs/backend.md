@@ -1,6 +1,6 @@
 # S1＋S2＋S3候选｜实际后端、数据与交互模型
 
-由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：65d9aef01b1266f94af88b0f98cf04e1118452a7b28e713be4ea3778baca7881。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
+由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：912ef08aca05c8101cf613bd69408a011a831e321c55f1d9940916eeb69b7a5a。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
 
 当前是同一Node进程中的模块化实现，SQLite本地持久化。没有独立问答任务队列、轮询ready、确认交付或确认播报流程。S2实时识别/百度数字人已在隔离候选接入；S3真实BI、完整S4通用图片及网络搜索未接；指定PNG案例已接真实视觉端口，属限定增量；首版没有声纹控件或运行依赖。此文件不宣称完整S1或真实供应商效果通过。
 
@@ -41,7 +41,7 @@
 | src/voice-kit/session.js | 输入/本轮生成/媒体的协调；原生完成与回答完成分别确认 |
 | src/voice-kit/voice-call.js | 输入保护、短停顿合并、关键词插话、静音/挂断与资源生命周期 |
 | src/voice-kit/adapters/websocket-asr.js | PCM16k单声道与partial/result协议、音频设备和WS清理 |
-| src/voice-kit/adapters/baidu-avatar.js | 唯一音视频输出、原生requestId关联、打断与销毁 |
+| src/voice-kit/adapters/baidu-avatar.js | 唯一音视频输出、原生requestId关联、按源画幅等比适配、打断与销毁 |
 | src/server/voice-gateway.mjs | 内存语音许可、owner/Origin校验、无声纹WS中继和受限旁路日志 |
 | src/server/avatar-provider.mjs | 服务端读取私有参数、构造百度受限URL；frameOrigins声明 |
 
@@ -246,6 +246,7 @@ stateDiagram-v2
 
 | 字段/实体 | 含义及生命周期 |
 | --- | --- |
+| iframe data-media-fit / --avatar-frame-ratio | 浏览器呈现状态；依据当前人物URL有效的resolutionWidth/Height计算源画幅，CSS按媒体容器宽高取较小缩放，不裁掉透明抠像画布；缺少有效分辨率时沿用原展示；不入SQL，不触发人物重连 |
 | devices {selectedId,items:[{id,label}],loading,switching,error} / currentId | 浏览器临时目录；selectedId在切换中为待选目标，currentId为已成功提交的偏好；静音不代表有活动轨道；丢失设备显示不可用，不静默换用其他麦克风 |
 | localStorage xiaoan.microphone.device | 只保存本浏览器成功选择的设备ID，跨会话/显式重入沿用；不入SQLite或发给RAG/人物；浏览器清理、权限变化可能使ID失效 |
 | ASR setDevice(deviceId) / acquireMicrophone | 只暂停输入与清未提交草稿，保留当前回答和人物；新流采集最长25秒，旧流保留到新ASR就绪；新socket隔离旧半句，失败回退旧流；挂断/静音取消并关闭迟到流 |

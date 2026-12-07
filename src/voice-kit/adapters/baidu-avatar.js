@@ -28,6 +28,11 @@ export class BaiduSession extends EventTarget{
     // noAudio means no vendor-side microphone input; it does not mean muted output.
     this.audioMuted=false;this.audioBlocked=false;this.reportedMuted=null;this.audioRetryUsed=false;this.mediaAudioApplied=false;
     const frame=this.win.document.createElement('iframe');this.frame=frame;frame.title='百度真人实时画面';frame.allow='autoplay';frame.referrerPolicy='no-referrer';
+    const width=Number(url.searchParams.get('resolutionWidth')),height=Number(url.searchParams.get('resolutionHeight'));
+    if(Number.isFinite(width)&&Number.isFinite(height)&&width>0&&height>0){
+      frame.dataset.mediaFit='contain';
+      frame.style.setProperty('--avatar-frame-ratio',String(width/height));
+    }
     this.stateTo('connecting','正在连接百度云渲染…');this.startedAt=performance.now();this.lastActivity=Date.now();
     return new Promise((resolve,reject)=>{
       this.rejectConnect=reject;let rtc=false,ws=false;
