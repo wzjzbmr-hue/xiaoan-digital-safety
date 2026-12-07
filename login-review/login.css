@@ -20,3 +20,25 @@ body[data-immersive=true] .review-bar{display:none}body[data-immersive=true] .pa
 
 /* Blend white-backed films into the shared blue atmosphere without a rectangular edge. */
 .login-layout{z-index:auto}body[data-variant=a] .motion-poster,body[data-variant=a] .motion-video{object-fit:cover}body[data-variant=c] .motion-poster,body[data-variant=c] .motion-video{object-fit:cover}
+
+/* Corrected reference: reuse the actual labelled network film, without recolouring. */
+.hero-art{mix-blend-mode:normal;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(0deg,transparent,#000 4%,#000 96%,transparent);mask-composite:intersect}
+.hero-art::after{display:none}
+.motion-poster,.motion-video{object-fit:contain!important}
+.page{background:radial-gradient(ellipse at 80% 55%,#e8eef9a0,transparent 60%),linear-gradient(120deg,#fbfdff,#f2f6fd)}
+body[data-variant=a] .login-layout{grid-template-columns:minmax(365px,.83fr) minmax(0,1.6fr);gap:50px}
+body[data-variant=a] .hero{order:2}body[data-variant=a] .login-panel{order:1;justify-self:start}
+body[data-variant=a] .hero h1{font-size:32px;letter-spacing:-.5px}body[data-variant=a] .hero h1 span{display:inline}
+body[data-variant=a] .hero-description{font-size:12px;margin-top:12px}
+body[data-variant=a] .hero-art{height:475px;margin-top:16px}
+body[data-variant=a] .capabilities{margin-top:4px}
+body[data-variant=b] .login-layout{grid-template-columns:minmax(0,1.7fr) minmax(365px,1fr);gap:50px}
+body[data-variant=b] .hero-art{height:470px;margin:-15px auto 0;max-width:none}
+body[data-variant=b] .hero h1{font-size:31px}body[data-variant=b] .hero-description{max-width:none;font-size:11px}
+body[data-variant=b] .capabilities{margin-top:18px}
+body[data-variant=c] .hero-art{left:32%;right:auto;top:0;width:68%;height:100%;opacity:1}
+body[data-variant=c] .login-panel{margin-left:8%;margin-right:auto;max-width:414px}
+body[data-variant=c] .hero-copy{bottom:0;left:8%}body[data-variant=c] .capabilities{bottom:7px}
+@media(max-height:800px) and (min-width:901px){body[data-variant=a] .hero-art,body[data-variant=b] .hero-art{height:350px}body[data-variant=a] .hero h1,body[data-variant=b] .hero h1{font-size:26px}}
+@media(max-width:1150px){body[data-variant=a] .login-layout,body[data-variant=b] .login-layout{grid-template-columns:minmax(0,1fr) minmax(330px,.85fr);gap:28px}body[data-variant=a] .login-panel{order:2}body[data-variant=a] .hero{order:1}body[data-variant=a] .hero h1{font-size:27px}}
+@media(max-width:800px){body[data-variant=a] .login-layout,body[data-variant=b] .login-layout{display:flex;gap:18px}body[data-variant=a] .hero,body[data-variant=a] .login-panel{order:initial}body[data-variant=a] .hero h1,body[data-variant=b] .hero h1{font-size:25px}body[data-variant=a] .hero-art,body[data-variant=b] .hero-art{height:248px;margin:4px auto 0}body[data-variant=c] .hero-art{left:0;width:100%;height:100%;opacity:.36}body[data-variant=c] .login-panel{margin:25px auto 30px}}

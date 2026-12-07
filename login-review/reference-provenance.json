@@ -1,0 +1,35 @@
+{
+  "referenceHtml": "outputs/知识图谱-离线HTML幻灯片-20261126/电力安全数智管控-动态谢幕-离线.html",
+  "referenceHtmlSha256": "3cae8e6655eccda8ea5bae88cfd77d57277a420412a685b0bc9e31c2e7d03dd0",
+  "embeddedMp4Sha256": "a20ccd601ac05b391125f65baf6a684128c2e828bd11f0c08363181ad631ec16",
+  "embeddedMp4Bytes": 13155145,
+  "derivation": "Extract actual embedded MP4, crop [700,100,1220,860], resize and compress. No reconstruction of nodes, labels, links, materials, colours or rotation.",
+  "crop": {
+    "x": 700,
+    "y": 100,
+    "width": 1220,
+    "height": 860
+  },
+  "observedLabelBounds": {
+    "minX": 755,
+    "maxX": 1845,
+    "minY": 160,
+    "maxY": 885.46
+  },
+  "sourcePeriodSeconds": 36,
+  "sharedByVariants": [
+    "a",
+    "b",
+    "c"
+  ],
+  "outputBytes": 6041007,
+  "outputSha256": "1b6d69230fcca480608fcfec1e52ff063314f98dae7b3ca0740590af59e68560",
+  "supersedes": "580d600 rematerialized topology preview was the wrong visual reference",
+  "allCachedLabelBounds": {
+    "frames": 1080,
+    "minX": 755,
+    "maxX": 1845,
+    "minY": 160,
+    "maxY": 885.613
+  }
+}

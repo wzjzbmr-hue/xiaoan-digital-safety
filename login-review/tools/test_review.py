@@ -5,6 +5,9 @@ import json,time,hashlib,subprocess,os
 root=Path(__file__).resolve().parents[1]
 base=os.environ.get('LOGIN_REVIEW_BASE','http://127.0.0.1:4425')
 checks=[];errors=[];posts=[];vendor_requests=[];timings=[]
+provenance=json.loads((root/'reference-provenance.json').read_text(encoding='utf-8'))
+assert provenance['referenceHtmlSha256']=='3cae8e6655eccda8ea5bae88cfd77d57277a420412a685b0bc9e31c2e7d03dd0'
+assert hashlib.sha256((root/'assets/reference-loop.mp4').read_bytes()).hexdigest()==provenance['outputSha256']
 def check(name,passed):
     checks.append({'name':name,'passed':bool(passed)})
     assert passed,name
@@ -20,6 +23,7 @@ with sync_playwright() as pw:
     for variant in ['a','b','c']:
         started=time.monotonic();page.goto(base+'/'+variant+'.html');page.wait_for_function('window.LOGIN_REVIEW_READY')
         check(variant+'-form-ready-without-WebGL',page.locator('[name=username]').is_enabled() and page.evaluate('!window.THREE&&!document.querySelector("canvas")'))
+        check(variant+'-correct-reference-media',page.locator('video').get_attribute('data-src')=='assets/reference-loop.mp4' and page.locator('.motion-poster').get_attribute('src')=='assets/reference-poster.webp')
         page.wait_for_function('()=>document.querySelector("video").readyState>=2 && document.querySelector("video").currentTime>0',timeout=20000)
         timings.append({'variant':variant,'localReadyAndPlayingMs':round((time.monotonic()-started)*1000)})
         check(variant+'-video-format',page.locator('video').evaluate('v=>v.muted&&v.loop&&v.playsInline&&Math.abs(v.duration-36)<.1'))
@@ -80,11 +84,11 @@ with sync_playwright() as pw:
 
 ffmpeg=root.parents[1]/'work/media-deps/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v9.0.2.exe'
 for variant in ['a','b','c']:
-    path=root/'assets'/f'{variant}-loop.mp4';data=path.read_bytes()
+    path=root/'assets'/'reference-loop.mp4';data=path.read_bytes()
     check(variant+'-mp4-faststart',0<data.find(b'moov')<data.find(b'mdat'))
     proc=subprocess.run([str(ffmpeg),'-hide_banner','-loglevel','error','-i',str(path),'-f','null','-'],capture_output=True)
     check(variant+'-full-video-decode',proc.returncode==0 and not proc.stderr)
-sources=[*root.glob('*.html'),root/'login.css',root/'login.js',root/'art-source.js',root/'assets/topology.js',*root.glob('assets/*.mp4'),*root.glob('assets/*.webp')]
-receipt={'date':'2026-12-07','base':base,'passed':len(checks),'failed':0,'checks':checks,'measurements':timings,'measurementLimits':'Warm local static server, desktop headless Chrome; not Internet, device or SLO evidence.','browserCoverage':['Chrome desktop','Edge desktop','Chrome responsive emulation at 390 and 320'],'runtimeWebGL':False,'realAuthentication':False,'supplierCalls':False,'autoplayFallback':True,'publicAppModified':False,'sourceSha256':{str(p.relative_to(root)).replace('\\','/'):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},'notVerified':['Physical mobile / WeCom browser','Real authentication integration','User visual acceptance']}
+sources=[*root.glob('*.html'),root/'login.css',root/'login.js',root/'reference-provenance.json',root/'source-manifest.json',*root.glob('assets/*.mp4'),*root.glob('assets/*.webp')]
+receipt={'date':'2026-12-07','base':base,'passed':len(checks),'failed':0,'checks':checks,'measurements':timings,'measurementLimits':'Warm local static server, desktop headless Chrome; not Internet, device or SLO evidence.','browserCoverage':['Chrome desktop','Edge desktop','Chrome responsive emulation at 390 and 320'],'visualReference':{'htmlSha256':provenance['referenceHtmlSha256'],'embeddedVideoSha256':provenance['embeddedMp4Sha256'],'outputSha256':provenance['outputSha256']},'runtimeWebGL':False,'realAuthentication':False,'supplierCalls':False,'autoplayFallback':True,'publicAppModified':False,'sourceSha256':{str(p.relative_to(root)).replace('\\','/'):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},'notVerified':['Physical mobile / WeCom browser','Real authentication integration','User visual acceptance']}
 (root/'verification.json').write_text(json.dumps(receipt,ensure_ascii=False,indent=2),encoding='utf-8')
-print(json.dumps({'passed':len(checks),'failed':0,'runtimeWebGL':False,'videoCount':3},ensure_ascii=False),flush=True)
+print(json.dumps({'passed':len(checks),'failed':0,'runtimeWebGL':False,'videoCount':1},ensure_ascii=False),flush=True)

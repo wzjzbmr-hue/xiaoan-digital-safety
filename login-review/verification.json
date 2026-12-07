@@ -1,11 +1,15 @@
 {
   "date": "2026-12-07",
   "base": "http://127.0.0.1:4425",
-  "passed": 67,
+  "passed": 70,
   "failed": 0,
   "checks": [
     {
       "name": "a-form-ready-without-WebGL",
+      "passed": true
+    },
+    {
+      "name": "a-correct-reference-media",
       "passed": true
     },
     {
@@ -77,6 +81,10 @@
       "passed": true
     },
     {
+      "name": "b-correct-reference-media",
+      "passed": true
+    },
+    {
       "name": "b-video-format",
       "passed": true
     },
@@ -142,6 +150,10 @@
     },
     {
       "name": "c-form-ready-without-WebGL",
+      "passed": true
+    },
+    {
+      "name": "c-correct-reference-media",
       "passed": true
     },
     {
@@ -276,11 +288,11 @@
   "measurements": [
     {
       "variant": "a",
-      "localReadyAndPlayingMs": 1062
+      "localReadyAndPlayingMs": 985
     },
     {
       "variant": "b",
-      "localReadyAndPlayingMs": 219
+      "localReadyAndPlayingMs": 203
     },
     {
       "variant": "c",
@@ -299,25 +311,25 @@
   "autoplayFallback": true,
   "publicAppModified": false,
   "sourceSha256": {
-    "a.html": "7c395c2a8122ec9a66d5e9336f2b403e3ade10a9e613be764e642bb0ba0104db",
-    "art-source.html": "afa928ba125b597b3b2dd0c4485c331d05e5078292326f7505abadda55e61965",
-    "b.html": "e81bd60fc93bdc2536ee456b1930706dca1e5ea5d9db3e4eb0ea9bea016c275b",
-    "c.html": "b59746206bc7eca6718d42c7f5e1187a760e52b600bcd8bb998b53fe0b91e787",
-    "index.html": "7a84ca815f16b27893914020524fad0b69c57c22af001a6acb4ffd96840aaaa9",
-    "login.css": "74f12eb85f3fcc3f89d4f5b620afb07f28c3604cd8a69cc347da446f5a3e8517",
+    "a.html": "fac9f2fb1373feaf1d7f85933e3b78c1500f0f0bf43fa59e5f93bec97881f299",
+    "b.html": "3841fc4a61d5e7d8f32025f97169e98166123c2a93b79079e55f7dd4ed883ef0",
+    "c.html": "272a6b193aa86952ef6c425bf4e561bea3d00269fc678ed8ae1745521670d32f",
+    "index.html": "be1182a3e9b6904fc70b2b94ce9eb2a0d1c2c0e1fe6df21ba1a701889045d1cd",
+    "login.css": "55188cd48461fc7c628000f8a194ba8aeba4afaa199a212ad9717cc43f0d4ac7",
     "login.js": "6509468c3062d0bdb422e8177b30f85c20baf1f6bd9f3d09c22bccdfcab1c7a1",
-    "art-source.js": "68c731ea091139b1d7505d8d7682143188e3800d26722b098ade3739204b3396",
-    "assets/topology.js": "0c01ea0103f9a5568bc7244a30a8d46f1a03b96442f7d8d44b3b809233745acc",
-    "assets/a-loop.mp4": "12c191d135b3a89d1dc1c8998c4acac103f2300e0eaf3bf1ff3ac191ca2e04c4",
-    "assets/b-loop.mp4": "9ea80a6b5c5a6c1a942888a175ee7b9b7f8410123baaef1464afa9e51ce0ca3a",
-    "assets/c-loop.mp4": "ce09293b30f5a9073a6c7ad53a3e2563b89717ce5665dc9ec10889a2460534fd",
-    "assets/a-poster.webp": "21bb435bc8c9661c397511767892a3d990c57197b094d96915ee2534014af164",
-    "assets/b-poster.webp": "4d375a5cac513fa5e04cccef95f9cbd82518aace89df50745b23f1496df8ebd9",
-    "assets/c-poster.webp": "6b45b57735d58c303ffc5e1a92af6fe2f3bf2d27e91363bcc25efa24389514bd"
+    "reference-provenance.json": "f8315a0767d3b938d069e8ef46f87089494c438e4507a40fb4a56fdd0cd3b871",
+    "source-manifest.json": "407bdca46e4d1e5816c0e77698a5d2129dcbf8c401d3c7104f33d6b373792b23",
+    "assets/reference-loop.mp4": "1b6d69230fcca480608fcfec1e52ff063314f98dae7b3ca0740590af59e68560",
+    "assets/reference-poster.webp": "e563cd34322a4397ead27d0591d25a84f4e47eba888a685b8efb7bd6b8c85b83"
   },
   "notVerified": [
     "Physical mobile / WeCom browser",
     "Real authentication integration",
     "User visual acceptance"
-  ]
+  ],
+  "visualReference": {
+    "htmlSha256": "3cae8e6655eccda8ea5bae88cfd77d57277a420412a685b0bc9e31c2e7d03dd0",
+    "embeddedVideoSha256": "a20ccd601ac05b391125f65baf6a684128c2e828bd11f0c08363181ad631ec16",
+    "outputSha256": "1b6d69230fcca480608fcfec1e52ff063314f98dae7b3ca0740590af59e68560"
+  }
 }

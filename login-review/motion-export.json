@@ -1,50 +1,20 @@
 [
   {
-    "variant": "a",
-    "width": 1400,
-    "height": 900,
+    "file": "reference-loop.mp4",
+    "sharedByVariants": [
+      "a",
+      "b",
+      "c"
+    ],
+    "width": 1024,
+    "height": 722,
     "fps": 24,
     "seconds": 36,
     "frames": 864,
     "codec": "H.264 High / yuv420p",
     "audio": false,
     "faststart": true,
-    "sourceStartSeconds": 3,
-    "sourceSeamless": true,
-    "bytes": 3869833,
-    "sha256": "12c191d135b3a89d1dc1c8998c4acac103f2300e0eaf3bf1ff3ac191ca2e04c4",
-    "exportSeconds": 47.84
-  },
-  {
-    "variant": "b",
-    "width": 1400,
-    "height": 900,
-    "fps": 24,
-    "seconds": 36,
-    "frames": 864,
-    "codec": "H.264 High / yuv420p",
-    "audio": false,
-    "faststart": true,
-    "sourceStartSeconds": 3,
-    "sourceSeamless": true,
-    "bytes": 3950835,
-    "sha256": "9ea80a6b5c5a6c1a942888a175ee7b9b7f8410123baaef1464afa9e51ce0ca3a",
-    "exportSeconds": 52.62
-  },
-  {
-    "variant": "c",
-    "width": 1600,
-    "height": 900,
-    "fps": 24,
-    "seconds": 36,
-    "frames": 864,
-    "codec": "H.264 High / yuv420p",
-    "audio": false,
-    "faststart": true,
-    "sourceStartSeconds": 3,
-    "sourceSeamless": true,
-    "bytes": 5567204,
-    "sha256": "ce09293b30f5a9073a6c7ad53a3e2563b89717ce5665dc9ec10889a2460534fd",
-    "exportSeconds": 49.88
+    "bytes": 6041007,
+    "sha256": "1b6d69230fcca480608fcfec1e52ff063314f98dae7b3ca0740590af59e68560"
   }
 ]

@@ -1,9 +1,1 @@
-{
-  "sourceThread": "3D知识图谱",
-  "sourceAnimation": "outputs/知识图谱-方案一清晰增强版-20261125/assets/loop.js",
-  "sourceModelSha256": "0363fad9367f5b9770d74f41eda9323469d3d97901b643ad5cde718a7c7d9302",
-  "sourceAnimationSha256": "602b0466bbeab3f597b9d429a4d4218604f53ca80d937560edabba782ad90862",
-  "reused": "24 node positions / 35 edges; 36-second rotation concept; local Three.js r170",
-  "omitted": "document contents, case excerpts, internal document IDs, closing title and UI controls",
-  "newGraphics": "native WebGL/CSS material design; no paid model API request"
-}
+{"status":"corrected-reference","authoritativeReference":"reference-provenance.json","supersededCommit":"580d600","reason":"The topology-rematerialized orb scene was the wrong visual reference. All pages now use the MP4 embedded in the exact offline HTML provided by the user."}
