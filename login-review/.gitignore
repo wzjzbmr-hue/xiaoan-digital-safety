@@ -1,0 +1,3 @@
+tools/*.pid
+tools/preview.*.txt
+tools/encode-*.txt
