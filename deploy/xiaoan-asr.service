@@ -1,0 +1,26 @@
+[Unit]
+Description=Xiaoan streaming speech recognition adapter
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=xiaoan
+Group=xiaoan
+WorkingDirectory=/opt/xiaoan/current/deploy/asr
+EnvironmentFile=/etc/xiaoan/asr.env
+ExecStart=/opt/xiaoan/runtime/asr/bin/python cloud_asr_server.py
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/xiaoan
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

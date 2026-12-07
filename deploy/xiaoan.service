@@ -1,0 +1,26 @@
+[Unit]
+Description=Xiaoan digital safety officer
+Wants=network-online.target xiaoan-asr.service
+After=network-online.target xiaoan-asr.service
+
+[Service]
+Type=simple
+User=xiaoan
+Group=xiaoan
+WorkingDirectory=/opt/xiaoan/current
+EnvironmentFile=/etc/xiaoan/app.env
+ExecStart=/opt/xiaoan/runtime/node/bin/node deploy/start.mjs
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/xiaoan
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
