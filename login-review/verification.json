@@ -1,7 +1,7 @@
 {
   "date": "2026-12-07",
   "base": "http://127.0.0.1:4425",
-  "passed": 70,
+  "passed": 73,
   "failed": 0,
   "checks": [
     {
@@ -165,6 +165,18 @@
       "passed": true
     },
     {
+      "name": "c-right-login-1280",
+      "passed": true
+    },
+    {
+      "name": "c-right-login-1536",
+      "passed": true
+    },
+    {
+      "name": "c-right-login-1920",
+      "passed": true
+    },
+    {
       "name": "c-pause-stable",
       "passed": true
     },
@@ -288,15 +300,15 @@
   "measurements": [
     {
       "variant": "a",
-      "localReadyAndPlayingMs": 985
+      "localReadyAndPlayingMs": 1047
     },
     {
       "variant": "b",
-      "localReadyAndPlayingMs": 203
+      "localReadyAndPlayingMs": 266
     },
     {
       "variant": "c",
-      "localReadyAndPlayingMs": 234
+      "localReadyAndPlayingMs": 187
     }
   ],
   "measurementLimits": "Warm local static server, desktop headless Chrome; not Internet, device or SLO evidence.",
@@ -305,6 +317,11 @@
     "Edge desktop",
     "Chrome responsive emulation at 390 and 320"
   ],
+  "visualReference": {
+    "htmlSha256": "3cae8e6655eccda8ea5bae88cfd77d57277a420412a685b0bc9e31c2e7d03dd0",
+    "embeddedVideoSha256": "a20ccd601ac05b391125f65baf6a684128c2e828bd11f0c08363181ad631ec16",
+    "outputSha256": "1b6d69230fcca480608fcfec1e52ff063314f98dae7b3ca0740590af59e68560"
+  },
   "runtimeWebGL": false,
   "realAuthentication": false,
   "supplierCalls": false,
@@ -314,8 +331,8 @@
     "a.html": "fac9f2fb1373feaf1d7f85933e3b78c1500f0f0bf43fa59e5f93bec97881f299",
     "b.html": "3841fc4a61d5e7d8f32025f97169e98166123c2a93b79079e55f7dd4ed883ef0",
     "c.html": "272a6b193aa86952ef6c425bf4e561bea3d00269fc678ed8ae1745521670d32f",
-    "index.html": "be1182a3e9b6904fc70b2b94ce9eb2a0d1c2c0e1fe6df21ba1a701889045d1cd",
-    "login.css": "55188cd48461fc7c628000f8a194ba8aeba4afaa199a212ad9717cc43f0d4ac7",
+    "index.html": "2020a960097ccca81884acb826000a1902cef123457c3ee80b88811efaa9b3b7",
+    "login.css": "d6135bd6f9459c6e7b836ebd89ad6fcc6f00da2f458ead81b0660885886b3bef",
     "login.js": "6509468c3062d0bdb422e8177b30f85c20baf1f6bd9f3d09c22bccdfcab1c7a1",
     "reference-provenance.json": "f8315a0767d3b938d069e8ef46f87089494c438e4507a40fb4a56fdd0cd3b871",
     "source-manifest.json": "407bdca46e4d1e5816c0e77698a5d2129dcbf8c401d3c7104f33d6b373792b23",
@@ -326,10 +343,5 @@
     "Physical mobile / WeCom browser",
     "Real authentication integration",
     "User visual acceptance"
-  ],
-  "visualReference": {
-    "htmlSha256": "3cae8e6655eccda8ea5bae88cfd77d57277a420412a685b0bc9e31c2e7d03dd0",
-    "embeddedVideoSha256": "a20ccd601ac05b391125f65baf6a684128c2e828bd11f0c08363181ad631ec16",
-    "outputSha256": "1b6d69230fcca480608fcfec1e52ff063314f98dae7b3ca0740590af59e68560"
-  }
+  ]
 }

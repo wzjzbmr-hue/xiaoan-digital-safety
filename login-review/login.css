@@ -42,3 +42,10 @@ body[data-variant=c] .hero-copy{bottom:0;left:8%}body[data-variant=c] .capabilit
 @media(max-height:800px) and (min-width:901px){body[data-variant=a] .hero-art,body[data-variant=b] .hero-art{height:350px}body[data-variant=a] .hero h1,body[data-variant=b] .hero h1{font-size:26px}}
 @media(max-width:1150px){body[data-variant=a] .login-layout,body[data-variant=b] .login-layout{grid-template-columns:minmax(0,1fr) minmax(330px,.85fr);gap:28px}body[data-variant=a] .login-panel{order:2}body[data-variant=a] .hero{order:1}body[data-variant=a] .hero h1{font-size:27px}}
 @media(max-width:800px){body[data-variant=a] .login-layout,body[data-variant=b] .login-layout{display:flex;gap:18px}body[data-variant=a] .hero,body[data-variant=a] .login-panel{order:initial}body[data-variant=a] .hero h1,body[data-variant=b] .hero h1{font-size:25px}body[data-variant=a] .hero-art,body[data-variant=b] .hero-art{height:248px;margin:4px auto 0}body[data-variant=c] .hero-art{left:0;width:100%;height:100%;opacity:.36}body[data-variant=c] .login-panel{margin:25px auto 30px}}
+
+/* C review decision: brand panorama on the left, sign-in panel on the right.
+   Move the original film as a whole; never mirror its Chinese labels. */
+@media(min-width:801px){
+ body[data-variant=c] .hero-art{left:0;right:auto;width:calc(92% - 450px)}
+ body[data-variant=c] .login-panel{margin-left:auto;margin-right:8%}
+}

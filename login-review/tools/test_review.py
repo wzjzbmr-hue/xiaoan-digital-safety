@@ -29,6 +29,12 @@ with sync_playwright() as pw:
         check(variant+'-video-format',page.locator('video').evaluate('v=>v.muted&&v.loop&&v.playsInline&&Math.abs(v.duration-36)<.1'))
         shot(page,variant+'-desktop.png')
         check(variant+'-desktop-no-horizontal-overflow',page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+        if variant=='c':
+            for width,height in [(1280,900),(1536,960),(1920,1080)]:
+                page.set_viewport_size({'width':width,'height':height})
+                check('c-right-login-'+str(width),page.evaluate("()=>{const p=document.querySelector('.login-panel').getBoundingClientRect(),g=document.querySelector('.hero-art').getBoundingClientRect();return p.left>innerWidth*.5&&g.right<=p.left&&p.right<=innerWidth&&getComputedStyle(document.querySelector('video')).transform==='none'}"))
+            page.set_viewport_size({'width':1536,'height':960});shot(page,'c-desktop.png')
+
         page.locator('[data-motion-toggle]').click();page.wait_for_function('document.querySelector("video").paused')
         t=page.locator('video').evaluate('v=>v.currentTime');page.wait_for_timeout(180)
         check(variant+'-pause-stable',abs(page.locator('video').evaluate('v=>v.currentTime')-t)<.03)
