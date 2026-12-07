@@ -1,0 +1,64 @@
+{
+  "url": "https://182.92.212.141/videobook/xiaoan-login-review-20261207/c.html?rev=playback2",
+  "observedSeconds": 40,
+  "samples": [
+    {
+      "time": 0.1383,
+      "paused": false,
+      "ready": 4,
+      "frames": 2
+    },
+    {
+      "time": 5.1739,
+      "paused": false,
+      "ready": 4,
+      "frames": 123
+    },
+    {
+      "time": 10.2043,
+      "paused": false,
+      "ready": 4,
+      "frames": 243
+    },
+    {
+      "time": 15.2301,
+      "paused": false,
+      "ready": 4,
+      "frames": 364
+    },
+    {
+      "time": 20.2537,
+      "paused": false,
+      "ready": 4,
+      "frames": 485
+    },
+    {
+      "time": 25.2736,
+      "paused": false,
+      "ready": 4,
+      "frames": 606
+    },
+    {
+      "time": 30.2945,
+      "paused": false,
+      "ready": 4,
+      "frames": 726
+    },
+    {
+      "time": 35.3164,
+      "paused": false,
+      "ready": 4,
+      "frames": 846
+    },
+    {
+      "time": 4.2457,
+      "paused": false,
+      "ready": 4,
+      "frames": 967
+    }
+  ],
+  "loopCrossed": true,
+  "continuousPlayback": true,
+  "source": "Actual HTTPS page, normal speed, Chrome headless, no motion override",
+  "realUserDeviceVerified": false
+}

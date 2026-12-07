@@ -1,6 +1,6 @@
 {
   "url": "https://182.92.212.141/videobook/xiaoan-login-review-20261207/",
-  "passed": 7,
+  "passed": 10,
   "failed": 0,
   "checks": [
     {
@@ -12,6 +12,14 @@
       "passed": true
     },
     {
+      "name": "a-continuous-presented-frames",
+      "passed": true,
+      "start": 0.1301,
+      "time": 2.3603,
+      "paused": false,
+      "frames": 53
+    },
+    {
       "name": "a-https-video-range",
       "passed": true
     },
@@ -20,12 +28,28 @@
       "passed": true
     },
     {
+      "name": "b-continuous-presented-frames",
+      "passed": true,
+      "start": 0.0766,
+      "time": 2.3018,
+      "paused": false,
+      "frames": 53
+    },
+    {
       "name": "b-https-video-range",
       "passed": true
     },
     {
       "name": "c-correct-reference-playback-and-form",
       "passed": true
+    },
+    {
+      "name": "c-continuous-presented-frames",
+      "passed": true,
+      "start": 0.0704,
+      "time": 2.3002,
+      "paused": false,
+      "frames": 53
     },
     {
       "name": "c-https-video-range",
