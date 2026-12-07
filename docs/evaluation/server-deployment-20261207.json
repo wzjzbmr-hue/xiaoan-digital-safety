@@ -1,0 +1,436 @@
+{
+  "date": "2026-12-07",
+  "entry": "https://182.92.212.141/app/",
+  "deployedCommit": "a0c97d8a7d965b42a48d28ccb289781f590f025f",
+  "applicationBase": "cf6e779eba2d72d77a8a74b2a8e8c15b97085d22",
+  "requirements": [
+    "R07",
+    "R08",
+    "R09",
+    "R10",
+    "R12",
+    "R13",
+    "R14",
+    "R15",
+    "R16"
+  ],
+  "stage": "S5 deployment increment",
+  "nodeTests": {
+    "passed": 241,
+    "failed": 0
+  },
+  "backendModels": {
+    "tables": 4,
+    "fields": 40,
+    "models": 19,
+    "sourceFiles": 56,
+    "status": "current"
+  },
+  "firstPublicCandidate": "a2e508f440b2960a63b6bec162d6388703456a04",
+  "publicCases": {
+    "home": {
+      "case": "home",
+      "capabilities": {
+        "text": true,
+        "retrieval": true,
+        "voice": true,
+        "avatar": true,
+        "bi": true,
+        "vision": true,
+        "documentCase": true,
+        "webSearch": false
+      },
+      "homeVisible": true,
+      "avatarIframes": 0,
+      "verdict": "pass",
+      "jsErrors": 0
+    },
+    "rag": {
+      "case": "rag",
+      "capabilities": {
+        "text": true,
+        "retrieval": true,
+        "voice": true,
+        "avatar": true,
+        "bi": true,
+        "vision": true,
+        "documentCase": true,
+        "webSearch": false
+      },
+      "ragSources": 1,
+      "verifiedHighlight": true,
+      "verdict": "pass",
+      "jsErrors": 0
+    },
+    "plan": {
+      "case": "plan",
+      "capabilities": {
+        "text": true,
+        "retrieval": true,
+        "voice": true,
+        "avatar": true,
+        "bi": true,
+        "vision": true,
+        "documentCase": true,
+        "webSearch": false
+      },
+      "historicalCountsMatch": true,
+      "planSources": 1,
+      "verifiedHighlight": true,
+      "contextRecovered": true,
+      "verdict": "pass",
+      "jsErrors": 0
+    },
+    "image": {
+      "case": "image",
+      "capabilities": {
+        "text": true,
+        "retrieval": true,
+        "voice": true,
+        "avatar": true,
+        "bi": true,
+        "vision": true,
+        "documentCase": true,
+        "webSearch": false
+      },
+      "regions": 5,
+      "imageSources": 4,
+      "verifiedHighlight": true,
+      "verdict": "pass",
+      "jsErrors": 0
+    }
+  },
+  "security": {
+    "unauthenticated": 401,
+    "authenticated": 200,
+    "foreignOrigin": 403,
+    "privateConfig": 404,
+    "privateDataset": 404,
+    "privateDatabase": 404,
+    "secureOwnerCookie": true,
+    "verdict": "pass"
+  },
+  "biLocal": {
+    "case": "actual local BI, no cloud questions",
+    "assertions": {
+      "differentSnapshot": true,
+      "nameMatches": true,
+      "rankingHasRows": true,
+      "returned": true
+    },
+    "verdict": "pass"
+  },
+  "voiceControl": {
+    "source": "synthetic browser input",
+    "cloudBIAnalysis": false,
+    "avatarRequired": false,
+    "connectionRetries": 0,
+    "ready": true,
+    "voiceOpenedBoard": true,
+    "filter": true,
+    "ranking": true,
+    "exit": true,
+    "ended": true,
+    "verdict": "pass",
+    "asrEvents": {
+      "ready": 1,
+      "partial": 19,
+      "result": 4
+    },
+    "localControlRequests": 4,
+    "blockedNonControlRequests": 0,
+    "pageErrors": 0
+  },
+  "finalNativeAvatarAndBI": {
+    "base": "https://182.92.212.141",
+    "source": "Browser fake microphone; generic typed question only",
+    "avatarVendor": "Baidu",
+    "checks": {
+      "homeHasNoAvatar": true,
+      "appAvatarConnected": true,
+      "appRecognitionReady": true,
+      "nativeAudioAndVideoTracks": true,
+      "nativeRenderStart": true,
+      "nativeRenderFinishedSameRequest": true,
+      "answerCompleted": true,
+      "speechAudioMeasured": true,
+      "biRetainedAvatarConnection": true,
+      "returnRetainedAvatarConnection": true,
+      "avatarFrameReleased": true
+    },
+    "events": [
+      {
+        "type": "wsState",
+        "action": "",
+        "code": null
+      },
+      {
+        "type": "wsState",
+        "action": "",
+        "code": null
+      },
+      {
+        "type": "wsState",
+        "action": "",
+        "code": null
+      },
+      {
+        "type": "msg",
+        "action": "CONNECT",
+        "code": 0
+      },
+      {
+        "type": "rtcState",
+        "action": "success",
+        "code": null
+      },
+      {
+        "type": "rtcState",
+        "action": "remotevideocoming",
+        "code": null
+      },
+      {
+        "type": "rtcState",
+        "action": "remotevideoloading",
+        "code": null
+      },
+      {
+        "type": "rtcState",
+        "action": "remoteVideoConnected",
+        "code": null
+      },
+      {
+        "type": "rtcState",
+        "action": "localVideoMuted",
+        "code": null
+      },
+      {
+        "type": "rtcState",
+        "action": "localVideoError",
+        "code": null
+      },
+      {
+        "type": "rtcState",
+        "action": "remoteMediaState",
+        "code": null
+      },
+      {
+        "type": "rtcState",
+        "action": "remoteMediaState",
+        "code": null
+      },
+      {
+        "type": "rtcState",
+        "action": "remotevideoon",
+        "code": null
+      },
+      {
+        "type": "msg",
+        "action": "TEXT_REPLY",
+        "code": 0
+      },
+      {
+        "type": "msg",
+        "action": "TEXT_RENDER",
+        "code": 0
+      },
+      {
+        "type": "msg",
+        "action": "TEXT_REPLY",
+        "code": 0
+      },
+      {
+        "type": "msg",
+        "action": "TEXT_RENDER",
+        "code": 0
+      },
+      {
+        "type": "msg",
+        "action": "RENDERING",
+        "code": 0
+      },
+      {
+        "type": "msg",
+        "action": "REPLY_START",
+        "code": 0
+      },
+      {
+        "type": "msg",
+        "action": "RENDER_START",
+        "code": 0
+      },
+      {
+        "type": "msg",
+        "action": "DOWN_SUBTITLE",
+        "code": 0
+      },
+      {
+        "type": "msg",
+        "action": "TEXT_REPLY",
+        "code": 0
+      },
+      {
+        "type": "msg",
+        "action": "TEXT_RENDER",
+        "code": 0
+      },
+      {
+        "type": "msg",
+        "action": "RENDER_COMPLETED",
+        "code": 0
+      },
+      {
+        "type": "msg",
+        "action": "RENDERING",
+        "code": 0
+      },
+      {
+        "type": "msg",
+        "action": "REPLY_START",
+        "code": 0
+      },
+      {
+        "type": "msg",
+        "action": "RENDER_START",
+        "code": 0
+      },
+      {
+        "type": "msg",
+        "action": "DOWN_SUBTITLE",
+        "code": 0
+      },
+      {
+        "type": "msg",
+        "action": "RENDER_COMPLETED",
+        "code": 0
+      },
+      {
+        "type": "msg",
+        "action": "REPLY_COMPLETE",
+        "code": 0
+      },
+      {
+        "type": "msg",
+        "action": "FINISHED",
+        "code": 0
+      }
+    ],
+    "nativeSignal": {
+      "audioSamples": 161,
+      "audibleSamples": 111,
+      "maxRms": 0.36117345639235704,
+      "idleMax": 2.8610811571757167e-06,
+      "videoWidth": 1280,
+      "videoHeight": 1080
+    },
+    "biAvatarGeometry": {
+      "width": 320,
+      "height": 270
+    },
+    "biFaceViewports": [
+      {
+        "width": 1920,
+        "height": 861,
+        "geometry": {
+          "aspect": 1.1851851851851851,
+          "headTop": 2,
+          "headBottom": 73.55000000000001,
+          "hostHeight": 80
+        }
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "geometry": {
+          "aspect": 1.1851851851851851,
+          "headTop": 1.9499999999999886,
+          "headBottom": 71.71124999999995,
+          "hostHeight": 78
+        }
+      }
+    ],
+    "verdict": "pass",
+    "jsErrorCount": 0
+  },
+  "operations": {
+    "sameConversationAfterRestart": true,
+    "draftAfterRestart": true,
+    "databaseBackup": true,
+    "privateLogModes": [
+      "0o600"
+    ],
+    "logEventCounts": {
+      "run.accepted": 9,
+      "http.error": 1,
+      "evidence.checked": 5,
+      "answer.completed": 5,
+      "voice.started": 2,
+      "voice.state": 130,
+      "metadata.recovery": 3,
+      "voice.output": 1,
+      "voice.ended": 2,
+      "vision.started": 1,
+      "vision.completed": 1,
+      "voice.asr": 23,
+      "bi.control": 4,
+      "image.annotation": 1
+    },
+    "rawAudioFiles": 0,
+    "verdict": "pass",
+    "asrLogTypes": {
+      "partial": 19,
+      "result": 4
+    },
+    "asrRevisionsLogged": true
+  },
+  "runtimeFiles": 65,
+  "bundleSha256": "50837e61c3552aefbd4dca0e7c474a86b31b0ea8015ecd6332f49023af7a5b75",
+  "testData": "synthetic audio and general typed greeting; user-authorized image and allowed work-plan fields; no real BI cloud questions",
+  "pending": [
+    "User acceptance",
+    "Real microphone/speaker/room AEC",
+    "Full BI cloud analysis with real business data",
+    "Professional safety conclusion accuracy",
+    "Supplier billing reconciliation and WeCom devices"
+  ],
+  "notImplemented": [
+    "General PDF/Excel import",
+    "Arbitrary image upload",
+    "Web search"
+  ],
+  "explicitlyDeferred": [
+    "Voiceprint",
+    "Dialect-specific recognition",
+    "Higgs",
+    "Alternative WeCom avatar",
+    "RAG table rebuild"
+  ],
+  "evidenceReuse": "RAG/plan/image/security/BI controls ran on a2e508f. Final code only changes BI media geometry and deployment startup fault isolation; relevant server/UI business source equality checked separately. Final real avatar playback, BI framing at desktop/mobile, same iframe return and hangup ran on deployed a0c97d8.",
+  "privateReceiptSha256": {
+    "deployment.json": "ea0ece13e5cf13086aed0d3f86683bb2765df30f61c883e330c9b79438a888f2",
+    "security.json": "becc982a5514773cd88c9d2146329aed4d7ffeba2132929347fddb389a324bf5",
+    "operations.json": "6b5316c9aa5ec621d3fd23ddbb2ee2485d308feafb8d53e8be94c9c9cfbdde82",
+    "bi-avatar.json": "abbdbe83ba5b6a028abd6064fd85d2857fd31b8f1178f3e6f63b1ccf9751019e",
+    "voice-browser-receipt.json": "8aad0ea626f7225f22e534d35b713a59426cf7ff7c4a8fa22e71d959cdfa5523",
+    "private-live/home.json": "6544832d37024e3e21afbbcebc92860e4c37541e6102cd473e3a6b1cfd2d5851",
+    "private-live/rag.json": "e670f3e683241d61e4082bb9667021b48426b177ef10eaf1b11d2ba4328a20fe",
+    "private-live/plan.json": "59fe586f6e0bbb9f262ca1e029b5d603ac38aaf4003321665067d5c27a1c7d06",
+    "private-live/image.json": "99ba04c2b7adc94ab21b311fbbac3429c2fd8c28834aae11a94567b4a9ac8d27",
+    "private-live/bi-local.json": "34bc99beacba3a5bf45d0e212398e4dee91b9820ab5f14d90ee9d720a781a4d5",
+    "final-server.json": "827e598092f23399cb95dc8352a989a204fbccac7edfcd053cf87ece8a367a92"
+  },
+  "equivalentBusinessSourceCheck": [
+    "app/bi.css"
+  ],
+  "finalServer": {
+    "revision": "a0c97d8a7d965b42a48d28ccb289781f590f025f",
+    "runtimeFiles": 65,
+    "mismatches": [],
+    "processDirectory": "/opt/xiaoan/releases/a0c97d8a7d965b42a48d28ccb289781f590f025f",
+    "node": "v24.23.0",
+    "services": {
+      "xiaoan": "active",
+      "xiaoan-asr": "active"
+    }
+  }
+}
