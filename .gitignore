@@ -13,3 +13,15 @@ __pycache__/
 *.mp3
 .DS_Store
 
+
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.pem
+*.p12
+*.pfx
+private-access.json
+login-credentials*.json
+*APIKey.txt
+SSH_Connections.txt
