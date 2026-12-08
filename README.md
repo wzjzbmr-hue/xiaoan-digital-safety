@@ -4,7 +4,7 @@
 
 ## 当前归档
 
-2026-12-08服务器运行版本为`5f59522`，正式入口为[登录页面](https://182.92.212.141/login/)。后续文档提交不代表服务器运行代码自动升级。完整状态及已知差距以[施工状态](docs/status.md)、[部署记录](docs/deployment-20261207.md)和[登录发布回执](docs/evaluation/login-deployment-20261208.json)为准。私有GitHub仓库与生产标签见[归档及续接说明](docs/repository.md)。
+2026-12-08服务器运行版本为`5f59522`，正式入口为[登录页面](https://182.92.212.141/login/)。后续文档提交不代表服务器运行代码自动升级。完整状态及已知差距以[施工状态](docs/status.md)、[部署记录](docs/deployment-20261207.md)和[登录发布回执](docs/evaluation/login-deployment-20261208.json)为准。GitHub仓库与生产标签见[归档及续接说明](docs/repository.md)。
 
 | 能力 | 当前行为 |
 | --- | --- |

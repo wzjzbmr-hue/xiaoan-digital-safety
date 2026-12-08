@@ -1,8 +1,8 @@
 # GitHub归档与续接
 
-2026-12-08。用户要求新建仓库并上传当前项目，并亲自完成GitHub CLI官方设备授权。
+2026-12-08。用户要求新建仓库并上传当前项目，并亲自完成GitHub CLI官方设备授权。仓库最初以私有方式建立，随后按用户明确指令改为公开；私有运行配置继续排除在Git外。
 
-- 仓库：[wzjzbmr-hue/xiaoan-digital-safety](https://github.com/wzjzbmr-hue/xiaoan-digital-safety)，私有，默认分支`main`。
+- 仓库：[wzjzbmr-hue/xiaoan-digital-safety](https://github.com/wzjzbmr-hue/xiaoan-digital-safety)，公开，默认分支`main`。
 - 上传基线：`3f6fcdf5a2fa02343fe11de12c025f5efe818467`，包含当前分支的完整历史、实际代码、设计、文档和验收记录；不上传其他本地工作分支。
 - 服务器运行版本：`5f595227df4ce7ac7bd016c5c1df0b85fae09cfc`，使用远端标签`deployed/login-20261208`固定。后续README/归档记录提交不是服务器重新部署。
 - GitHub插件已读取新仓库并确认私有状态、`main`提交及生产标签；仓库返回的权限包含pull/push。插件用于仓库操作与核验，建仓和完整本地历史推送通过已授权GitHub CLI完成。
