@@ -37,7 +37,7 @@ try:
     except FileNotFoundError:write('/etc/xiaoan/login-credentials.json',json.dumps(config),0o640)
     run('set -eu\nchown root:xiaoan /etc/xiaoan/login-credentials.json\ninstall -d -o xiaoan -g xiaoan -m 700 /var/lib/xiaoan/login-candidate-20261208')
     python("from pathlib import Path\np=Path('/etc/xiaoan/app.env');lines=[x for x in p.read_text().splitlines() if not x.startswith(('PORT=','XIAOAN_DATA_DIR=','LOGIN_REQUIRED=','LOGIN_CREDENTIALS_FILE='))]\nPath('/etc/xiaoan/login-candidate.env').write_text('\\n'.join(lines)+'\\nPORT=4399\\nXIAOAN_DATA_DIR=/var/lib/xiaoan/login-candidate-20261208\\nLOGIN_REQUIRED=true\\nLOGIN_CREDENTIALS_FILE=/etc/xiaoan/login-credentials.json\\n')")
-    run('set -eu\nchown root:xiaoan /etc/xiaoan/login-candidate.env\nchmod 640 /etc/xiaoan/login-candidate.env\nsystemd-run --unit='+candidate+' --collect --property=User=xiaoan --property=Group=xiaoan --property=WorkingDirectory='+release+' --property=EnvironmentFile=/etc/xiaoan/login-candidate.env --property=UMask=0077 /opt/xiaoan/runtime/node/bin/node deploy/start.mjs')
+    run('set -eu\nchown root:xiaoan /etc/xiaoan/login-candidate.env\nchmod 640 /etc/xiaoan/login-candidate.env\nsystemd-run --unit='+candidate+' --collect --property=User=xiaoan --property=Group=xiaoan --property=WorkingDirectory='+release+' --property=EnvironmentFile=/etc/xiaoan/secrets.env --property=UMask=0077 /opt/xiaoan/runtime/node/bin/node --env-file=/etc/xiaoan/login-candidate.env deploy/start.mjs')
     # Private candidate test input is removed immediately after use.
     write('/etc/xiaoan/login-candidate-test.json',json.dumps({'username':access['username'],'password':access['password']}))
     report=python("""import urllib.request,urllib.error,json,time,pathlib,hashlib

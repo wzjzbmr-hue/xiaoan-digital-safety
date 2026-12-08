@@ -60,4 +60,4 @@ npm run models:check
 
 ## 私有配置
 
-仓库不包含真实API密钥、SSH口令、正式登录密码、设备Cookie、数据库、真实音频、私有体验日志及私有BI/计划源文件。服务器现有配置与数据由私有部署备份维护，克隆源码不会自动带上生产数据。请勿将`var/`或桌面连接信息加入Git。
+仓库不包含真实API密钥、SSH口令、正式登录密码、设备Cookie、数据库、真实音频、私有体验日志及私有BI/计划源文件。生产APIKey集中在`/etc/xiaoan/secrets.env`（root:root 600），其他env只保留运行参数；Git仅保留[空值模板](deploy/secrets.env.example)。本地用被忽略的`.env.local`。参见[配置归属与验证](docs/private-env-20261208.md)。服务器现有配置与数据由私有部署备份维护，克隆源码不会自动带上生产数据。请勿将`var/`或桌面连接信息加入Git。

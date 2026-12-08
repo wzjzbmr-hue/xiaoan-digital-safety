@@ -9,6 +9,7 @@ User=xiaoan
 Group=xiaoan
 WorkingDirectory=/opt/xiaoan/current
 EnvironmentFile=/etc/xiaoan/app.env
+EnvironmentFile=/etc/xiaoan/secrets.env
 ExecStart=/opt/xiaoan/runtime/node/bin/node deploy/start.mjs
 Restart=on-failure
 RestartSec=3

@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-08",
+  "change": "supplier API keys separated into one private env",
+  "runtimeRevision": "5f595227df4ce7ac7bd016c5c1df0b85fae09cfc",
+  "runtimeSourceChanged": false,
+  "server": {
+    "secretVariables": [
+      "DASHSCOPE_API_KEY",
+      "RETRIEVAL_API_KEY",
+      "XIAOAN_BAIDU_APP_KEY"
+    ],
+    "effectiveRoleConfigurationsPreserved": true,
+    "secretFileMode": "0o600",
+    "unusedCandidateEnvRemoved": true,
+    "backup": "/opt/xiaoan/backups/pre-secrets-20261208",
+    "asrReceivesOnlyOwnKey": true,
+    "asrKeyPreserved": true,
+    "textAndRetrievalKeysPreserved": true,
+    "noKeysInRoleEnvFiles": true,
+    "services": {
+      "xiaoan": "active",
+      "xiaoan-asr": "active"
+    },
+    "rootOnlySecretFile": true,
+    "runtimeRevision": "5f595227df4ce7ac7bd016c5c1df0b85fae09cfc"
+  },
+  "live": {
+    "date": "2026-12-08",
+    "scope": "configuration separation; no real microphone or BI cloud data",
+    "checks": {
+      "allCapabilitiesPreserved": true,
+      "realTextAndRetrievalCompleted": true,
+      "citationsReturned": true,
+      "asrReady": true,
+      "avatarSignedDescriptor": true,
+      "privateEnvNotServed": true
+    },
+    "passed": 6,
+    "total": 6
+  },
+  "secretScan": {
+    "sourceHead": "75e53e248222b21345f1bf7e5b844fbd5b7e4727",
+    "historyBlobsChecked": 724,
+    "workingTreeAlsoChecked": true,
+    "findings": [],
+    "limits": "Known-prefix and known-key checks, not proof against every unknown secret format"
+  },
+  "syntheticMigrationTests": {
+    "passed": 5,
+    "failed": 0,
+    "command": "python tests/env_separation_test.py"
+  },
+  "modelChecks": {
+    "backend": "pass: source unchanged",
+    "ui": "pass: source unchanged",
+    "frozenB1": "document relationships pass; zero business evidence in frozen reference"
+  },
+  "sourceHashes": {
+    ".env.example": "18c6e182ba5524f53a8019b233e7c009bd0ea6414192bccd9d04166a0e48f228",
+    ".gitignore": "8478b0c80c98173d515b4cfee987a0f8589c37c3b75f46514861086eeb9190a4",
+    "deploy/secrets.env.example": "4b18f17fae23c8eaa93e9b6ef52cf161c76e64db5b754fee173436de73788fcd",
+    "deploy/separate-secrets.py": "1b552fe7e4e1321754e9dd6168d9b4fa4467e8f8446c5189cc6700030edb3e23",
+    "deploy/login-release.py": "6df5b002eb803786acd175ed586b5b3f438a2d4b29a4b254cb8295d87488ae9e",
+    "deploy/xiaoan.service": "42dc967981614f2ad5f5ac6e75bed3e13fa2391162c1733f63bb8e7323a25b8d",
+    "deploy/xiaoan-asr.service": "199cec3849b07cb9cc055fb3fd5c7526c0d611a4c75652d910e95b3f8968f1c8",
+    "tests/env_separation_test.py": "09b78a80be2434c683ef188b8ec6f574c6ffea453ea34a6012e1d77cdbf41b38"
+  },
+  "limits": [
+    "No key values, raw audio or business chat in this report",
+    "Known-key/pattern scan does not prove absence of every possible secret format",
+    "Initial sandbox browser probe was interrupted; completed probe used isolated headless Chrome outside sandbox",
+    "Real ASR ready and avatar signing verified; no full new recognition-accuracy or avatar playback acceptance",
+    "Supplier keys not rotated; old private rollback backups remain root-only"
+  ]
+}

@@ -9,6 +9,9 @@ User=xiaoan
 Group=xiaoan
 WorkingDirectory=/opt/xiaoan/current/deploy/asr
 EnvironmentFile=/etc/xiaoan/asr.env
+EnvironmentFile=/etc/xiaoan/secrets.env
+# ASR uses only the shared Ali key. Do not pass other providers' secrets to it.
+UnsetEnvironment=TEXT_API_KEY RETRIEVAL_API_KEY VISION_API_KEY ANNOTATION_API_KEY XIAOAN_BAIDU_APP_KEY
 ExecStart=/opt/xiaoan/runtime/asr/bin/python cloud_asr_server.py
 Restart=on-failure
 RestartSec=3

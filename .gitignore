@@ -25,3 +25,8 @@ private-access.json
 login-credentials*.json
 *APIKey.txt
 SSH_Connections.txt
+# Runtime environment files stay private; only empty examples may be tracked.
+*.env
+*.env.*
+!*.env.example
+!.env.example
