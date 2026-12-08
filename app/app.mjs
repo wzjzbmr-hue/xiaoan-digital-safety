@@ -1,3 +1,4 @@
+import {requireAuthentication,logout,watchAuthentication} from './auth-client.mjs';
 import {syncPresentation} from './presentation.mjs';
 import {createBIController} from './bi-controller.mjs';
 import {renderBIPanel,renderBIMessage} from './bi-view.mjs';
@@ -107,6 +108,7 @@ async function request(url,options= {}) {
       ...options.headers
     }
   });
+  requireAuthentication(response);
   const data=await response.json().catch(()=>null);
   if(!response.ok) {
     const error=new Error(data?.error?.userMessage||'请求未完成，请稍后重试。');
@@ -320,7 +322,7 @@ function sidebar() {
 <nav aria-label="选择会话">${state.summaries.map(c=>`<button type="button" class="conversation-link ${c.id===state.currentId?'selected':''}" data-action="select-chat" data-id="${e(c.id)}" title="${e(c.title||'新会话')}">
 <span>${e(c.title||'新会话')}</span>${state.attempts.has(c.id)?'<span class="conversation-activity" aria-label="本轮尚未结束"></span>':''}</button>`).join('')}</nav>
 </div>
-<div class="sidebar-footer">
+<div class="sidebar-footer">${state.status?.authentication?.enabled?'<button type="button" class="text-button" data-action="logout">退出登录 · 忘记此设备</button>':''}
 <p>资料与历史保存在服务器<span>普通页面不启动数字人</span>
 </p>
 </div>
@@ -518,7 +520,7 @@ function render() {
     });
   }
   if(state.view==='voice'){
-    if(!app.querySelector('[data-voice-surface]'))app.innerHTML=`<div class="app-surface">${renderVoiceShell(current()||{messages:[]},{escapeHtml:e,icons,renderMessage})}</div><div data-voice-overlays></div>`;
+    if(!app.querySelector('[data-voice-surface]'))app.innerHTML=`<div class="app-surface">${renderVoiceShell(current()||{messages:[]},{escapeHtml:e,icons,renderMessage,authenticationEnabled:state.status?.authentication?.enabled})}</div><div data-voice-overlays></div>`;
     app.querySelector('.app-surface').inert=!!state.overlay;app.querySelector('[data-voice-overlays]').innerHTML=overlay();syncMessages(state.currentId);updateVoice();patchBI();if(state.overlay)app.querySelector('[role="dialog"] button')?.focus({preventScroll:true});locateEvidence();document.title='语音对话 · 小安工作台';return;
   }
   app.innerHTML=statusBar()+`<div class="app-surface" ${state.overlay?'inert':''}>${state.view==='home'?home():workspace()}</div>${overlay()}`;
@@ -867,6 +869,7 @@ async function startTurn(question, {
       }),
       signal:a.controller.signal
     });
+    requireAuthentication(response);
     if(!response.ok) {
       const p=await response.json().catch(()=>null);
       const error=new Error(p?.error?.userMessage||'本轮未受理，问题与资料已保留。');
@@ -954,6 +957,7 @@ const actions= {
   workspace:()=>navigate('workspace'),
   'new-chat':newConversation,
   'select-chat':n=>selectConversation(n.dataset.id),
+  logout:async()=>{await Promise.allSettled([...drafts.keys()].map(persistDraft));await logout();},
   voice:startVoice,
   'end-voice':()=>navigate('workspace'),
   'voice-mute':()=>voiceController?.mute(),
@@ -1134,6 +1138,7 @@ window.addEventListener('hashchange',()=> {
   }
 });
 window.addEventListener('pagehide',stopVoice);
+window.addEventListener('xiaoan-auth-required',()=>{stopVoice();for(const a of state.attempts.values())a.controller?.abort();});
 document.addEventListener('visibilitychange',()=> {
   if(document.visibilityState==='hidden')for(const id of drafts.keys())persistDraft(id);
 });
@@ -1161,6 +1166,7 @@ async function boot() {
   render();
   window.XIAOAN_APP_READY=true;
 }
+watchAuthentication();
 boot().catch(error=> {
   state.statusError=error.message;
   render();

@@ -1,3 +1,4 @@
+import {requireAuthentication} from './auth-client.mjs';
 import {MicrophoneDevices} from './input-devices.mjs';
 import {InteractionSession} from './voice-kit/session.js';
 import {WebSocketRecognition} from './voice-kit/adapters/websocket-asr.js';
@@ -8,6 +9,7 @@ export function createVoiceController({videoHost,conversationId,answer,onChange,
   let startupState={phase:'connecting',active:false,ready:false,busy:false,muted:false,media:{state:'connecting'}};
   const request=async(url,method='POST',data={},signal=lifecycle.signal)=>{
     const res=await fetch(url,{method,credentials:'same-origin',headers:{'Content-Type':'application/json'},...(method==='DELETE'?{}:{body:JSON.stringify(data)}),signal});
+    requireAuthentication(res);
     const value=await res.json();if(!res.ok)throw Error(value.error?.userMessage||'语音服务暂不可用');return value;
   };
   async function flush(){

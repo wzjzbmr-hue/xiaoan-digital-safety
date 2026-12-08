@@ -1,3 +1,4 @@
+import {AUTH_POLICY,DEVICE_SCHEMA} from '../src/server/login-gate.mjs';
 import {workPlanModules,workPlanRoutes,workPlanModels,workPlanDictionary} from './work-plan-models.mjs';
 import {biModels,biModules,biRoutes,biDictionary} from './bi-models.mjs';
 import {voiceModels,voiceRoutes,voiceModules,voiceDictionary} from './voice-models.mjs';
@@ -80,9 +81,16 @@ try {
   assert.deepEqual(tables.find(item => item.name === 'runs').columns.find(item => item.name === 'status').databaseEnum, [...RUN_STATUSES]);
   schema = {source:'STORE_SCHEMA executed in an isolated in-memory SQLite; PRAGMA table_info/foreign_key_list/index_list/index_info', sqlSha256:sha(STORE_SCHEMA), tables};
 } finally { db.close(); }
+const authDB=new DatabaseSync(':memory:');authDB.exec(DEVICE_SCHEMA);
+const deviceDescriptions={token_hash:'设备随机凭证的SHA-256；不保存凭证明文',credential_version:'当前账号密码配置的摘要；换凭据使旧设备失效',fingerprint_hash:'浏览器UA的SHA-256，仅诊断，不能用于放行',created_at:'登记时间Unix毫秒',expires_at:'固定30天到期Unix毫秒'};
+const authentication={policy:AUTH_POLICY,database:'trusted-devices.sqlite（独立于四张业务表）',tables:[{name:'trusted_devices',columns:authDB.prepare('PRAGMA table_info(trusted_devices)').all().map(c=>({name:c.name,type:c.type,primaryKey:Boolean(c.pk),description:deviceDescriptions[c.name]}))}],sessions:'进程内Map，12小时；设备凭证可重新建立会话；退出撤销同设备全部会话',credentials:'私有配置仅保存scrypt verifier，不存明文密码'};authDB.close();
 const routes = [
-  ['GET','/api/cases/:id/image?version=:sha256','已知caseId与严格版本','PNG原件','公开预置案例，不创建owner cookie；版本不符拒绝'],
-  ['GET','/api/status','无','stage/capabilities/uploads/diagnostics/storage','公共能力信息；缺cookie会创建owner'],
+  ['GET','/login/','无','已批准C版HTML/MP4/海报','公开静态白名单；不初始化人物或麦克风'],
+  ['GET','/api/auth/session','可选会话/设备cookie','authenticated/expiresAt','有效设备可重建会话；不返回凭证'],
+  ['POST','/api/auth/login','username/password JSON','authenticated/expiresAt/deviceExpiresAt','同来源；正确密码自动登记设备；有频率限制'],
+  ['POST','/api/auth/logout','{}','ok','同来源；撤销设备及其所有会话；关闭在途连接'],
+  ['GET','/api/cases/:id/image?version=:sha256','已知caseId与严格版本','PNG原件','启用登录时需认证；不创建owner cookie；版本不符拒绝'],
+  ['GET','/api/status','无','stage/capabilities/uploads/diagnostics/storage','启用登录时需认证；缺owner cookie会创建owner'],
   ['GET','/api/conversations','无','conversations摘要列表','仅当前owner'],
   ['POST','/api/conversations','JSON对象','conversation','创建归当前owner的会话'],
   ['GET','/api/conversations/:id','无','conversation含资源元数据与消息','会话owner；无权与不存在均404'],
@@ -212,6 +220,18 @@ models['S4-S01']={title:'同轮可选标注状态与用户反馈',kind:'stateDia
   disabled --> [*]: 保持原问答
   discarded --> [*]: 不保存标注 不补发旧答案`};
 Object.assign(models,voiceModels,biModels,workPlanModels);
+modules.push({file:'src/server/login-gate.mjs',responsibility:'独立登录边界、scrypt校验、持久设备凭证和在途连接撤销，不访问业务正文'},{file:'app/auth-client.mjs',responsibility:'401跳转、退出前停止媒体、跨标签退出和会话续期'});
+models['AUTH-S01']={title:'实际登录与设备状态',kind:'stateDiagram-v2',source:`stateDiagram-v2
+ [*] --> SignedOut
+ SignedOut --> Checking: 提交账号密码
+ Checking --> SignedOut: 错误或连接失败／保留账号可重试
+ Checking --> Remembered: 密码正确／自动登记设备
+ Remembered --> Active: 签发12小时会话
+ Active --> Remembered: 会话到期或服务重启
+ Remembered --> Active: 设备未到期／自动续建会话
+ Active --> SignedOut: 主动退出／停止媒体并撤销设备全部会话
+ Remembered --> SignedOut: 设备30天到期或凭据变更
+`};
 routes.push(...biRoutes,...workPlanRoutes);modules.push(...biModules,...workPlanModules);
 routes.push(...voiceRoutes.map(route=>({...route,source:refs.http})));
 modules.push(...voiceModules);
@@ -242,9 +262,9 @@ const contract = {
   version:'S1-S2-S3-actual-3',kind:'actual_implementation_projection',stage:'S1+S2+S3候选',
   verification:{generator:'schema/constants/snapshot consistency only',tests:'linked, not executed by this generator',realProviders:'not certified here',userAcceptance:'not claimed',fullS1Passed:false,evidenceLocation:'status.md / verification.json；各自记录版本及真实或替身边界'},
   sourceSnapshot:{algorithm:'sha256',digest:sha(JSON.stringify(sources)),files:sources},
-  modules,references:refs,routes,limits:LIMITS,runStatuses:RUN_STATUSES,stream:{transport:'POST response SSE',envelope:['type','runId','seq','payload'],events:STREAM_EVENTS,sequenceScope:'Each HTTP connection starts from 1; store run.seq is independent'},
+  authentication,modules,references:refs,routes,limits:LIMITS,runStatuses:RUN_STATUSES,stream:{transport:'POST response SSE',envelope:['type','runId','seq','payload'],events:STREAM_EVENTS,sequenceScope:'Each HTTP connection starts from 1; store run.seq is independent'},
   actualSchema:schema,voiceDictionary,biDictionary,workPlanDictionary,models,traceability:[...traceability,{requirements:['R01','R02','R04','R09','R10','R12','R14','R16'],stage:'S3候选',tests:['T18','T19','T20','T24'],acceptance:['A09','A12'],code:biModules.map(m=>m.file),testFiles:['tests/bi.test.mjs','tests/bi-evidence.test.mjs','tests/bi_evidence_qa.py','tests/bi_ui.py'],meaning:'当前控制/分析范围自测与用户验收分别记录'},{requirements:['R07','R08','R09','R12','R15','R16'],stage:'S2候选',tests:['T13','T14','T15','T16','T22','T23'],acceptance:['A07','A08','A11'],code:voiceModules.map(m=>m.file),testFiles:['tests/voice-gateway.test.mjs','tests/voice-interaction.test.mjs','tests/voice-media-failure.test.mjs','tests/pending-avatar.test.mjs','tests/voice-deadline.test.mjs','tests/voice-replay.test.mjs','tests/voice-http.test.mjs','tests/voice_fault_ui.py','tests/input-devices.test.mjs','tests/microphone_ui.py'],meaning:'部分实际与替身场景；完整阶段和用户验收未通过'}],
-  boundaries:{identity:'owner cookie capability; no account/enterprise identity',input:'Manifest freezes question/resources/history/image and server-resolved BI snapshot; control mode only current round',retry:'new runId from original Manifest; new healthy compatible provider may be used',cancel:'application authority invalidates run before async provider cleanup; remote cost termination not guaranteed',recovery:'single explicit submission-key/run lookup, never normal ready polling',uploads:'txt/md normalized text up to LIMITS.uploadBytes; HTTP maximum 20 active resources',citations:'literal substring verified; not automatic semantic or legal validation; absent locator/version/parent are not fabricated',suggestions:'exactly three valid distinct strings or independent failed state; malformed/oversized metadata does not fail valid text',knowledge:'local uploads/retrieval/model provenance; searchedWeb=false',unconnected:['independent TTS','web search','voiceprint'],noFallback:'formal app never imports design fixtures and never falls back to prerecorded answers'},
+  boundaries:{identity:'optional password/device login gate + independent owner cookie conversation boundary; no enterprise identity',input:'Manifest freezes question/resources/history/image and server-resolved BI snapshot; control mode only current round',retry:'new runId from original Manifest; new healthy compatible provider may be used',cancel:'application authority invalidates run before async provider cleanup; remote cost termination not guaranteed',recovery:'single explicit submission-key/run lookup, never normal ready polling',uploads:'txt/md normalized text up to LIMITS.uploadBytes; HTTP maximum 20 active resources',citations:'literal substring verified; not automatic semantic or legal validation; absent locator/version/parent are not fabricated',suggestions:'exactly three valid distinct strings or independent failed state; malformed/oversized metadata does not fail valid text',knowledge:'local uploads/retrieval/model provenance; searchedWeb=false',unconnected:['independent TTS','web search','voiceprint'],noFallback:'formal app never imports design fixtures and never falls back to prerecorded answers'},
 };
 const refLink = ref => '[' + ref.path + ':' + ref.line + '](../' + ref.path + '#L' + ref.line + ')';
 const biDetails='## S3实际BI数据与控制字典\n\n'+table(['字段/边界','含义'],Object.entries(biDictionary).map(([k,v])=>[k,typeof v==='string'?v:JSON.stringify(v)]));
@@ -254,6 +274,14 @@ const output = `# S1＋S2＋S3候选｜实际后端、数据与交互模型
 由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：${contract.sourceSnapshot.digest}。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
 
 当前是同一Node进程中的模块化实现，SQLite本地持久化。没有独立问答任务队列、轮询ready、确认交付或确认播报流程。S2实时识别/百度数字人已在隔离候选接入；S3真实BI、完整S4通用图片及网络搜索未接；指定PNG案例已接真实视觉端口，属限定增量；首版没有声纹控件或运行依赖。此文件不宣称完整S1或真实供应商效果通过。
+
+## 实际登录与设备字典
+
+登录为HTTP/ASR WebSocket的外层边界；四张业务表与owner归属不变。设备证据不以UA/屏幕参数作为放行条件。启用配置缺失须启动失败。详见 [登录部署说明](login-production-20261208.md)。
+
+${table(['字段','类型','含义'],authentication.tables[0].columns.map(c=>[c.name,c.type,c.description]))}
+
+${diagram(models['AUTH-S01'].source)}
 
 ## 实际组件与当前轮流程
 

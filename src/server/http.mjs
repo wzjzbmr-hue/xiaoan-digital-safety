@@ -16,9 +16,11 @@ import {createConversationService} from './conversation-service.mjs';
 import {validateDocument} from './documents.mjs';
 import {AppError, LIMITS} from './contracts.mjs';
 import {createQwenAnnotationProvider} from './annotation-provider.mjs';
+import {createLoginGate} from './login-gate.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const staticFiles = new Map([
+  ['/app/auth-client.mjs', ['app/auth-client.mjs', 'text/javascript; charset=utf-8']],
   ['/app/presentation.css', ['app/presentation.css', 'text/css; charset=utf-8']],
   ['/app/presentation.mjs', ['app/presentation.mjs', 'text/javascript; charset=utf-8']],
   ['/app/orb-presenter.mjs', ['app/orb-presenter.mjs', 'text/javascript; charset=utf-8']],
@@ -52,6 +54,14 @@ const staticFiles = new Map([
   ['/app/voice-kit/voice-call.js', ['src/voice-kit/voice-call.js', 'text/javascript; charset=utf-8']],
   ['/design/styles.css', ['design/styles.css', 'text/css; charset=utf-8']],
 ]);
+const loginFiles=new Map([
+  ['/login/', ['app/login/index.html','text/html; charset=utf-8']],
+  ['/login/styles.css', ['app/login/styles.css','text/css; charset=utf-8']],
+  ['/login/login.js', ['app/login/login.js','text/javascript; charset=utf-8']],
+  ['/login/media.js', ['app/login/media.js','text/javascript; charset=utf-8']],
+  ['/login/assets/reference-loop.mp4', ['app/login/assets/reference-loop.mp4','video/mp4']],
+  ['/login/assets/reference-poster.webp', ['app/login/assets/reference-poster.webp','image/webp']],
+]);
 function json(res, status, value) {
   if (res.destroyed || res.writableEnded) return;
   res.writeHead(status, {'Content-Type': 'application/json; charset=utf-8'}); res.end(JSON.stringify(value));
@@ -83,6 +93,8 @@ function thinkingOption(value) {
 export function createApplication(options = {}) {
   const env = options.env ?? process.env;
   const directory = path.resolve(env.XIAOAN_DATA_DIR ?? path.join(root, 'var'));
+  if(env.LOGIN_REQUIRED==='true'&&!env.LOGIN_CREDENTIALS_FILE)throw Error('Login credentials are required');
+  const login=createLoginGate({credentialsFile:env.LOGIN_CREDENTIALS_FILE,databaseFile:path.join(directory,'trusted-devices.sqlite'),...options.loginOptions});
   const store = options.store ?? createStore({filename: path.join(directory, 'xiaoan.sqlite')});
   const textProvider = options.textProvider === undefined ? createTextProvider({url: env.TEXT_API_URL ?? env.RAG_GEN_URL ?? env.ATTACH_GEN_URL ?? (env.DASHSCOPE_API_KEY ? 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions' : ''), apiKey: env.TEXT_API_KEY ?? env.DASHSCOPE_API_KEY, enableThinking:thinkingOption(env.TEXT_ENABLE_THINKING), model: env.TEXT_MODEL ?? env.RAG_GEN_MODEL ?? 'qwen-plus'}) : options.textProvider;
   const retrievalProvider = options.retrievalProvider === undefined ? createRetrievalProvider({url: env.RETRIEVAL_URL ?? env.BAILIAN_SEARCH_URL, apiKey: env.RETRIEVAL_API_KEY ?? env.DASHSCOPE_API_KEY, agentId: env.RETRIEVAL_AGENT_ID ?? env.BAILIAN_SEARCH_AGENT_ID}) : options.retrievalProvider;
@@ -110,6 +122,13 @@ export function createApplication(options = {}) {
       if (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host) throw new AppError('ORIGIN_REJECTED', '请求来源不匹配。', 403);
       const url = new URL(req.url, 'http://' + req.headers.host);
       const pathname = decodeURIComponent(url.pathname);
+      if(req.method==='GET'&&pathname==='/login'){res.writeHead(302,{Location:'/login/'});res.end();return;}
+      if(['GET','HEAD'].includes(req.method)&&loginFiles.has(pathname)){
+        const[file,type]=loginFiles.get(pathname),content=await readFile(path.join(root,file));
+        res.writeHead(200,{'Content-Type':type,'Content-Length':content.length});res.end(req.method==='HEAD'?undefined:content);return;
+      }
+      if(login&&await login.handle(req,res,pathname))return;
+      if(login&&!login.requireSession(req,res))return;
       if (req.method === 'GET' && pathname === '/') { res.writeHead(302, {Location: '/app/'}); res.end(); return; }
       if (req.method === 'GET' && pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
       if (['GET', 'HEAD'].includes(req.method) && staticFiles.has(pathname)) {
@@ -126,9 +145,9 @@ export function createApplication(options = {}) {
       }
       const cookie = (req.headers.cookie ?? '').split(';').map(item => item.trim()).find(item => item.startsWith('xiaoan_owner='))?.slice(13);
       const owner = cookie && /^[a-f0-9]{64}$/.test(cookie) ? cookie : randomBytes(32).toString('hex');
-      if (owner !== cookie) res.setHeader('Set-Cookie', 'xiaoan_owner=' + owner + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000');
+      if (owner !== cookie) {const previous=res.getHeader('Set-Cookie')||[];res.setHeader('Set-Cookie', [...(Array.isArray(previous)?previous:[previous]),'xiaoan_owner=' + owner + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000'+(login?'; Secure':'')]);}
       if (req.method === 'GET' && pathname === '/api/status') {
-        json(res, 200, {stage: bi.available?'S1+S2+S3-candidate':voice.capabilities.voice?'S1+S2-candidate':'S1', testMode: options.testMode === true, capabilities: {text: Boolean(textProvider), retrieval: Boolean(retrievalProvider), voice: voice.capabilities.voice, avatar: voice.capabilities.avatar, bi: bi.available, vision: Boolean(visionProvider), documentCase: Boolean(documentCase), webSearch: false}, uploads: {extensions: ['.txt', '.md'], maxBytes: LIMITS.uploadBytes}, diagnostics: {healthy: diagnostics.healthy}, storage: 'sqlite'}); return;
+        json(res, 200, {authentication:{enabled:Boolean(login)},stage: bi.available?'S1+S2+S3-candidate':voice.capabilities.voice?'S1+S2-candidate':'S1', testMode: options.testMode === true, capabilities: {text: Boolean(textProvider), retrieval: Boolean(retrievalProvider), voice: voice.capabilities.voice, avatar: voice.capabilities.avatar, bi: bi.available, vision: Boolean(visionProvider), documentCase: Boolean(documentCase), webSearch: false}, uploads: {extensions: ['.txt', '.md'], maxBytes: LIMITS.uploadBytes}, diagnostics: {healthy: diagnostics.healthy}, storage: 'sqlite'}); return;
       }
       const documentCaseRoute=/^\/api\/conversations\/([^/]+)\/document-case$/.exec(pathname);
       if(documentCaseRoute&&req.method==='POST'){
@@ -211,9 +230,12 @@ export function createApplication(options = {}) {
       else if (!res.destroyed && !res.writableEnded) res.end();
     }
   });
-  server.on('upgrade',(req,socket,head)=>voice.upgrade(req,socket,head));
+  server.on('upgrade',(req,socket,head)=>{
+    if(login){const session=login.authenticate(req);if(!session){socket.end('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n');return;}login.watch(session,socket);}
+    voice.upgrade(req,socket,head);
+  });
   server.requestTimeout = 30000;
-  return {server, store, service, async close() { clearInterval(logCleanup); voice.close(); service.close(); await new Promise(resolve => server.close(resolve)); store.close(); }};
+  return {server, store, service, async close() { clearInterval(logCleanup); login?.close(); voice.close(); service.close(); await new Promise(resolve => server.close(resolve)); store.close(); }};
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

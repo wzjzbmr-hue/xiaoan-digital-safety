@@ -1,8 +1,33 @@
 # S1＋S2＋S3候选｜实际后端、数据与交互模型
 
-由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：761aa2172c294b388e5e71bd3866160575d3c1f5febd95cd74e213c7a58d9ac6。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
+由 tools/backend-models.mjs 根据当前代码、导入契约与内存SQLite PRAGMA生成。此文说明已经写入的实现，不以模型生成或测试路径代替业务验收。源码摘要：d1f52c8d93d75316313e32cdbd10e85018788b0d632882e9f47838ea2f576487。详细字段、来源摘要和R/S/T/A映射见 [backend-contract.json](backend-contract.json)。正式入口为 /app/，旧 /design/ 是独立UI预览，正式HTTP静态白名单不提供设计夹具。
 
 当前是同一Node进程中的模块化实现，SQLite本地持久化。没有独立问答任务队列、轮询ready、确认交付或确认播报流程。S2实时识别/百度数字人已在隔离候选接入；S3真实BI、完整S4通用图片及网络搜索未接；指定PNG案例已接真实视觉端口，属限定增量；首版没有声纹控件或运行依赖。此文件不宣称完整S1或真实供应商效果通过。
+
+## 实际登录与设备字典
+
+登录为HTTP/ASR WebSocket的外层边界；四张业务表与owner归属不变。设备证据不以UA/屏幕参数作为放行条件。启用配置缺失须启动失败。详见 [登录部署说明](login-production-20261208.md)。
+
+| 字段 | 类型 | 含义 |
+| --- | --- | --- |
+| token_hash | TEXT | 设备随机凭证的SHA-256；不保存凭证明文 |
+| credential_version | TEXT | 当前账号密码配置的摘要；换凭据使旧设备失效 |
+| fingerprint_hash | TEXT | 浏览器UA的SHA-256，仅诊断，不能用于放行 |
+| created_at | INTEGER | 登记时间Unix毫秒 |
+| expires_at | INTEGER | 固定30天到期Unix毫秒 |
+
+```mermaid
+stateDiagram-v2
+ [*] --> SignedOut
+ SignedOut --> Checking: 提交账号密码
+ Checking --> SignedOut: 错误或连接失败／保留账号可重试
+ Checking --> Remembered: 密码正确／自动登记设备
+ Remembered --> Active: 签发12小时会话
+ Active --> Remembered: 会话到期或服务重启
+ Remembered --> Active: 设备未到期／自动续建会话
+ Active --> SignedOut: 主动退出／停止媒体并撤销设备全部会话
+ Remembered --> SignedOut: 设备30天到期或凭据变更
+```
 
 ## 实际组件与当前轮流程
 
@@ -25,6 +50,8 @@
 | src/server/providers.mjs | 文本/视觉流与知识库检索适配、取消/超时和上游协议边界 |
 | src/server/store.mjs | SQLite事务、owner归属、Manifest、幂等、生成终态与重启恢复 |
 | src/server/diagnostics.mjs | 受限私有诊断文本日志，失败旁路 |
+| src/server/login-gate.mjs | 独立登录边界、scrypt校验、持久设备凭证和在途连接撤销，不访问业务正文 |
+| app/auth-client.mjs | 401跳转、退出前停止媒体、跨标签退出和会话续期 |
 | src/shared/bi-contract.mjs | 允许动作、图表及保守口语意图；问题/否定不产生控制 |
 | src/server/bi-provider.mjs | 私有同源台账/通报文件适配；校验与规范化，可按read契约替换 |
 | src/server/bi-service.mjs | 确定性统计、范围与数据版本快照、引用校验；不依赖人物或模型 |
@@ -114,8 +141,12 @@ sequenceDiagram
 
 | 方法 | 路径 | 输入 | 返回 | 权限与边界 |
 | --- | --- | --- | --- | --- |
-| GET | /api/cases/:id/image?version=:sha256 | 已知caseId与严格版本 | PNG原件 | 公开预置案例，不创建owner cookie；版本不符拒绝 |
-| GET | /api/status | 无 | stage/capabilities/uploads/diagnostics/storage | 公共能力信息；缺cookie会创建owner |
+| GET | /login/ | 无 | 已批准C版HTML/MP4/海报 | 公开静态白名单；不初始化人物或麦克风 |
+| GET | /api/auth/session | 可选会话/设备cookie | authenticated/expiresAt | 有效设备可重建会话；不返回凭证 |
+| POST | /api/auth/login | username/password JSON | authenticated/expiresAt/deviceExpiresAt | 同来源；正确密码自动登记设备；有频率限制 |
+| POST | /api/auth/logout | {} | ok | 同来源；撤销设备及其所有会话；关闭在途连接 |
+| GET | /api/cases/:id/image?version=:sha256 | 已知caseId与严格版本 | PNG原件 | 启用登录时需认证；不创建owner cookie；版本不符拒绝 |
+| GET | /api/status | 无 | stage/capabilities/uploads/diagnostics/storage | 启用登录时需认证；缺owner cookie会创建owner |
 | GET | /api/conversations | 无 | conversations摘要列表 | 仅当前owner |
 | POST | /api/conversations | JSON对象 | conversation | 创建归当前owner的会话 |
 | GET | /api/conversations/:id | 无 | conversation含资源元数据与消息 | 会话owner；无权与不存在均404 |
@@ -135,7 +166,7 @@ sequenceDiagram
 | POST | /api/voice/events | {sessionId,events:[{kind,type?,text?,phase?,runId?,messageId?,decision?}]} | {accepted} | owner；最多20事件；白名单字段；记录失败不阻塞业务；不代表无损保存 |
 | WS | /api/voice/asr?sessionId=... | PCM16LE/16kHz/mono | ready/partial/result/error(JSON) | 现有owner cookie+活动许可+匹配本机Host/Origin；拒绝额外query；每许可1连接/全局2连接 |
 
-当前开发服务只接受本机localhost/127.0.0.1及匹配的Origin；静态资源为显式白名单。JSON写入按Content-Type/大小校验，cancel请求不使用正文。预置图片GET不创建owner cookie；其他API的owner来自服务端随机生成、HttpOnly/SameSite=Strict、30天有效的xiaoan_owner cookie，SQLite操作按所属会话校验；跨owner与不存在统一404。它是浏览器持有的隔离凭证，不是登录、账号或企业权限体系；丢失cookie没有账号找回入口。凭据留服务端，公共API不返回Manifest，普通资源列表不含text；已采用引用的片段/相邻/父段可由其owner阅读，小资料可能包含完整原文。证据：[src/server/http.mjs:127](../src/server/http.mjs#L127)。
+当前开发服务只接受本机localhost/127.0.0.1及匹配的Origin；静态资源为显式白名单。JSON写入按Content-Type/大小校验，cancel请求不使用正文。预置图片GET不创建owner cookie；其他API的owner来自服务端随机生成、HttpOnly/SameSite=Strict、30天有效的xiaoan_owner cookie，SQLite操作按所属会话校验；跨owner与不存在统一404。它是浏览器持有的隔离凭证，不是登录、账号或企业权限体系；丢失cookie没有账号找回入口。凭据留服务端，公共API不返回Manifest，普通资源列表不含text；已采用引用的片段/相邻/父段可由其owner阅读，小资料可能包含完整原文。证据：[src/server/http.mjs:146](../src/server/http.mjs#L146)。
 
 流为同一次POST的text/event-stream，事件封套type/runId/seq/payload；连接内seq从1递增，与run持久seq分开。15秒心跳是注释，不伪造进度；EOF本身不构成answer_done。提供器须确认其业务完成（当前文本适配以[DONE]收口），截断按协议失败处理。
 

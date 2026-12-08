@@ -12,7 +12,7 @@
   },
   "sourceSnapshot": {
     "algorithm": "sha256",
-    "digest": "761aa2172c294b388e5e71bd3866160575d3c1f5febd95cd74e213c7a58d9ac6",
+    "digest": "d1f52c8d93d75316313e32cdbd10e85018788b0d632882e9f47838ea2f576487",
     "files": [
       {
         "path": "app/answer-format.mjs",
@@ -31,8 +31,13 @@
       },
       {
         "path": "app/app.mjs",
-        "bytes": 57797,
-        "sha256": "865adca8ec5331ef803e20cc3f0cd49637b48838e6d80e53f88144c65804c7c8"
+        "bytes": 58420,
+        "sha256": "fa0e552571ba783a989ac2072c21f26916f316c84ebb422987846a58aa962bdf"
+      },
+      {
+        "path": "app/auth-client.mjs",
+        "bytes": 1689,
+        "sha256": "8fb895a930aecfa3b9f62865fdd6b4f2832908d07e2bfff3f9ee4c27ee814d58"
       },
       {
         "path": "app/avatar-adapter.mjs",
@@ -46,18 +51,18 @@
       },
       {
         "path": "app/bi-view.mjs",
-        "bytes": 6736,
-        "sha256": "170ea7edd34bebcddc8b342564ab405b28bef90f1b397492698ad31cb93b9073"
+        "bytes": 6698,
+        "sha256": "792cf97e782a55d7532235457c50a5080033f3db0f1192e92fe3d250ee6c13d6"
       },
       {
         "path": "app/bi.css",
-        "bytes": 6126,
-        "sha256": "a87717dd399e9d1f5563cad7b1fa92c79e72ee211969eb779277fee707c30231"
+        "bytes": 6113,
+        "sha256": "cf3b633e84d79457cb0a494d0a6d39d88d55e37a0432ea73f7a86f28de900873"
       },
       {
         "path": "app/concept-scene.svg",
-        "bytes": 2071,
-        "sha256": "313454cfc08a4fabecb262ad595a5ca132c556b52e0905581ed0dded65ccf899"
+        "bytes": 2062,
+        "sha256": "1bda33d1bf07baef185383e3906049eb0509a64d8401c803ffb33c1bb2d00f19"
       },
       {
         "path": "app/image-overlay.mjs",
@@ -80,9 +85,39 @@
         "sha256": "e204000265461c49d3ce5c0aac22fc3eea91c84da8bfc3a1707e25b4773a7be2"
       },
       {
+        "path": "app/login/assets/reference-loop.mp4",
+        "bytes": 6041007,
+        "sha256": "1b6d69230fcca480608fcfec1e52ff063314f98dae7b3ca0740590af59e68560"
+      },
+      {
+        "path": "app/login/assets/reference-poster.webp",
+        "bytes": 65744,
+        "sha256": "e563cd34322a4397ead27d0591d25a84f4e47eba888a685b8efb7bd6b8c85b83"
+      },
+      {
+        "path": "app/login/index.html",
+        "bytes": 5752,
+        "sha256": "d18420274c7033dcb23ab1be1529befc6dfae91e367e00a1cbb54f1ff6c07ced"
+      },
+      {
+        "path": "app/login/login.js",
+        "bytes": 2888,
+        "sha256": "e2c126a600bc6219bb5ee2a98b1db89018f03cec7bd4df35b8945dbc2b052649"
+      },
+      {
+        "path": "app/login/media.js",
+        "bytes": 2895,
+        "sha256": "05347576847f05bf10d662bbe0d1e3a03a8ab938fc8dfaf464227c35c0a21d07"
+      },
+      {
+        "path": "app/login/styles.css",
+        "bytes": 19361,
+        "sha256": "8c220d52f47601b064d600eabb60299c37ab4d98d39884a4d6c296e66e7b63d6"
+      },
+      {
         "path": "app/orb-presenter.mjs",
-        "bytes": 6250,
-        "sha256": "64a4b667fc49ba72613eca8eb287f059e1e1475ca7e0707b6166ee86fd28af6a"
+        "bytes": 6206,
+        "sha256": "edbc2c38e3f0e0c9f5459dae54a7f784590f007b7594ed06cc2994de69415d28"
       },
       {
         "path": "app/pending-avatar.mjs",
@@ -91,8 +126,8 @@
       },
       {
         "path": "app/presentation.css",
-        "bytes": 23067,
-        "sha256": "96a116d79c816e59515ba86ce69af13bdf6d11955a3538d7b11171300f7a809b"
+        "bytes": 22842,
+        "sha256": "c1e6a0e6d809262d9d1731e5622a3af2114edf7315e2cb51f388c5647d6bd0e4"
       },
       {
         "path": "app/presentation.mjs",
@@ -106,18 +141,18 @@
       },
       {
         "path": "app/voice-controller.mjs",
-        "bytes": 4998,
-        "sha256": "6e84bc1f3cf9b06e5dca37ea3020cbed4138c4d9387ab0a31dd8c9bd1365a5af"
+        "bytes": 5146,
+        "sha256": "aff2b03d87df87453739a4085e5b28622eb01f004841b120ab9e63495b97de5d"
       },
       {
         "path": "app/voice-view.mjs",
-        "bytes": 9121,
-        "sha256": "2e0d561f268c06d7ca0c9b2c7d31f1951ea54ec92d0ddabea01c963a37ff26da"
+        "bytes": 9328,
+        "sha256": "a766f08e0f49811cd46f6f5f5b1d454cb22fca7ef0a52608ed398df263775b41"
       },
       {
         "path": "app/voice.css",
-        "bytes": 30596,
-        "sha256": "59e40af246a4756ac43275184442f04b2dd78b26b57e76292f4868c2b8a21e4a"
+        "bytes": 30226,
+        "sha256": "d1a3621ff62dcab35333a70877cc4e40efc204cf1d7dda663305c33d3d88b7e5"
       },
       {
         "path": "assets/cases/site-worker.png",
@@ -151,8 +186,8 @@
       },
       {
         "path": "src/server/bi-service.mjs",
-        "bytes": 5711,
-        "sha256": "38c27ae037d6f5a451047afa4755c3e3c0cf25cc113318a34ed9b4be4ae96cad"
+        "bytes": 5675,
+        "sha256": "d6f3074a9493a053a78a515e9d6e0bdaf8e1e9146eebb525dce934fc24ccda13"
       },
       {
         "path": "src/server/contracts.mjs",
@@ -176,8 +211,8 @@
       },
       {
         "path": "src/server/http.mjs",
-        "bytes": 18764,
-        "sha256": "dddaa30aaff4c6ea2ca0b176f26014b46db3223f273a1c5ec32e64bf1f9984f0"
+        "bytes": 20844,
+        "sha256": "53a6008df108d806ccbcd68485f689a470291c91c2e43b0ee7401deebae6e341"
       },
       {
         "path": "src/server/image-analysis.mjs",
@@ -193,6 +228,11 @@
         "path": "src/server/image-answer.mjs",
         "bytes": 1252,
         "sha256": "923097ed27cd51c7e4ae56cd97a3f30a6562842c93a58499b36ab9e8557da6ba"
+      },
+      {
+        "path": "src/server/login-gate.mjs",
+        "bytes": 8359,
+        "sha256": "28f017f3b9480ee7cc9a0fe08a28df45f9e03d31e872f6f14bd61a9e158cd0cc"
       },
       {
         "path": "src/server/providers.mjs",
@@ -216,8 +256,8 @@
       },
       {
         "path": "src/shared/bi-contract.mjs",
-        "bytes": 2242,
-        "sha256": "45ad078258cc13c02b7020ced4990cd8b3a636961bc1f520da56f0dbf91dc99c"
+        "bytes": 2220,
+        "sha256": "6615bb767ba6e3d54e0313fcda8736b5e1355bd9d00ae55a94c42776a451b727"
       },
       {
         "path": "src/shared/business-date.mjs",
@@ -241,8 +281,8 @@
       },
       {
         "path": "src/voice-kit/adapters/baidu-avatar.js",
-        "bytes": 12988,
-        "sha256": "fef41463bd766dc25581d4f8a32f2e3d8d2e58ab3b72b7a5ee88c6782e713d6c"
+        "bytes": 12828,
+        "sha256": "4afc7296abcddc499b4589cd7ebc68fb56ea3aefdd62f9c588d0976117aa3260"
       },
       {
         "path": "src/voice-kit/adapters/websocket-asr.js",
@@ -276,18 +316,18 @@
       },
       {
         "path": "tools/backend-models.mjs",
-        "bytes": 39394,
-        "sha256": "3923c8e95c49031c1918f13573d2a7f935d9b04643e6eda7fb6bb37f82c8ad1f"
+        "bytes": 42291,
+        "sha256": "0562408f63f4fa0cc239c17227512a2ec6756cbc7cdbdb65ca47bba447707b20"
       },
       {
         "path": "tools/bi-models.mjs",
-        "bytes": 6587,
-        "sha256": "4c6b9d18be6774a0a5efb45957ae00e99886c12cc72b406e9c50b7c00d556fdb"
+        "bytes": 6479,
+        "sha256": "6a2d6b17315bcc22c2146ad2c445655ff42fe18d48ea6fae293feb469ad3d89e"
       },
       {
         "path": "tools/voice-models.mjs",
-        "bytes": 11559,
-        "sha256": "1928dbab188bfe47ecc41963d5ccf32afb8e5087eb13e2169be5d997fcdb3792"
+        "bytes": 11399,
+        "sha256": "28b2776a183f61bd21fd848e9d2b0124cd1e566f76c4a3a82e1f85228f15a855"
       },
       {
         "path": "tools/work-plan-models.mjs",
@@ -295,6 +335,56 @@
         "sha256": "438c33f3d9c7f11e9b9d3c05826e54c866111ffd2a5c3284f56c86eca5be6f08"
       }
     ]
+  },
+  "authentication": {
+    "policy": {
+      "sessionMs": 43200000,
+      "deviceMs": 2592000000,
+      "attemptMs": 300000,
+      "attempts": 10,
+      "devices": 128,
+      "sessions": 512
+    },
+    "database": "trusted-devices.sqlite（独立于四张业务表）",
+    "tables": [
+      {
+        "name": "trusted_devices",
+        "columns": [
+          {
+            "name": "token_hash",
+            "type": "TEXT",
+            "primaryKey": true,
+            "description": "设备随机凭证的SHA-256；不保存凭证明文"
+          },
+          {
+            "name": "credential_version",
+            "type": "TEXT",
+            "primaryKey": false,
+            "description": "当前账号密码配置的摘要；换凭据使旧设备失效"
+          },
+          {
+            "name": "fingerprint_hash",
+            "type": "TEXT",
+            "primaryKey": false,
+            "description": "浏览器UA的SHA-256，仅诊断，不能用于放行"
+          },
+          {
+            "name": "created_at",
+            "type": "INTEGER",
+            "primaryKey": false,
+            "description": "登记时间Unix毫秒"
+          },
+          {
+            "name": "expires_at",
+            "type": "INTEGER",
+            "primaryKey": false,
+            "description": "固定30天到期Unix毫秒"
+          }
+        ]
+      }
+    ],
+    "sessions": "进程内Map，12小时；设备凭证可重新建立会话；退出撤销同设备全部会话",
+    "credentials": "私有配置仅保存scrypt verifier，不存明文密码"
   },
   "modules": [
     {
@@ -364,6 +454,14 @@
     {
       "file": "src/server/diagnostics.mjs",
       "responsibility": "受限私有诊断文本日志，失败旁路"
+    },
+    {
+      "file": "src/server/login-gate.mjs",
+      "responsibility": "独立登录边界、scrypt校验、持久设备凭证和在途连接撤销，不访问业务正文"
+    },
+    {
+      "file": "app/auth-client.mjs",
+      "responsibility": "401跳转、退出前停止媒体、跨标签退出和会话续期"
     },
     {
       "file": "src/shared/bi-contract.mjs",
@@ -446,12 +544,12 @@
     "http": {
       "path": "src/server/http.mjs",
       "symbol": "createApplication",
-      "line": 83
+      "line": 93
     },
     "owner": {
       "path": "src/server/http.mjs",
       "symbol": "owner cookie boundary",
-      "line": 127
+      "line": 146
     },
     "service": {
       "path": "src/server/conversation-service.mjs",
@@ -496,20 +594,68 @@
     "recovery": {
       "path": "app/app.mjs",
       "symbol": "recover",
-      "line": 663
+      "line": 665
     }
   },
   "routes": [
     {
       "method": "GET",
-      "path": "/api/cases/:id/image?version=:sha256",
-      "request": "已知caseId与严格版本",
-      "response": "PNG原件",
-      "permission": "公开预置案例，不创建owner cookie；版本不符拒绝",
+      "path": "/login/",
+      "request": "无",
+      "response": "已批准C版HTML/MP4/海报",
+      "permission": "公开静态白名单；不初始化人物或麦克风",
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 83
+        "line": 93
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/session",
+      "request": "可选会话/设备cookie",
+      "response": "authenticated/expiresAt",
+      "permission": "有效设备可重建会话；不返回凭证",
+      "source": {
+        "path": "src/server/http.mjs",
+        "symbol": "createApplication",
+        "line": 93
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "request": "username/password JSON",
+      "response": "authenticated/expiresAt/deviceExpiresAt",
+      "permission": "同来源；正确密码自动登记设备；有频率限制",
+      "source": {
+        "path": "src/server/http.mjs",
+        "symbol": "createApplication",
+        "line": 93
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "request": "{}",
+      "response": "ok",
+      "permission": "同来源；撤销设备及其所有会话；关闭在途连接",
+      "source": {
+        "path": "src/server/http.mjs",
+        "symbol": "createApplication",
+        "line": 93
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/cases/:id/image?version=:sha256",
+      "request": "已知caseId与严格版本",
+      "response": "PNG原件",
+      "permission": "启用登录时需认证；不创建owner cookie；版本不符拒绝",
+      "source": {
+        "path": "src/server/http.mjs",
+        "symbol": "createApplication",
+        "line": 93
       }
     },
     {
@@ -517,11 +663,11 @@
       "path": "/api/status",
       "request": "无",
       "response": "stage/capabilities/uploads/diagnostics/storage",
-      "permission": "公共能力信息；缺cookie会创建owner",
+      "permission": "启用登录时需认证；缺owner cookie会创建owner",
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 83
+        "line": 93
       }
     },
     {
@@ -533,7 +679,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 83
+        "line": 93
       }
     },
     {
@@ -545,7 +691,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 83
+        "line": 93
       }
     },
     {
@@ -557,7 +703,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 83
+        "line": 93
       }
     },
     {
@@ -569,7 +715,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 83
+        "line": 93
       }
     },
     {
@@ -581,7 +727,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 83
+        "line": 93
       }
     },
     {
@@ -593,7 +739,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 83
+        "line": 93
       }
     },
     {
@@ -605,7 +751,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 83
+        "line": 93
       }
     },
     {
@@ -617,7 +763,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 83
+        "line": 93
       }
     },
     {
@@ -629,7 +775,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 83
+        "line": 93
       }
     },
     {
@@ -641,7 +787,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 83
+        "line": 93
       }
     },
     {
@@ -653,7 +799,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 83
+        "line": 93
       }
     },
     {
@@ -679,7 +825,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 83
+        "line": 93
       }
     },
     {
@@ -691,7 +837,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 83
+        "line": 93
       }
     },
     {
@@ -703,7 +849,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 83
+        "line": 93
       }
     },
     {
@@ -715,7 +861,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 83
+        "line": 93
       }
     },
     {
@@ -727,7 +873,7 @@
       "source": {
         "path": "src/server/http.mjs",
         "symbol": "createApplication",
-        "line": 83
+        "line": 93
       }
     }
   ],
@@ -1570,6 +1716,11 @@
       "title": "周计划冷启动和后续提问活动",
       "source": "flowchart TD\n Start[点击文档案例] --> Busy{当前回答进行中}\n Busy -->|是| Wait[提示先等待或停止 不自动取消]\n Busy -->|否| Load[沿用当前会话并载入资料]\n Load --> Ready{归属及资料版本有效}\n Ready -->|否| Error[显示失败且不发送裸问题]\n Ready -->|是| Ask[提交启动问题]\n Ask --> Date[冻结北京时间业务日]\n Date --> Filter[解析今天明天或显式日期并筛选跨日任务]\n Filter --> Count[计算完整记录数和地点文字去重数]\n Count --> Answer[同轮生成有依据的风险建议]\n Answer --> Anchors[按实际引用定位表格字段和统计]\n Anchors --> Evidence[点击表格依据或原文]\n Answer --> Follow[继续同一会话提问]\n Follow --> Date\n Error --> Retry[重新载入或添加其他资料]\n Retry --> Load"
     },
+    "AUTH-S01": {
+      "title": "实际登录与设备状态",
+      "kind": "stateDiagram-v2",
+      "source": "stateDiagram-v2\n [*] --> SignedOut\n SignedOut --> Checking: 提交账号密码\n Checking --> SignedOut: 错误或连接失败／保留账号可重试\n Checking --> Remembered: 密码正确／自动登记设备\n Remembered --> Active: 签发12小时会话\n Active --> Remembered: 会话到期或服务重启\n Remembered --> Active: 设备未到期／自动续建会话\n Active --> SignedOut: 主动退出／停止媒体并撤销设备全部会话\n Remembered --> SignedOut: 设备30天到期或凭据变更\n"
+    },
     "S1-E01": {
       "title": "实际四表ER（只画DDL外键）",
       "kind": "erDiagram",
@@ -1905,7 +2056,7 @@
     }
   ],
   "boundaries": {
-    "identity": "owner cookie capability; no account/enterprise identity",
+    "identity": "optional password/device login gate + independent owner cookie conversation boundary; no enterprise identity",
     "input": "Manifest freezes question/resources/history/image and server-resolved BI snapshot; control mode only current round",
     "retry": "new runId from original Manifest; new healthy compatible provider may be used",
     "cancel": "application authority invalidates run before async provider cleanup; remote cost termination not guaranteed",
